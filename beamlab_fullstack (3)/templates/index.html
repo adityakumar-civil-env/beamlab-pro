@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b4f9c" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/offline.css" />
+  <title>BeamLab Pro — Structural Analysis Workbench (IS 456:2000)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .dot-grid {
+      background-color: #0b4f9c;
+      background-image: radial-gradient(rgba(255,255,255,0.14) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+    }
+    .cad-grid {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(rgba(148,163,184,0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .sidebar-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      transition: all 0.15s ease;
+    }
+    .sidebar-btn:hover { background: rgba(56, 189, 248, 0.12); color: #fff; border-color: rgba(56, 189, 248, 0.5); }
+    .sidebar-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; font-weight: 600; }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .dark .card { background: #1e293b; border-color: #334155; }
+    .toast { transition: opacity 0.25s ease, transform 0.25s ease; }
+    @media print {
+      .no-print, #landing-view, #auth-view, #deploy-modal, #toast, #wb-sidebar { display: none !important; }
+      #dashboard-view { display: block !important; }
+      body { background: #fff !important; color: #0f172a !important; }
+      .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+
+  <!-- Toast -->
+  <div id="toast" class="toast fixed bottom-5 right-5 z-50 hidden opacity-0 translate-y-2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-xl"></div>
+
+  <!-- Hosting Guide Modal -->
+  <div id="deploy-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card rounded-2xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Deploy BeamLab Pro Free Online</h3>
+        <button id="close-deploy-modal" type="button" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold px-2">×</button>
+      </div>
+      <ol class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300 list-decimal list-inside">
+        <li>Push the <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">beamlab_fullstack</code> folder to a GitHub repository.</li>
+        <li>Open <strong>Render.com</strong> → <strong>New Web Service</strong> → connect your repo.</li>
+        <li>Build command: <code class="text-sky-600 dark:text-sky-400 text-xs">pip install -r requirements.txt</code> | Start: <code class="text-emerald-600 dark:text-emerald-400 text-xs">gunicorn app:app</code>.</li>
+        <li>Click <strong>Deploy</strong> — you get a live <code class="text-xs">https://...onrender.com</code> URL!</li>
+      </ol>
+      <div class="flex justify-end"><button id="ok-deploy-modal" type="button" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold">Got It</button></div>
+    </div>
+  </div>
+
+  
+  <!-- Forgot Password Modal (Real Email OTP + Local Fallback) -->
+  <div id="forgot-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Reset Password (Email OTP)</h3>
+        <button id="close-forgot-modal" type="button" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
+      </div>
+      <p id="fp-status" class="text-xs text-slate-500">Enter your registered email to receive a 6-digit OTP via SMTP / SendGrid.</p>
+      <form id="forgot-step1-form" class="space-y-3">
+        <input id="fp-email" type="email" required placeholder="Registered Email" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
+        <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 rounded-lg text-sm">Send 6-Digit OTP</button>
+      </form>
+      <form id="forgot-form" class="space-y-3 hidden">
+        <input id="fp-otp" type="text" maxlength="6" placeholder="6-digit OTP code" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-mono tracking-widest text-center" />
+        <input id="fp-newpw" type="password" required minlength="4" placeholder="New Password (min 4 chars)" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg text-sm">Verify OTP &amp; Reset Password</button>
+        <button id="fp-back-btn" type="button" class="w-full text-xs text-slate-500 hover:text-slate-700 py-1">← Change Email / Resend</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Import Shared Beam Modal -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Import Shared Beam Config</h3>
+        <button id="close-import-modal" type="button" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">×</button>
+      </div>
+      <p class="text-xs text-slate-500">Paste a shared beam JSON snippet from a teammate to load it straight into your Workbench:</p>
+      <textarea id="import-json-text" rows="5" placeholder='{"title":"Shared Beam","beamType":"ss","span":6,...}' class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-mono"></textarea>
+      <button id="do-import-btn" type="button" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 rounded-lg text-sm">Load into Beam Workbench</button>
+    </div>
+  </div>
+
+  <!-- ================= 1. LANDING VIEW (Modern clean white nav) ================= -->
+  <div id="landing-view" class="min-h-screen flex flex-col bg-white dark:bg-slate-950">
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <a href="#top" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-8 h-8 rounded-lg bg-[#0b4f9c] text-white flex items-center justify-center font-extrabold text-sm">BL</div>
+          <span class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">BeamLab <span class="text-sky-600">Pro</span></span>
+        </a>
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300">
+          <a href="#suite" class="hover:text-slate-900 dark:hover:text-white">Products</a>
+          <a href="#is456" class="hover:text-slate-900 dark:hover:text-white">IS 456 Checks</a>
+          <button id="landing-deploy-btn" type="button" class="hover:text-slate-900 dark:hover:text-white">Hosting</button>
+        </nav>
+        <div class="flex items-center gap-2.5">
+          <button id="landing-theme-btn" type="button" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs" title="Toggle theme" aria-label="Toggle theme">🌓</button>
+          <button id="landing-login-btn" type="button" class="px-3.5 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-sky-600">Login</button>
+          <button id="landing-signup-btn" type="button" class="px-4 py-2 text-sm font-semibold rounded-lg border border-slate-900 dark:border-slate-300 text-slate-900 dark:text-white hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-900 transition">Sign Up</button>
+        </div>
+      </div>
+    </header>
+
+    <section id="top" class="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-12 w-full">
+      <p class="text-[11px] sm:text-xs font-mono tracking-widest uppercase text-slate-500 dark:text-slate-400">
+        Calculate reactions, shear force, bending moment, deflection, stirrups &amp; RCC steel — per IS 456:2000
+      </p>
+      <h1 class="mt-3 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-950 dark:text-white">
+        Free Structural Beam &amp; RCC Workbench
+      </h1>
+      <p class="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
+        Professional engineering workspace tailored for Civil Engineers &amp; students: Point Loads, UDLs, UVL triangular loads, <strong class="text-slate-900 dark:text-white">Self-Weight toggle</strong>, <strong class="text-slate-900 dark:text-white">IS 456 shear stirrup spacing</strong>, Slab &amp; Footing calculators, and personal saved history.
+      </p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <button id="hero-start-btn" type="button" class="px-6 py-3 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-sm shadow-sm transition">
+          Launch Workbench Free →
+        </button>
+        <button id="hero-demo-btn" type="button" class="px-6 py-3 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-semibold text-sm transition">
+          Instant Demo Login
+        </button>
+      </div>
+    </section>
+
+    <section id="suite" class="max-w-7xl mx-auto px-4 sm:px-6 py-10 w-full">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="card rounded-xl p-5">
+          <div class="text-xs font-bold uppercase text-sky-600 mb-1.5">Beam Workbench</div>
+          <h3 class="font-bold text-base">SFD, BMD &amp; Deflection</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Simply Supported &amp; Cantilever, Point Loads, UDLs, UVL, and auto Self-Weight toggle.</p>
+        </div>
+        <div id="is456" class="card rounded-xl p-5">
+          <div class="text-xs font-bold uppercase text-emerald-600 mb-1.5">IS 456:2000 Design</div>
+          <h3 class="font-bold text-base">Flexural Steel &amp; Stirrups</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Calculates A<sub>st</sub>, bar count, nominal shear stress τ<sub>v</sub>, τ<sub>c</sub>, and 8mm 2-legged stirrup spacing.</p>
+        </div>
+        <div class="card rounded-xl p-5">
+          <div class="text-xs font-bold uppercase text-amber-600 mb-1.5">RCC Elements</div>
+          <h3 class="font-bold text-base">Slab, Footing &amp; Mix</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">One-way slab thickness, isolated square footing sizing, and M15/M20/M25 concrete mix estimator.</p>
+        </div>
+        <div class="card rounded-xl p-5">
+          <div class="text-xs font-bold uppercase text-violet-600 mb-1.5">Productivity</div>
+          <h3 class="font-bold text-base">Accounts, PDF &amp; CSV</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Sign up with Profession &amp; College, save analyses, Print-to-PDF reports, and export CSV/JSON.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 py-6 px-4 sm:px-6 text-xs text-slate-500">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <span><strong class="text-slate-800 dark:text-slate-200">BeamLab Pro</strong> — Full-Stack Civil Engineering Suite</span>
+        <span>Flask + SQLite Backend Ready • IS 456:2000 Reference</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= 2. Modern SPLIT AUTH VIEW ================= -->
+  <div id="auth-view" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <div class="lg:w-1/2 bg-white dark:bg-slate-950 p-8 sm:p-12 flex flex-col justify-center items-center">
+      <div class="w-full max-w-md">
+        <button id="back-to-landing-btn" type="button" class="text-xs font-semibold text-sky-600 hover:underline mb-6 inline-block">← Back to home</button>
+        <div class="flex items-center gap-2.5 mb-5">
+          <div class="w-8 h-8 rounded-lg bg-[#0b4f9c] text-white flex items-center justify-center font-extrabold text-sm">BL</div>
+          <span class="font-extrabold text-xl tracking-tight">BeamLab <span class="text-sky-600">Pro</span></span>
+        </div>
+
+        <h2 id="auth-heading" class="text-2xl font-bold">Sign Up</h2>
+        <p class="text-xs text-slate-500 mt-1 mb-5">
+          <span id="auth-switch-text">Already have an account?</span>
+          <button id="auth-switch-btn" type="button" class="text-sky-600 font-semibold hover:underline ml-1">Sign In</button>
+        </p>
+
+        <!-- Register Form -->
+        <form id="register-form" class="space-y-3.5">
+          <input id="reg-name" type="text" required placeholder="Full Name" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <input id="reg-email" type="email" required placeholder="Email Address" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <div class="relative">
+            <input id="reg-password" type="password" required minlength="4" placeholder="Password (min 4 chars)" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 pr-14 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <button id="toggle-reg-pw" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-sky-600">Show</button>
+          </div>
+          <select id="reg-role" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="Civil Engineering Student">Civil Engineering Student</option>
+            <option value="Structural Engineer">Structural Engineer</option>
+            <option value="Site Engineer">Site Engineer</option>
+            <option value="Architect">Architect</option>
+            <option value="Faculty / Professor">Faculty / Professor</option>
+          </select>
+          <input id="reg-org" type="text" placeholder="Company, University or School Name" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <p id="reg-error" class="text-xs font-medium text-rose-600 hidden"></p>
+          <button type="submit" class="w-full bg-[#1976d2] hover:bg-[#1565c0] text-white font-semibold py-2.5 rounded-lg text-sm transition">Sign Up</button>
+          <div class="text-center text-[11px] font-semibold text-slate-400 py-0.5">OR</div>
+          <div id="google-signin-reg" class="w-full flex justify-center"></div>
+          <button id="google-status-btn-reg" type="button" class="w-full border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 py-2.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-2"><span>G</span> Sign up with Google (OAuth)</button>
+          <button id="demo-login-btn-reg" type="button" class="w-full border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 py-2.5 rounded-lg text-xs font-semibold transition">Quick Demo Login (Instant Access)</button>
+        </form>
+
+        <!-- Login Form -->
+        <form id="login-form" class="space-y-3.5 hidden">
+          <input id="login-email" type="email" required placeholder="Email Address" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <div class="relative">
+            <input id="login-password" type="password" required placeholder="Password" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 pr-14 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <button id="toggle-login-pw" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-sky-600">Show</button>
+          </div>
+          <p id="login-error" class="text-xs font-medium text-rose-600 hidden"></p>
+          <div class="flex justify-end"><button id="forgot-pw-btn" type="button" class="text-xs font-semibold text-sky-600 hover:underline">Forgot Password?</button></div>
+          <button type="submit" class="w-full bg-[#1976d2] hover:bg-[#1565c0] text-white font-semibold py-2.5 rounded-lg text-sm transition">Sign In</button>
+          <div class="text-center text-[11px] font-semibold text-slate-400 py-0.5">OR</div>
+          <div id="google-signin-login" class="w-full flex justify-center"></div>
+          <button id="google-status-btn-login" type="button" class="w-full border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 py-2.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-2"><span>G</span> Continue with Google (OAuth)</button>
+          <button id="demo-login-btn" type="button" class="w-full border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 py-2.5 rounded-lg text-xs font-semibold transition">Quick Demo Login (Instant Access)</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="hidden lg:flex lg:w-1/2 dot-grid text-white p-14 flex-col items-center justify-center text-center">
+      <h2 class="text-3xl font-extrabold max-w-md leading-tight">Speed up your design and automate repetitive tasks with BeamLab Pro</h2>
+      <div class="mt-8 w-full max-w-md rounded-2xl bg-slate-950/80 border border-white/15 p-5 text-left shadow-2xl">
+        <div class="flex items-center gap-1.5 mb-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span class="ml-2 text-[11px] text-slate-400 font-mono">IS 456:2000 Workbench</span>
+        </div>
+        <svg viewBox="0 0 360 110" class="w-full h-auto rounded-lg bg-white p-2">
+          <rect x="30" y="64" width="300" height="6" fill="#0f172a" />
+          <polygon points="30,70 22,86 38,86" fill="#0f172a" />
+          <polygon points="330,70 322,86 338,86" fill="#0f172a" />
+          <rect x="30" y="34" width="300" height="28" fill="#f59e0b" fill-opacity="0.22" stroke="#d97706" stroke-width="1.5" />
+          <line x1="140" y1="12" x2="140" y2="60" stroke="#dc2626" stroke-width="3" />
+          <line x1="250" y1="12" x2="250" y2="60" stroke="#dc2626" stroke-width="3" />
+          <text x="180" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">SFD • BMD • Deflection • Ast • Stirrups</text>
+        </svg>
+        <div class="mt-3 grid grid-cols-3 gap-2 text-center text-[11px]">
+          <div class="rounded-lg bg-slate-900 p-2"><div class="text-sky-400 font-bold">SFD/BMD</div><div class="text-slate-400">Live SVG</div></div>
+          <div class="rounded-lg bg-slate-900 p-2"><div class="text-emerald-400 font-bold">Stirrups</div><div class="text-slate-400">τv vs τc</div></div>
+          <div class="rounded-lg bg-slate-900 p-2"><div class="text-violet-400 font-bold">SQLite</div><div class="text-slate-400">Saved History</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 3. WORKBENCH DASHBOARD (BeamLab 3-Column Layout) ================= -->
+  <div id="dashboard-view" class="hidden min-h-screen flex flex-col">
+    <!-- Compact Top Bar -->
+    <header class="no-print h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 flex items-center justify-between gap-3 sticky top-0 z-30">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-7 h-7 rounded-md bg-[#0b4f9c] text-white flex items-center justify-center font-extrabold text-xs shrink-0">BL</div>
+        <span class="font-extrabold text-sm sm:text-base truncate">BeamLab <span class="text-sky-600">Pro</span></span>
+        <span class="hidden sm:inline-block text-[11px] font-medium text-slate-400 border-l border-slate-200 dark:border-slate-700 pl-2.5">IS 456:2000 Workbench</span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="dash-deploy-btn" type="button" class="hidden md:inline-flex px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold">Host Online</button>
+        <button id="dash-theme-btn" type="button" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌓</button>
+        <span id="user-badge" class="w-7 h-7 rounded-full bg-[#0b4f9c] text-white text-xs font-bold flex items-center justify-center">U</span>
+        <button id="logout-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">Logout</button>
+      </div>
+    </header>
+
+    <div class="flex-1 flex flex-col lg:flex-row min-h-0">
+      <!-- Dark Left Sidebar (BeamLab Model/Loads/Tools Style) -->
+      <aside id="wb-sidebar" class="no-print lg:w-56 bg-[#141e2e] text-slate-200 p-3.5 flex flex-row lg:flex-col gap-3 overflow-x-auto shrink-0 border-r border-slate-800">
+        <div class="flex lg:flex-col gap-1.5 min-w-max lg:min-w-0">
+          <div class="hidden lg:block text-[10px] font-bold uppercase tracking-widest text-sky-400 px-1 mb-0.5">1. Structural &amp; RCC</div>
+          <button type="button" data-nav="analyzer" class="sidebar-btn active">Beam (SFD / BMD)</button>
+          <button type="button" data-nav="column" class="sidebar-btn">RCC Column</button>
+          <button type="button" data-nav="slab" class="sidebar-btn">One-Way Slab</button>
+          <button type="button" data-nav="twowayslab" class="sidebar-btn">Two-Way Slab</button>
+          <button type="button" data-nav="staircase" class="sidebar-btn">Staircase Design</button>
+          <button type="button" data-nav="footing" class="sidebar-btn">Footing Sizer</button>
+          <button type="button" data-nav="seismic" class="sidebar-btn">Seismic &amp; Wind</button>
+          <button type="button" data-nav="advanced" class="sidebar-btn">Retaining Wall &amp; Combos</button>
+        </div>
+        <div class="flex lg:flex-col gap-1.5 min-w-max lg:min-w-0">
+          <div class="hidden lg:block text-[10px] font-bold uppercase tracking-widest text-amber-400 px-1 mb-0.5 mt-1">2. Site &amp; Estimation</div>
+          <button type="button" data-nav="bbs" class="sidebar-btn">BBS / Steel Wt.</button>
+          <button type="button" data-nav="concrete" class="sidebar-btn">Concrete Mix</button>
+          <button type="button" data-nav="brickwork" class="sidebar-btn">Brick &amp; Plaster</button>
+          <button type="button" data-nav="finishing" class="sidebar-btn">Paint &amp; Tiles</button>
+          <button type="button" data-nav="excavation" class="sidebar-btn">Excavation / Soil</button>
+          <button type="button" data-nav="converter" class="sidebar-btn">Unit Converter</button>
+        </div>
+        <div class="flex lg:flex-col gap-1.5 min-w-max lg:min-w-0">
+          <div class="hidden lg:block text-[10px] font-bold uppercase tracking-widest text-slate-400 px-1 mb-0.5 mt-1">Account</div>
+          <button type="button" data-nav="history" class="sidebar-btn">History (<span id="history-count">0</span>)</button>
+          <button type="button" data-nav="team" class="sidebar-btn">Team &amp; Security</button>
+          <button type="button" data-nav="profile" class="sidebar-btn">Profile &amp; Stats</button>
+        </div>
+      </aside>
+
+      <!-- MAIN WORKSPACE AREA -->
+      <div class="flex-1 min-w-0 bg-slate-50 dark:bg-slate-950">
+
+        <!-- PANEL: BEAM WORKBENCH -->
+        <main id="panel-analyzer" class="dash-panel grid grid-cols-1 xl:grid-cols-12 min-h-full">
+          <!-- Center Interactive Canvas + Inputs -->
+          <div class="xl:col-span-9 p-4 sm:p-5 space-y-4">
+            <!-- Modern Toolbar -->
+            <div class="no-print card rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded-md bg-slate-200 dark:bg-slate-800 text-xs font-bold">Model</span>
+                <input id="project-title" type="text" value="Main Floor Beam B1" class="bg-transparent border-b border-transparent focus:border-sky-500 text-sm font-semibold focus:outline-none w-44 sm:w-56" />
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer select-none">
+                  <input id="self-weight-toggle" type="checkbox" checked class="accent-sky-600 w-4 h-4" />
+                  Self Weight
+                </label>
+                <button id="save-btn" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Save</button>
+                <button id="export-csv-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">CSV</button>
+                <button id="print-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">PDF</button>
+                <button id="export-dxf-btn" type="button" title="Export AutoCAD DXF" class="px-2.5 py-1.5 rounded-lg border border-sky-400 text-sky-700 dark:text-sky-300 text-xs font-semibold hover:bg-sky-50 dark:hover:bg-sky-950/40">DXF</button>
+                <button id="share-beam-btn" type="button" title="Copy shareable beam JSON" class="px-2.5 py-1.5 rounded-lg border border-violet-400 text-violet-700 dark:text-violet-300 text-xs font-semibold hover:bg-violet-50 dark:hover:bg-violet-950/40">Share</button>
+                <button id="analyze-btn" type="button" class="px-4 py-1.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold shadow-sm">Solve</button>
+              </div>
+            </div>
+
+            <!-- Interactive CAD Loading Canvas -->
+            <div class="card rounded-xl p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-500">Loading &amp; Support Canvas</h3>
+                <span id="beam-spec-label" class="text-xs font-medium text-slate-500"></span>
+              </div>
+              <div class="cad-grid rounded-lg border border-slate-200 overflow-x-auto p-2">
+                <svg id="loading-svg" viewBox="0 0 760 190" class="w-full h-auto max-h-48"></svg>
+              </div>
+            </div>
+
+            <!-- Compact Input Controls Row -->
+            <div class="no-print grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="card rounded-xl p-4 space-y-2.5">
+                <div class="text-xs font-bold uppercase text-slate-500">Beam &amp; Section</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <select id="beam-type" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs">
+                    <option value="ss">Simply Supported</option>
+                    <option value="cantilever">Cantilever</option>
+                    <option value="fixed">Fixed-Fixed (Indeterminate)</option>
+                    <option value="propped">Propped Cantilever</option>
+                  </select>
+                  <input id="beam-span" type="number" step="0.1" min="0.5" value="6" title="Span (m)" placeholder="Span (m)" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="beam-width" type="number" min="100" step="10" value="300" title="Width b (mm)" placeholder="b (mm)" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" />
+                  <input id="beam-depth" type="number" min="150" step="10" value="500" title="Depth D (mm)" placeholder="D (mm)" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" />
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <select id="beam-fck" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1.5 text-xs">
+                    <option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option><option value="35">M35</option><option value="40">M40</option>
+                  </select>
+                  <select id="beam-fy" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1.5 text-xs">
+                    <option value="415">Fe415</option><option value="500" selected>Fe500</option><option value="550">Fe550</option>
+                  </select>
+                  <select id="beam-bar-dia" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1.5 text-xs">
+                    <option value="12">12Ø</option><option value="16" selected>16Ø</option><option value="20">20Ø</option><option value="25">25Ø</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="card rounded-xl p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase text-slate-500">Point Loads (kN @ m)</span>
+                  <button id="add-pl-btn" type="button" class="text-xs font-semibold text-sky-600 hover:underline">+ Add</button>
+                </div>
+                <div id="point-loads-list" class="space-y-1.5 max-h-28 overflow-y-auto"></div>
+              </div>
+
+              <div class="card rounded-xl p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase text-slate-500">UDLs &amp; UVL</span>
+                  <button id="add-udl-btn" type="button" class="text-xs font-semibold text-amber-600 hover:underline">+ UDL</button>
+                </div>
+                <div id="udls-list" class="space-y-1.5"></div>
+                <div class="pt-1.5 border-t border-slate-200 dark:border-slate-800">
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer">
+                    <input id="uvl-enable" type="checkbox" class="accent-teal-600" /> Triangular UVL Load
+                  </label>
+                  <div id="uvl-inputs" class="hidden grid grid-cols-3 gap-1.5 mt-1.5">
+                    <input id="uvl-w" type="number" step="0.5" min="0" value="10" placeholder="w" class="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" />
+                    <input id="uvl-start" type="number" step="0.1" min="0" value="0" placeholder="from" class="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" />
+                    <input id="uvl-end" type="number" step="0.1" min="0" value="6" placeholder="to" class="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SFD, BMD, Deflection Charts -->
+            <div class="grid grid-cols-1 gap-4">
+              <div class="card rounded-xl p-4">
+                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Shear Force Diagram (SFD) — kN</h3>
+                <div class="relative h-52"><canvas id="sfd-chart"></canvas></div>
+              </div>
+              <div class="card rounded-xl p-4">
+                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Bending Moment Diagram (BMD) — kNm</h3>
+                <div class="relative h-52"><canvas id="bmd-chart"></canvas></div>
+              </div>
+              <div class="card rounded-xl p-4">
+                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Elastic Deflection Curve (IS 456:2000) — mm</h3>
+                <div class="relative h-52"><canvas id="def-chart"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Modern Live Results & Design Checks Panel -->
+          <aside class="xl:col-span-3 border-t xl:border-t-0 xl:border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-4">
+            <div>
+              <h3 class="text-base font-extrabold">Design &amp; Results</h3>
+              <p class="text-xs text-slate-500">Real-time IS 456:2000 checks</p>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-1.5">
+              <div class="flex justify-between text-xs"><span class="text-slate-500">Reaction Ra</span><strong id="kpi-ra" class="text-sky-600">—</strong></div>
+              <div class="flex justify-between text-xs"><span class="text-slate-500" id="kpi-rb-label">Reaction Rb</span><strong id="kpi-rb-sub">—</strong></div>
+              <div class="flex justify-between text-xs"><span class="text-slate-500">Self Weight</span><strong id="kpi-sw">—</strong></div>
+              <div class="flex justify-between text-xs"><span class="text-slate-500">Max SF</span><strong id="kpi-sf">—</strong></div>
+              <div class="flex justify-between text-xs"><span class="text-slate-500">Max BM</span><strong id="kpi-bm" class="text-emerald-600">—</strong></div>
+              <div class="flex justify-between text-xs"><span class="text-slate-500">Factored M<sub>u</sub></span><strong id="kpi-mu">—</strong></div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-amber-600">Flexural Steel (A<sub>st</sub>)</div>
+              <div id="kpi-ast" class="text-xl font-extrabold">—</div>
+              <div id="kpi-bars" class="text-xs text-slate-500">—</div>
+              <div id="kpi-ld" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 pt-1">L<sub>d</sub> (IS 456 Cl. 26.2): —</div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-sky-600">Shear Stirrups (IS 456 Cl. 40)</div>
+              <div class="flex justify-between text-xs"><span class="text-slate-500">Nominal τ<sub>v</sub></span><strong id="kpi-tauv">—</strong></div>
+              <div class="flex justify-between text-xs"><span class="text-slate-500">Concrete τ<sub>c</sub></span><strong id="kpi-tauc">—</strong></div>
+              <div id="kpi-stirrups" class="text-xs font-bold text-slate-800 dark:text-slate-100 pt-1">—</div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-violet-600">Deflection Check (L/250)</div>
+              <div id="kpi-def" class="text-xl font-extrabold">—</div>
+              <div id="kpi-limit" class="text-xs text-slate-500">—</div>
+              <div id="kpi-status" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold mt-1">—</div>
+            </div>
+          </aside>
+        </main>
+
+        <!-- PANEL: ONE-WAY SLAB DESIGN -->
+        <main id="panel-slab" class="hidden dash-panel p-5 max-w-5xl mx-auto space-y-5">
+          <div class="card rounded-2xl p-6">
+            <h2 class="text-xl font-extrabold">One-Way RCC Slab Design (IS 456:2000)</h2>
+            <p class="text-xs text-slate-500 mb-5">Calculates preliminary thickness, factored moment, main steel, and distribution bars.</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+              <div><label for="sl-span" class="block text-xs font-semibold mb-1">Short Span L<sub>x</sub> (m)</label><input id="sl-span" type="number" step="0.1" value="3.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label for="sl-ll" class="block text-xs font-semibold mb-1">Live Load (kN/m²)</label><input id="sl-ll" type="number" step="0.5" value="3.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label for="sl-ff" class="block text-xs font-semibold mb-1">Floor Finish (kN/m²)</label><input id="sl-ff" type="number" step="0.25" value="1.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label for="sl-fck" class="block text-xs font-semibold mb-1">Grade (f<sub>ck</sub>)</label><select id="sl-fck" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"><option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option></select></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Total Thickness (D)</div><div id="sl-d" class="text-2xl font-extrabold text-sky-600 mt-1">—</div></div>
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Factored Load w<sub>u</sub></div><div id="sl-wu" class="text-2xl font-extrabold mt-1">—</div></div>
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Main Steel (10mm Ø)</div><div id="sl-main" class="text-lg font-extrabold text-emerald-600 mt-1">—</div></div>
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Dist. Steel (8mm Ø)</div><div id="sl-dist" class="text-lg font-extrabold text-violet-600 mt-1">—</div></div>
+            </div>
+          </div>
+        </main>
+
+        <!-- PANEL: FOOTING SIZER -->
+        <main id="panel-footing" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+          <div class="card rounded-2xl p-6">
+            <h2 class="text-xl font-extrabold">Isolated Square Footing Sizer</h2>
+            <p class="text-xs text-slate-500 mb-5">Preliminary sizing with configurable self-weight allowance.</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+              <div><label for="ft-load" class="block text-xs font-semibold mb-1">Axial Load P (kN)</label><input id="ft-load" type="number" step="10" value="800" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label for="ft-sbc" class="block text-xs font-semibold mb-1">Soil SBC (kN/m²)</label><input id="ft-sbc" type="number" step="10" value="180" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label for="ft-depth" class="block text-xs font-semibold mb-1">Depth (mm)</label><input id="ft-depth" type="number" step="50" value="450" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label for="ft-self" class="block text-xs font-semibold mb-1">Self-Weight (%)</label><input id="ft-self" type="number" step="1" value="10" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Design Load</div><div id="ft-total-load" class="text-2xl font-extrabold text-sky-600 mt-1">—</div></div>
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Required Area</div><div id="ft-req-area" class="text-2xl font-extrabold mt-1">—</div></div>
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Footing Size (B×B)</div><div id="ft-side" class="text-2xl font-extrabold text-emerald-600 mt-1">—</div></div>
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Concrete Vol.</div><div id="ft-vol" class="text-2xl font-extrabold text-violet-600 mt-1">—</div></div>
+            </div>
+          </div>
+        </main>
+
+        <!-- PANEL: CONCRETE MIX -->
+        <main id="panel-concrete" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+          <div class="card rounded-2xl p-6">
+            <h2 class="text-xl font-extrabold">Concrete Mix &amp; Material Estimator</h2>
+            <p class="text-xs text-slate-500 mb-5">Nominal mix calculator (Dry factor = 1.54, 1 bag = 50 kg).</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+              <div><label for="mix-grade" class="block text-xs font-semibold mb-1">Grade</label><select id="mix-grade" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"><option value="M15">M15 (1:2:4)</option><option value="M20" selected>M20 (1:1.5:3)</option><option value="M25">M25 (1:1:2)</option></select></div>
+              <div><label for="mix-vol" class="block text-xs font-semibold mb-1">Volume (m³)</label><input id="mix-vol" type="number" step="0.5" value="10" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label for="mix-wc" class="block text-xs font-semibold mb-1">w/c Ratio</label><input id="mix-wc" type="number" step="0.05" value="0.50" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label for="mix-bag-rate" class="block text-xs font-semibold mb-1">₹/Bag</label><input id="mix-bag-rate" type="number" step="10" value="390" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="rounded-xl bg-sky-50 dark:bg-sky-900/30 border border-sky-200 dark:border-sky-800 p-4"><div class="text-xs font-semibold text-sky-700 dark:text-sky-300">Cement</div><div id="mix-cement-bags" class="text-2xl font-extrabold mt-1">—</div><div id="mix-cement-kg" class="text-xs text-slate-500">—</div></div>
+              <div class="rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 p-4"><div class="text-xs font-semibold text-amber-700 dark:text-amber-300">Sand</div><div id="mix-sand-m3" class="text-2xl font-extrabold mt-1">—</div><div id="mix-sand-cft" class="text-xs text-slate-500">—</div></div>
+              <div class="rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4"><div class="text-xs font-semibold">Aggregate</div><div id="mix-agg-m3" class="text-2xl font-extrabold mt-1">—</div><div id="mix-agg-cft" class="text-xs text-slate-500">—</div></div>
+              <div class="rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 p-4"><div class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Water &amp; Cost</div><div id="mix-water" class="text-2xl font-extrabold mt-1">—</div><div id="mix-cost" class="text-xs text-slate-500">—</div></div>
+            </div>
+          </div>
+        </main>
+
+        
+        <!-- PANEL: RCC COLUMN DESIGN (IS 456:2000) -->
+        <main id="panel-column" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+          <div class="card rounded-2xl p-6 space-y-5">
+            <div>
+              <h2 class="text-xl font-extrabold">Short Axially Loaded RCC Column Design (IS 456:2000 Cl. 39.3)</h2>
+              <p class="text-xs text-slate-500">Formula: P<sub>u</sub> = 0.4 f<sub>ck</sub> A<sub>c</sub> + 0.67 f<sub>y</sub> A<sub>sc</sub> (checks 0.8% min &amp; 6% max steel limits).</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div><label for="col-pu" class="block text-xs font-semibold mb-1">Factored P<sub>u</sub> (kN)</label><input id="col-pu" type="number" step="50" min="100" value="1200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="col-b" class="block text-xs font-semibold mb-1">Width b (mm)</label><input id="col-b" type="number" step="25" min="200" value="300" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="col-d" class="block text-xs font-semibold mb-1">Depth D (mm)</label><input id="col-d" type="number" step="25" min="200" value="400" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="col-fck" class="block text-xs font-semibold mb-1">Grade f<sub>ck</sub></label><select id="col-fck" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option><option value="35">M35</option></select></div>
+              <div><label for="col-fy" class="block text-xs font-semibold mb-1">Steel f<sub>y</sub></label><select id="col-fy" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="415">Fe415</option><option value="500" selected>Fe500</option><option value="550">Fe550</option></select></div>
+              <div><label for="col-dia" class="block text-xs font-semibold mb-1">Bar Ø (mm)</label><select id="col-dia" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="12">12 mm</option><option value="16" selected>16 mm</option><option value="20">20 mm</option><option value="25">25 mm</option></select></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Required Steel (A<sub>sc</sub>)</div><div id="col-asc" class="text-2xl font-extrabold text-sky-600 mt-1">—</div><div id="col-pct" class="text-xs text-slate-500 mt-0.5">—</div></div>
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Main Bars</div><div id="col-bars" class="text-xl font-extrabold text-emerald-600 mt-1">—</div><div class="text-xs text-slate-500 mt-0.5">min 4 bars req.</div></div>
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Lateral Ties</div><div id="col-ties" class="text-lg font-extrabold text-violet-600 mt-1">—</div><div class="text-xs text-slate-500 mt-0.5">IS 456 Cl. 26.5.3.2</div></div>
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Section Check</div><div id="col-status" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold mt-2">—</div></div>
+            </div>
+          </div>
+        </main>
+
+        <!-- PANEL: BBS / STEEL WEIGHT CALCULATOR -->
+        <main id="panel-bbs" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+          <div class="card rounded-2xl p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-extrabold">Bar Bending Schedule (BBS) &amp; Steel Weight</h2>
+                <p class="text-xs text-slate-500">Standard formula: Weight (kg) = (D² × L / 162) × Nos.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <label for="bbs-rate" class="text-xs font-semibold">Steel ₹/kg:</label>
+                <input id="bbs-rate" type="number" step="1" min="0" value="68" class="w-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" />
+                <button id="bbs-add-btn" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">+ Add Bar</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-700 text-xs uppercase text-slate-500">
+                    <th class="py-2 px-2">Member / Mark</th>
+                    <th class="py-2 px-2">Bar Ø (mm)</th>
+                    <th class="py-2 px-2">Length (m)</th>
+                    <th class="py-2 px-2">Nos.</th>
+                    <th class="py-2 px-2 text-right">Weight (kg)</th>
+                    <th class="py-2 px-2 text-right">Del</th>
+                  </tr>
+                </thead>
+                <tbody id="bbs-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              <div class="rounded-xl bg-sky-50 dark:bg-sky-900/30 border border-sky-200 dark:border-sky-800 p-4"><div class="text-xs font-semibold text-sky-700 dark:text-sky-300">Total Weight (kg)</div><div id="bbs-total-kg" class="text-2xl font-extrabold mt-1">—</div></div>
+              <div class="rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 p-4"><div class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Metric Tons</div><div id="bbs-total-ton" class="text-2xl font-extrabold mt-1">—</div></div>
+              <div class="rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 p-4"><div class="text-xs font-semibold text-amber-700 dark:text-amber-300">Estimated Cost</div><div id="bbs-total-cost" class="text-2xl font-extrabold mt-1">—</div></div>
+            </div>
+          </div>
+        </main>
+
+        <!-- PANEL: BRICKWORK & PLASTER ESTIMATOR -->
+        <main id="panel-brickwork" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+          <div class="card rounded-2xl p-6 space-y-5">
+            <div>
+              <h2 class="text-xl font-extrabold">Brickwork &amp; Plaster Material Estimator</h2>
+              <p class="text-xs text-slate-500">Modular brick 190×90×90 mm with mortar (200×100×100 mm = 500 bricks/m³). Plaster includes 1.33 dry factor.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div><label for="bw-len" class="block text-xs font-semibold mb-1">Wall Length (m)</label><input id="bw-len" type="number" step="0.5" min="0.5" value="10" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="bw-ht" class="block text-xs font-semibold mb-1">Wall Height (m)</label><input id="bw-ht" type="number" step="0.1" min="0.5" value="3" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="bw-ded" class="block text-xs font-semibold mb-1">Openings (m²)</label><input id="bw-ded" type="number" step="0.5" min="0" value="3" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="bw-thk" class="block text-xs font-semibold mb-1">Thickness</label><select id="bw-thk" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="0.23" selected>9" (230 mm)</option><option value="0.115">4.5" (115 mm)</option></select></div>
+              <div><label for="bw-ratio" class="block text-xs font-semibold mb-1">Mortar Ratio</label><select id="bw-ratio" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="4">1 : 4</option><option value="6" selected>1 : 6</option></select></div>
+              <div><label for="bw-plaster" class="block text-xs font-semibold mb-1">Plaster (mm)</label><select id="bw-plaster" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="12" selected>12 mm (both sides)</option><option value="15">15 mm (both sides)</option></select></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="rounded-xl bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 p-4"><div class="text-xs font-semibold text-rose-700 dark:text-rose-300">Total Bricks</div><div id="bw-bricks" class="text-2xl font-extrabold mt-1">—</div><div id="bw-vol" class="text-xs text-slate-500">—</div></div>
+              <div class="rounded-xl bg-sky-50 dark:bg-sky-900/30 border border-sky-200 dark:border-sky-800 p-4"><div class="text-xs font-semibold text-sky-700 dark:text-sky-300">Brickwork Mortar</div><div id="bw-cem-bags" class="text-2xl font-extrabold mt-1">—</div><div id="bw-sand-cft" class="text-xs text-slate-500">—</div></div>
+              <div class="rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 p-4"><div class="text-xs font-semibold text-amber-700 dark:text-amber-300">Plaster Cement</div><div id="bw-pl-cem" class="text-2xl font-extrabold mt-1">—</div><div id="bw-pl-sand" class="text-xs text-slate-500">—</div></div>
+              <div class="rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 p-4"><div class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Total Cement</div><div id="bw-tot-cem" class="text-2xl font-extrabold mt-1">—</div><div class="text-xs text-slate-500">Brickwork + Plaster</div></div>
+            </div>
+          </div>
+        </main>
+
+        
+        <!-- PANEL: TWO-WAY SLAB DESIGN (IS 456 Table 26) -->
+        <main id="panel-twowayslab" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+          <div class="card rounded-2xl p-6 space-y-5">
+            <div>
+              <h2 class="text-xl font-extrabold">Two-Way RCC Slab Design (IS 456:2000 Table 26)</h2>
+              <p class="text-xs text-slate-500">Short span L<sub>x</sub> aur long span L<sub>y</sub> daalo — auto α<sub>x</sub>, α<sub>y</sub> coefficients, M<sub>x</sub>, M<sub>y</sub> aur dono direction ka steel spacing milega.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              <div><label for="tw-lx" class="block text-xs font-semibold mb-1">Short Span L<sub>x</sub> (m)</label><input id="tw-lx" type="number" step="0.1" min="1.5" value="4.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="tw-ly" class="block text-xs font-semibold mb-1">Long Span L<sub>y</sub> (m)</label><input id="tw-ly" type="number" step="0.1" min="1.5" value="5.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="tw-cond" class="block text-xs font-semibold mb-1">Edge Condition</label><select id="tw-cond" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="interior">Interior Panel (4 edges cont.)</option><option value="one_short">1 Short Edge Disc.</option><option value="two_adj" selected>2 Adjacent Edges Disc.</option><option value="simply">Simply Supported (corners held)</option></select></div>
+              <div><label for="tw-ll" class="block text-xs font-semibold mb-1">Live Load (kN/m²)</label><input id="tw-ll" type="number" step="0.5" min="1" value="3.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="tw-fck" class="block text-xs font-semibold mb-1">Concrete Grade</label><select id="tw-fck" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option></select></div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+              <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div class="card rounded-xl p-3.5"><div class="text-xs text-slate-500">Aspect Ratio (L<sub>y</sub>/L<sub>x</sub>)</div><div id="tw-ratio" class="text-xl font-extrabold text-sky-600 mt-1">—</div></div>
+                <div class="card rounded-xl p-3.5"><div class="text-xs text-slate-500">Thickness (D)</div><div id="tw-d" class="text-xl font-extrabold mt-1">—</div><div id="tw-wu" class="text-[11px] text-slate-500">—</div></div>
+                <div class="card rounded-xl p-3.5"><div class="text-xs text-slate-500">Coeffs (α<sub>x</sub> / α<sub>y</sub>)</div><div id="tw-alpha" class="text-base font-extrabold mt-1">—</div></div>
+                <div class="card rounded-xl p-3.5"><div class="text-xs text-slate-500">Moment M<sub>x</sub> / M<sub>y</sub></div><div id="tw-m" class="text-sm font-extrabold text-amber-600 mt-1">—</div></div>
+                <div class="card rounded-xl p-3.5"><div class="text-xs text-slate-500">Short-Span Steel (X)</div><div id="tw-astx" class="text-sm font-extrabold text-emerald-600 mt-1">—</div></div>
+                <div class="card rounded-xl p-3.5"><div class="text-xs text-slate-500">Long-Span Steel (Y)</div><div id="tw-asty" class="text-sm font-extrabold text-violet-600 mt-1">—</div></div>
+              </div>
+              <div class="lg:col-span-5 cad-grid rounded-xl border border-slate-200 p-3 flex flex-col items-center">
+                <div class="text-[11px] font-bold text-slate-600 mb-1">Reinforcement Layout Plan</div>
+                <svg id="tw-svg" viewBox="0 0 260 150" class="w-full h-auto max-h-36"></svg>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- PANEL: STAIRCASE (DOG-LEGGED) DESIGN -->
+        <main id="panel-staircase" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+          <div class="card rounded-2xl p-6 space-y-5">
+            <div>
+              <h2 class="text-xl font-extrabold">Dog-Legged Staircase Design (IS 456:2000)</h2>
+              <p class="text-xs text-slate-500">Floor height, riser, tread aur live load daalne par total steps, waist slab thickness aur main reinforcement spacing milta hai.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div><label for="st-fh" class="block text-xs font-semibold mb-1">Floor Ht. (m)</label><input id="st-fh" type="number" step="0.1" min="2.4" value="3.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="st-riser" class="block text-xs font-semibold mb-1">Riser R (mm)</label><input id="st-riser" type="number" step="5" min="120" max="200" value="150" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="st-tread" class="block text-xs font-semibold mb-1">Tread T (mm)</label><input id="st-tread" type="number" step="10" min="220" max="350" value="250" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="st-land" class="block text-xs font-semibold mb-1">Landing (m)</label><input id="st-land" type="number" step="0.1" min="0.8" value="1.2" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="st-ll" class="block text-xs font-semibold mb-1">Live Load (kN/m²)</label><input id="st-ll" type="number" step="0.5" min="2" value="3.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="st-fck" class="block text-xs font-semibold mb-1">Grade</label><select id="st-fck" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option></select></div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+              <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div class="card rounded-xl p-3.5"><div class="text-xs text-slate-500">Risers / Flight</div><div id="st-nrisers" class="text-xl font-extrabold text-sky-600 mt-1">—</div><div id="st-ntreads" class="text-[11px] text-slate-500">—</div></div>
+                <div class="card rounded-xl p-3.5"><div class="text-xs text-slate-500">Effective Span</div><div id="st-span" class="text-xl font-extrabold mt-1">—</div></div>
+                <div class="card rounded-xl p-3.5"><div class="text-xs text-slate-500">Waist Slab (D)</div><div id="st-waist" class="text-xl font-extrabold text-amber-600 mt-1">—</div></div>
+                <div class="card rounded-xl p-3.5"><div class="text-xs text-slate-500">Factored M<sub>u</sub></div><div id="st-mu" class="text-lg font-extrabold mt-1">—</div></div>
+                <div class="card rounded-xl p-3.5"><div class="text-xs text-slate-500">Main Steel (12mm Ø)</div><div id="st-main" class="text-sm font-extrabold text-emerald-600 mt-1">—</div></div>
+                <div class="card rounded-xl p-3.5"><div class="text-xs text-slate-500">Dist. Steel (8mm Ø)</div><div id="st-dist" class="text-sm font-extrabold text-violet-600 mt-1">—</div></div>
+              </div>
+              <div class="lg:col-span-5 cad-grid rounded-xl border border-slate-200 p-3 flex flex-col items-center">
+                <div class="text-[11px] font-bold text-slate-600 mb-1">Side Elevation Preview (1 Flight)</div>
+                <svg id="st-svg" viewBox="0 0 260 150" class="w-full h-auto max-h-36"></svg>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- PANEL: PAINT, TILES & FLOORING CALCULATOR -->
+        <main id="panel-finishing" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+          <div class="card rounded-2xl p-6 space-y-5">
+            <div>
+              <h2 class="text-xl font-extrabold">Paint, Tiles &amp; Flooring Cost Estimator</h2>
+              <p class="text-xs text-slate-500">Room dimensions daalo — tiles boxes (10% wastage), grout, primer, paint litres aur estimated ₹ cost turant dikhega.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div><label for="fn-len" class="block text-xs font-semibold mb-1">Room L (m)</label><input id="fn-len" type="number" step="0.5" min="1" value="5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="fn-wid" class="block text-xs font-semibold mb-1">Room W (m)</label><input id="fn-wid" type="number" step="0.5" min="1" value="4" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="fn-ht" class="block text-xs font-semibold mb-1">Wall Ht. (m)</label><input id="fn-ht" type="number" step="0.1" min="2" value="3.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="fn-tile" class="block text-xs font-semibold mb-1">Tile Size</label><select id="fn-tile" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="0.36" selected>600×600 mm (2×2 ft)</option><option value="0.64">800×800 mm</option><option value="0.16">400×400 mm</option><option value="0.72">600×1200 mm</option></select></div>
+              <div><label for="fn-coats" class="block text-xs font-semibold mb-1">Paint Coats</label><select id="fn-coats" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="2" selected>2 Coats</option><option value="3">3 Coats</option></select></div>
+              <div><label for="fn-trate" class="block text-xs font-semibold mb-1">Tile ₹/sq.ft</label><input id="fn-trate" type="number" step="5" min="0" value="65" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="rounded-xl bg-sky-50 dark:bg-sky-900/30 border border-sky-200 dark:border-sky-800 p-4"><div class="text-xs font-semibold text-sky-700 dark:text-sky-300">Floor Tiles (incl. 10%)</div><div id="fn-tiles" class="text-2xl font-extrabold mt-1">—</div><div id="fn-boxes" class="text-xs text-slate-500">—</div></div>
+              <div class="rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 p-4"><div class="text-xs font-semibold text-amber-700 dark:text-amber-300">Tile Grout / Adhesive</div><div id="fn-grout" class="text-2xl font-extrabold mt-1">—</div><div id="fn-area" class="text-xs text-slate-500">—</div></div>
+              <div class="rounded-xl bg-violet-50 dark:bg-violet-900/30 border border-violet-200 dark:border-violet-800 p-4"><div class="text-xs font-semibold text-violet-700 dark:text-violet-300">Wall + Ceiling Paint</div><div id="fn-paint" class="text-2xl font-extrabold mt-1">—</div><div id="fn-primer" class="text-xs text-slate-500">—</div></div>
+              <div class="rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 p-4"><div class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Estimated Total Cost</div><div id="fn-cost" class="text-2xl font-extrabold mt-1">—</div><div class="text-xs text-slate-500">Tiles + Paint + Primer</div></div>
+            </div>
+          </div>
+        </main>
+
+        <!-- PANEL: EXCAVATION & EARTHWORK VOLUME -->
+        <main id="panel-excavation" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+          <div class="card rounded-2xl p-6 space-y-5">
+            <div>
+              <h2 class="text-xl font-extrabold">Excavation &amp; Earthwork Volume Calculator</h2>
+              <p class="text-xs text-slate-500">Trench ya foundation pit ki size aur soil swell factor se exact loose soil volume aur dumper/tractor trips nikaalo.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div><label for="ex-l" class="block text-xs font-semibold mb-1">Length L (m)</label><input id="ex-l" type="number" step="0.1" min="0.5" value="2.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="ex-w" class="block text-xs font-semibold mb-1">Width W (m)</label><input id="ex-w" type="number" step="0.1" min="0.5" value="2.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="ex-d" class="block text-xs font-semibold mb-1">Depth D (m)</label><input id="ex-d" type="number" step="0.1" min="0.3" value="1.8" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="ex-nos" class="block text-xs font-semibold mb-1">No. of Pits</label><input id="ex-nos" type="number" step="1" min="1" value="6" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="ex-swell" class="block text-xs font-semibold mb-1">Soil Swell (%)</label><select id="ex-swell" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="15">Sand / Gravel (+15%)</option><option value="25" selected>Ordinary Soil (+25%)</option><option value="35">Hard Clay (+35%)</option><option value="50">Blasted Rock (+50%)</option></select></div>
+              <div><label for="ex-cap" class="block text-xs font-semibold mb-1">Truck Cap. (m³)</label><select id="ex-cap" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="2.8" selected>Tractor Trolley (100 CFT)</option><option value="5.6">Tipper (200 CFT)</option><option value="10.0">10 m³ Dumper</option></select></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Bank (In-situ) Volume</div><div id="ex-bank" class="text-2xl font-extrabold text-sky-600 mt-1">—</div><div id="ex-bank-cft" class="text-xs text-slate-500">—</div></div>
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Loose Soil Volume</div><div id="ex-loose" class="text-2xl font-extrabold text-amber-600 mt-1">—</div><div id="ex-loose-cft" class="text-xs text-slate-500">—</div></div>
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Dumper / Tractor Trips</div><div id="ex-trips" class="text-2xl font-extrabold text-emerald-600 mt-1">—</div><div class="text-xs text-slate-500">rounded up to full trip</div></div>
+              <div class="card rounded-xl p-4"><div class="text-xs text-slate-500">Excavation Cost Est.</div><div id="ex-cost" class="text-2xl font-extrabold text-violet-600 mt-1">—</div><div class="text-xs text-slate-500">@ ₹180 / m³ (approx)</div></div>
+            </div>
+          </div>
+        </main>
+
+        
+        <!-- PANEL: SEISMIC (IS 1893) & WIND (IS 875) CALCULATOR -->
+        <main id="panel-seismic" class="hidden dash-panel p-5 max-w-5xl mx-auto space-y-5">
+          <div class="card rounded-2xl p-6 space-y-5">
+            <div>
+              <h2 class="text-xl font-extrabold">Seismic Base Shear (IS 1893:2016) &amp; Wind Pressure (IS 875 Part 3)</h2>
+              <p class="text-xs text-slate-500">Earthquake zone factor Z, building weight W, aur wind speed V<sub>b</sub> daalo — turant A<sub>h</sub>, Base Shear V<sub>b</sub>, aur Design Wind Pressure p<sub>z</sub> milega.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div><label for="eq-zone" class="block text-xs font-semibold mb-1">Seismic Zone</label><select id="eq-zone" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="0.10">Zone II (0.10)</option><option value="0.16">Zone III (0.16)</option><option value="0.24" selected>Zone IV (0.24)</option><option value="0.36">Zone V (0.36)</option></select></div>
+              <div><label for="eq-imp" class="block text-xs font-semibold mb-1">Importance I</label><select id="eq-imp" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="1.0" selected>Normal (1.0)</option><option value="1.2">Important (1.2)</option><option value="1.5">Critical (1.5)</option></select></div>
+              <div><label for="eq-r" class="block text-xs font-semibold mb-1">Response R</label><select id="eq-r" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="3.0">OMRF (3.0)</option><option value="5.0" selected>SMRF (5.0)</option></select></div>
+              <div><label for="eq-sag" class="block text-xs font-semibold mb-1">S<sub>a</sub> / g</label><input id="eq-sag" type="number" step="0.1" min="0.5" max="2.5" value="2.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="eq-w" class="block text-xs font-semibold mb-1">Seismic Wt. W (kN)</label><input id="eq-w" type="number" step="100" min="100" value="5000" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="wd-vb" class="block text-xs font-semibold mb-1">Wind V<sub>b</sub> (m/s)</label><input id="wd-vb" type="number" step="1" min="30" max="55" value="47" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="rounded-xl bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 p-4"><div class="text-xs font-semibold text-rose-700 dark:text-rose-300">Seismic Coeff. (A<sub>h</sub>)</div><div id="eq-ah" class="text-2xl font-extrabold mt-1">—</div><div class="text-xs text-slate-500">Z/2 × I/R × Sa/g</div></div>
+              <div class="rounded-xl bg-sky-50 dark:bg-sky-900/30 border border-sky-200 dark:border-sky-800 p-4"><div class="text-xs font-semibold text-sky-700 dark:text-sky-300">Base Shear (V<sub>B</sub>)</div><div id="eq-vbshear" class="text-2xl font-extrabold mt-1">—</div><div class="text-xs text-slate-500">A<sub>h</sub> × W</div></div>
+              <div class="rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 p-4"><div class="text-xs font-semibold text-amber-700 dark:text-amber-300">Design Wind V<sub>z</sub></div><div id="wd-vz" class="text-2xl font-extrabold mt-1">—</div><div class="text-xs text-slate-500">k1=1.0, k2=1.0, k3=1.0</div></div>
+              <div class="rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 p-4"><div class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Wind Pressure (p<sub>z</sub>)</div><div id="wd-pz" class="text-2xl font-extrabold mt-1">—</div><div class="text-xs text-slate-500">0.6 × V<sub>z</sub>² (N/m²)</div></div>
+            </div>
+          </div>
+        </main>
+
+        <!-- PANEL: UNIT CONVERTER -->
+        <main id="panel-converter" class="hidden dash-panel p-5 max-w-4xl mx-auto">
+          <div class="card rounded-2xl p-6 space-y-5">
+            <h2 class="text-xl font-extrabold">Civil Unit Converter</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div><label for="conv-cat" class="block text-xs font-semibold mb-1">Category</label><select id="conv-cat" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"><option value="length">Length</option><option value="area">Area</option><option value="pressure">Pressure / Stress</option><option value="force">Force / Load</option></select></div>
+              <div><label for="conv-val" class="block text-xs font-semibold mb-1">Value</label><input id="conv-val" type="number" step="any" value="1" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label for="conv-from" class="block text-xs font-semibold mb-1">From Unit</label><select id="conv-from" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"></select></div>
+            </div>
+            <div id="conv-results" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+          </div>
+        </main>
+
+        <!-- PANEL: HISTORY -->
+        <main id="panel-history" class="hidden dash-panel p-5 max-w-6xl mx-auto">
+          <div class="card rounded-2xl p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h2 class="text-lg font-extrabold">Saved Analyses</h2>
+              <div class="flex flex-wrap gap-2">
+                <input id="history-search" type="text" placeholder="Search..." class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs" />
+                <select id="history-filter" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs"><option value="all">All</option><option value="PASS">PASS</option><option value="FAIL">FAIL</option></select>
+                <button id="export-json-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold">Export JSON</button>
+                <button id="import-json-btn" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Import / Load Shared</button>
+                <button id="export-boq-btn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">BOQ CSV</button>
+              </div>
+            </div>
+            <div id="history-empty" class="text-center py-10 text-sm text-slate-500 hidden">No saved analyses yet.</div>
+            <div class="overflow-x-auto">
+              <table id="history-table" class="w-full text-left text-sm">
+                <thead><tr class="border-b border-slate-200 dark:border-slate-700 text-xs uppercase text-slate-500"><th class="py-2.5 px-2">Label</th><th class="py-2.5 px-2">Details</th><th class="py-2.5 px-2 text-right">Max SF</th><th class="py-2.5 px-2 text-right">Max BM</th><th class="py-2.5 px-2 text-center">Status</th><th class="py-2.5 px-2 text-right">Actions</th></tr></thead>
+                <tbody id="history-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+
+                        <!-- PANEL: ADVANCED STRUCTURAL (LOAD COMBOS, RETAINING WALL, TORSION, BIAXIAL COLUMN) -->
+        <main id="panel-advanced" class="hidden dash-panel p-5 max-w-5xl mx-auto space-y-5">
+          <!-- Auto Load Combinations -->
+          <div class="card rounded-2xl p-6 space-y-4">
+            <div>
+              <h2 class="text-xl font-extrabold">IS 456:2000 Auto Load Combinations</h2>
+              <p class="text-xs text-slate-500">Enter unfactored Dead (DL), Live (LL), Seismic (EQ), and Wind (WL) loads to auto-generate Limit State combinations.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div><label class="text-[11px] font-semibold text-slate-500">DL (kN or kNm)</label><input id="lc-dl" type="number" step="0.5" value="120" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">LL (kN or kNm)</label><input id="lc-ll" type="number" step="0.5" value="60" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">EQ (kN or kNm)</label><input id="lc-eq" type="number" step="0.5" value="40" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">WL (kN or kNm)</label><input id="lc-wl" type="number" step="0.5" value="30" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+            </div>
+            <div id="lc-results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+          </div>
+
+          <!-- Cantilever Retaining Wall (Rankine) -->
+          <div class="card rounded-2xl p-6 space-y-4">
+            <div>
+              <h3 class="text-lg font-extrabold">Cantilever Retaining Wall (Rankine Theory)</h3>
+              <p class="text-xs text-slate-500">Stability check for active earth pressure, sliding FOS (&ge;1.4), overturning FOS (&ge;1.4), and stem thickness.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div><label class="text-[11px] font-semibold text-slate-500">Height H (m)</label><input id="rw-h" type="number" step="0.1" value="4.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">Soil &gamma; (kN/m³)</label><input id="rw-gamma" type="number" step="0.5" value="18" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">Friction &phi; (°)</label><input id="rw-phi" type="number" step="1" value="30" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">Base &mu;</label><input id="rw-mu" type="number" step="0.05" value="0.55" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">Base Width B (m)</label><input id="rw-b" type="number" step="0.1" value="2.8" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">Ka / Pa (kN/m)</div><div id="rw-pa" class="text-base font-extrabold text-sky-600">—</div></div>
+              <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">Sliding FOS</div><div id="rw-slide" class="text-base font-extrabold">—</div></div>
+              <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">Overturning FOS</div><div id="rw-ot" class="text-base font-extrabold">—</div></div>
+              <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">Base Stem Thick</div><div id="rw-stem" class="text-base font-extrabold text-amber-600">—</div></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Torsion Check IS 456 Cl. 41 -->
+            <div class="card rounded-2xl p-6 space-y-4">
+              <div>
+                <h3 class="text-base font-extrabold">Torsion Check (IS 456 Cl. 41)</h3>
+                <p class="text-xs text-slate-500">Equivalent shear Ve = Vu + 1.6(Tu/b) and nominal stress check vs &tau;c,max.</p>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="text-[11px] font-semibold text-slate-500">Vu (kN)</label><input id="tr-vu" type="number" step="1" value="90" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Tu (kNm)</label><input id="tr-tu" type="number" step="0.5" value="18" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">b (mm)</label><input id="tr-b" type="number" step="10" value="300" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">d (mm)</label><input id="tr-d" type="number" step="10" value="460" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">Eq. Shear Ve</div><div id="tr-ve" class="text-base font-extrabold text-sky-600">—</div></div>
+                <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">&tau;ve (M25 max 3.1)</div><div id="tr-tau" class="text-base font-extrabold">—</div></div>
+              </div>
+            </div>
+
+            <!-- SP 16 Biaxial Column Quick Check -->
+            <div class="card rounded-2xl p-6 space-y-4">
+              <div>
+                <h3 class="text-base font-extrabold">Biaxial Column Check (IS 456 Cl. 39.6)</h3>
+                <p class="text-xs text-slate-500">SP 16 interaction ratio: (Mux/Mux1)<sup>&alpha;n</sup> + (Muy/Muy1)<sup>&alpha;n</sup> &le; 1.0.</p>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <div><label class="text-[11px] font-semibold text-slate-500">Pu (kN)</label><input id="bx-pu" type="number" step="10" value="1200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Puz (kN)</label><input id="bx-puz" type="number" step="10" value="2800" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Mux (kNm)</label><input id="bx-mux" type="number" step="5" value="80" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Mux1 (kNm)</label><input id="bx-mux1" type="number" step="5" value="160" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Muy (kNm)</label><input id="bx-muy" type="number" step="5" value="55" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Muy1 (kNm)</label><input id="bx-muy1" type="number" step="5" value="120" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">Exponent &alpha;n</div><div id="bx-an" class="text-base font-extrabold text-sky-600">—</div></div>
+                <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">Interaction Ratio</div><div id="bx-ratio" class="text-base font-extrabold">—</div></div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- PANEL: TEAM, ROLES, CLOUD & SECURITY -->
+        <main id="panel-team" class="hidden dash-panel p-5 max-w-5xl mx-auto space-y-5">
+          <div class="card rounded-2xl p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-extrabold">Cloud, Security &amp; Team Hub</h2>
+                <p class="text-xs text-slate-500">Live status of database, Email OTP, Google OAuth, rate limiting, backups, and shared projects.</p>
+              </div>
+              <div class="flex gap-2">
+                <button id="team-refresh-btn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Refresh</button>
+                <a id="admin-backup-btn" href="/api/admin/backup" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white">Download Backup (JSON)</a>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div id="sec-db" class="text-sm font-extrabold text-sky-600">Checking...</div><div class="text-[11px] text-slate-500">Database Engine</div></div>
+              <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div id="sec-email" class="text-sm font-extrabold text-amber-600">Checking...</div><div class="text-[11px] text-slate-500">Email OTP Reset</div></div>
+              <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div id="sec-google" class="text-sm font-extrabold text-amber-600">Checking...</div><div class="text-[11px] text-slate-500">Google OAuth</div></div>
+              <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div id="sec-rate" class="text-sm font-extrabold text-emerald-600">Checking...</div><div class="text-[11px] text-slate-500">Rate Limiting</div></div>
+            </div>
+          </div>
+
+          <div class="card rounded-2xl p-6 space-y-3">
+            <h3 class="text-base font-bold">Shared Team Designs</h3>
+            <p class="text-xs text-slate-500">Collaborate on beam designs shared by engineers in your workspace (auto-syncs via Flask REST API).</p>
+            <div id="shared-team-list" class="space-y-2 text-xs text-slate-500">Run with Flask backend to load live shared designs.</div>
+          </div>
+
+          <div class="card rounded-2xl p-6 space-y-3">
+            <h3 class="text-base font-bold">Team Members &amp; Roles (Admin Only)</h3>
+            <p class="text-xs text-slate-500">First registered account is automatically <strong>admin</strong>. Change teammates between <code>admin</code>, <code>engineer</code>, and <code>viewer</code> (read-only).</p>
+            <div id="team-users-list" class="space-y-2 text-xs text-slate-500">Admin access required on Flask backend.</div>
+          </div>
+        </main>
+
+        <!-- PANEL: PROFILE -->
+        <main id="panel-profile" class="hidden dash-panel p-5 max-w-4xl mx-auto">
+          <div class="card rounded-2xl p-6 space-y-5">
+            <h2 class="text-xl font-extrabold">Profile &amp; Account Stats</h2>
+            <div class="grid grid-cols-3 gap-4 text-center">
+              <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-4"><div id="stat-total" class="text-2xl font-extrabold text-sky-600">0</div><div class="text-xs text-slate-500">Saved</div></div>
+              <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-4"><div id="stat-pass" class="text-2xl font-extrabold text-emerald-600">0</div><div class="text-xs text-slate-500">Passed</div></div>
+              <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-4"><div id="stat-fail" class="text-2xl font-extrabold text-rose-600">0</div><div class="text-xs text-slate-500">Redesign</div></div>
+            </div>
+            <form id="profile-form" class="space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <input id="prof-name" type="text" required placeholder="Full Name" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
+                <input id="prof-role" type="text" placeholder="Profession" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
+              </div>
+              <input id="prof-org" type="text" placeholder="College / Company" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
+              <input id="prof-email" type="email" disabled class="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 px-3 py-2 text-sm text-slate-500" />
+              <button type="submit" class="px-5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold">Save Changes</button>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const USERS_KEY = 'beamlab_users_v3', SESSION_KEY = 'beamlab_session_v3', HIST_PREFIX = 'beamlab_hist_v3_', THEME_KEY = 'beamlab_theme_v3';
+      let memUsers = {}, memHist = {}, currentUser = null, lastResults = null, charts = { sfd: null, bmd: null, def: null };
+      let pointLoads = [{ id: 'pl_1', magnitude: 35, position: 2.0 }, { id: 'pl_2', magnitude: 25, position: 4.5 }];
+      let udls = [{ id: 'udl_1', intensity: 12, start: 0.0, end: 6.0 }];
+
+      const safeGet = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } };
+      const safeSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+      const getUsers = () => { const u = safeGet(USERS_KEY, null); return (u && typeof u === 'object') ? u : memUsers; };
+      const saveUsers = (u) => { memUsers = u; safeSet(USERS_KEY, u); };
+      const getHistory = (e) => { const h = safeGet(HIST_PREFIX + e, null); return Array.isArray(h) ? h : (memHist[e] || []); };
+      const saveHistory = (e, l) => { memHist[e] = l; safeSet(HIST_PREFIX + e, l); };
+      const hashPass = (p) => { let h = 0; for (let i = 0; i < p.length; i++) { h = ((h << 5) - h) + p.charCodeAt(i); h |= 0; } return 'h_' + Math.abs(h).toString(36) + '_' + p.length; };
+
+      function showToast(msg, type = 'success') {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast fixed bottom-5 right-5 z-50 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-xl ' +
+          (type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-600');
+        t.classList.remove('hidden');
+        requestAnimationFrame(() => t.classList.remove('opacity-0', 'translate-y-2'));
+        clearTimeout(t._tm);
+        t._tm = setTimeout(() => { t.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => t.classList.add('hidden'), 260); }, 2500);
+      }
+
+      const applyTheme = (dark) => { document.documentElement.classList.toggle('dark', dark); safeSet(THEME_KEY, dark ? 'dark' : 'light'); };
+      applyTheme(safeGet(THEME_KEY, 'light') === 'dark');
+      document.getElementById('landing-theme-btn').addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
+      document.getElementById('dash-theme-btn').addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
+
+      const deployModal = document.getElementById('deploy-modal');
+      ['landing-deploy-btn', 'dash-deploy-btn'].forEach((id) => document.getElementById(id).addEventListener('click', () => deployModal.classList.remove('hidden')));
+      ['close-deploy-modal', 'ok-deploy-modal'].forEach((id) => document.getElementById(id).addEventListener('click', () => deployModal.classList.add('hidden')));
+
+      // Auth View Logic
+      const landingView = document.getElementById('landing-view'), authView = document.getElementById('auth-view'), dashView = document.getElementById('dashboard-view');
+      const regForm = document.getElementById('register-form'), loginForm = document.getElementById('login-form');
+      let authMode = 'register';
+      function setAuthMode(m) {
+        authMode = m;
+        regForm.classList.toggle('hidden', m !== 'register');
+        loginForm.classList.toggle('hidden', m !== 'login');
+        document.getElementById('auth-heading').textContent = m === 'register' ? 'Sign Up' : 'Sign In';
+        document.getElementById('auth-switch-text').textContent = m === 'register' ? 'Already have an account?' : "Don't have an account?";
+        document.getElementById('auth-switch-btn').textContent = m === 'register' ? 'Sign In' : 'Sign Up';
+      }
+      function openAuth(m) { landingView.classList.add('hidden'); dashView.classList.add('hidden'); authView.classList.remove('hidden'); setAuthMode(m); }
+      document.getElementById('landing-login-btn').addEventListener('click', () => openAuth('login'));
+      document.getElementById('landing-signup-btn').addEventListener('click', () => openAuth('register'));
+      document.getElementById('hero-start-btn').addEventListener('click', () => openAuth('register'));
+      document.getElementById('auth-switch-btn').addEventListener('click', () => setAuthMode(authMode === 'register' ? 'login' : 'register'));
+      document.getElementById('back-to-landing-btn').addEventListener('click', () => { authView.classList.add('hidden'); landingView.classList.remove('hidden'); });
+
+      // Show/Hide Password
+      function bindPwToggle(btnId, inpId) {
+        document.getElementById(btnId).addEventListener('click', () => {
+          const inp = document.getElementById(inpId), btn = document.getElementById(btnId);
+          const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; btn.textContent = show ? 'Hide' : 'Show';
+        });
+      }
+      bindPwToggle('toggle-reg-pw', 'reg-password');
+      bindPwToggle('toggle-login-pw', 'login-password');
+
+      let apiMode = false;
+      let cachedHistory = [];
+
+      async function detectBackend() {
+        try {
+          const r = await fetch('/api/health', { cache: 'no-store' });
+          apiMode = r.ok;
+        } catch {
+          apiMode = false;
+        }
+        return apiMode;
+      }
+
+      async function doDemoLogin() {
+        const email = 'demo@beamlab.edu', pw = 'demo1234';
+        if (await detectBackend()) {
+          try {
+            let res = await fetch('/api/login', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, password: pw })
+            });
+            if (!res.ok) {
+              res = await fetch('/api/register', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: 'Demo Engineer', org: 'BeamLab Academy', email, password: pw })
+              });
+            }
+            const d = await res.json();
+            if (res.ok && d.user) { enterDashboard(d.user); showToast('Welcome to BeamLab Pro (Live DB)!', 'info'); return; }
+          } catch {}
+        }
+        const users = getUsers();
+        if (!users[email]) { users[email] = { name: 'Demo Engineer', role: 'Civil Engineering Student', org: 'BeamLab Academy', email, passHash: hashPass(pw) }; saveUsers(users); }
+        enterDashboard(users[email]); showToast('Welcome to BeamLab Pro (Local Mode)!', 'info');
+      }
+      ['hero-demo-btn', 'demo-login-btn', 'demo-login-btn-reg'].forEach((id) => document.getElementById(id).addEventListener('click', doDemoLogin));
+
+      regForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('reg-name').value.trim(), email = document.getElementById('reg-email').value.trim().toLowerCase();
+        const pw = document.getElementById('reg-password').value, role = document.getElementById('reg-role').value, org = document.getElementById('reg-org').value.trim();
+        const err = document.getElementById('reg-error'); err.classList.add('hidden');
+        if (await detectBackend()) {
+          try {
+            const res = await fetch('/api/register', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name, email, password: pw, org })
+            });
+            const d = await res.json();
+            if (!res.ok) { err.textContent = d.error || 'Registration failed.'; err.classList.remove('hidden'); return; }
+            enterDashboard(d.user); showToast(`Account created! Role: ${d.user.role || 'engineer'}`); return;
+          } catch {}
+        }
+        const users = getUsers();
+        if (users[email]) { err.textContent = 'Account already exists. Switch to Sign In.'; err.classList.remove('hidden'); return; }
+        users[email] = { name, email, role, org, passHash: hashPass(pw) }; saveUsers(users);
+        enterDashboard(users[email]); showToast('Account created (Local Mode)!');
+      });
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim().toLowerCase(), pw = document.getElementById('login-password').value;
+        const err = document.getElementById('login-error'); err.classList.add('hidden');
+        if (await detectBackend()) {
+          try {
+            const res = await fetch('/api/login', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, password: pw })
+            });
+            const d = await res.json();
+            if (!res.ok) { err.textContent = d.error || 'Invalid email or password.'; err.classList.remove('hidden'); return; }
+            enterDashboard(d.user); showToast('Welcome back, ' + d.user.name + '!'); return;
+          } catch {}
+        }
+        const u = getUsers()[email];
+        if (!u || u.passHash !== hashPass(pw)) { err.textContent = 'Invalid email or password.'; err.classList.remove('hidden'); return; }
+        enterDashboard(u); showToast('Welcome back, ' + u.name + ' (Local Mode)!');
+      });
+
+      function enterDashboard(u) {
+        currentUser = u; safeSet(SESSION_KEY, u.email);
+        landingView.classList.add('hidden'); authView.classList.add('hidden'); dashView.classList.remove('hidden');
+        document.getElementById('user-badge').textContent = (u.name || 'U').charAt(0).toUpperCase();
+        syncHistoryFromBackend(); renderLoadInputs(); runAnalysis(); calcSlab(); calcTwoWaySlab(); calcStaircase(); calcFooting(); calcColumn(); renderBBS(); calcBrickwork(); calcFinishing(); calcExcavation(); calcSeismic(); calcAdvanced(); calcConcreteMix(); populateUnits(); switchPanel('analyzer');
+      }
+      document.getElementById('logout-btn').addEventListener('click', async () => {
+        try { if (apiMode) await fetch('/api/logout', { method: 'POST' }); } catch {}
+        currentUser = null; cachedHistory = []; try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        dashView.classList.add('hidden'); landingView.classList.remove('hidden'); showToast('Logged out.', 'info');
+      });
+
+      function switchPanel(name) {
+        document.querySelectorAll('.dash-panel').forEach((p) => p.classList.add('hidden'));
+        const el = document.getElementById('panel-' + name); if (el) el.classList.remove('hidden');
+        document.querySelectorAll('.sidebar-btn').forEach((b) => b.classList.toggle('active', b.dataset.nav === name));
+        if (name === 'history') renderHistoryTable();
+        if (name === 'profile') renderProfile();
+      }
+      document.querySelectorAll('.sidebar-btn').forEach((b) => b.addEventListener('click', () => switchPanel(b.dataset.nav)));
+
+      // Loads UI
+      const uvlCheck = document.getElementById('uvl-enable');
+      uvlCheck.addEventListener('change', () => { document.getElementById('uvl-inputs').classList.toggle('hidden', !uvlCheck.checked); runAnalysis(); });
+      document.getElementById('self-weight-toggle').addEventListener('change', runAnalysis);
+
+      function renderLoadInputs() {
+        const plDiv = document.getElementById('point-loads-list');
+        plDiv.innerHTML = pointLoads.length === 0 ? '<div class="text-xs text-slate-400 italic">None</div>' : '';
+        pointLoads.forEach((p) => {
+          const r = document.createElement('div'); r.className = 'flex items-center gap-1.5';
+          r.innerHTML = `<input type="number" step="1" min="0" value="${p.magnitude}" data-id="${p.id}" data-f="magnitude" class="pl-inp w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /><span class="text-[10px] text-slate-400">@</span><input type="number" step="0.1" min="0" value="${p.position}" data-id="${p.id}" data-f="position" class="pl-inp w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /><button type="button" data-rm-pl="${p.id}" class="text-rose-500 font-bold px-1">×</button>`;
+          plDiv.appendChild(r);
+        });
+        const uDiv = document.getElementById('udls-list');
+        uDiv.innerHTML = udls.length === 0 ? '<div class="text-xs text-slate-400 italic">None</div>' : '';
+        udls.forEach((u) => {
+          const r = document.createElement('div'); r.className = 'flex items-center gap-1';
+          r.innerHTML = `<input type="number" step="0.5" min="0" value="${u.intensity}" data-id="${u.id}" data-f="intensity" class="u-inp w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /><input type="number" step="0.1" min="0" value="${u.start}" data-id="${u.id}" data-f="start" class="u-inp w-12 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1 py-1 text-xs" /><input type="number" step="0.1" min="0" value="${u.end}" data-id="${u.id}" data-f="end" class="u-inp w-12 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1 py-1 text-xs" /><button type="button" data-rm-u="${u.id}" class="text-rose-500 font-bold px-1">×</button>`;
+          uDiv.appendChild(r);
+        });
+        plDiv.querySelectorAll('.pl-inp').forEach((i) => i.addEventListener('input', () => { const it = pointLoads.find((x) => x.id === i.dataset.id); if (it) it[i.dataset.f] = parseFloat(i.value) || 0; }));
+        plDiv.querySelectorAll('[data-rm-pl]').forEach((b) => b.addEventListener('click', () => { pointLoads = pointLoads.filter((x) => x.id !== b.dataset.rmPl); renderLoadInputs(); runAnalysis(); }));
+        uDiv.querySelectorAll('.u-inp').forEach((i) => i.addEventListener('input', () => { const it = udls.find((x) => x.id === i.dataset.id); if (it) it[i.dataset.f] = parseFloat(i.value) || 0; }));
+        uDiv.querySelectorAll('[data-rm-u]').forEach((b) => b.addEventListener('click', () => { udls = udls.filter((x) => x.id !== b.dataset.rmU); renderLoadInputs(); runAnalysis(); }));
+      }
+      document.getElementById('add-pl-btn').addEventListener('click', () => { const s = parseFloat(document.getElementById('beam-span').value) || 6; pointLoads.push({ id: 'pl_' + Date.now() + Math.random().toString(16).slice(2,5), magnitude: 20, position: Number((s/2).toFixed(1)) }); renderLoadInputs(); runAnalysis(); });
+      document.getElementById('add-udl-btn').addEventListener('click', () => { const s = parseFloat(document.getElementById('beam-span').value) || 6; udls.push({ id: 'udl_' + Date.now() + Math.random().toString(16).slice(2,5), intensity: 10, start: 0, end: s }); renderLoadInputs(); runAnalysis(); });
+
+      // Beam Analysis Engine + Self-Weight + IS 456 Shear Stirrups
+      function computeAnalysis() {
+        const title = document.getElementById('project-title').value.trim() || 'Untitled Beam';
+        const beamType = document.getElementById('beam-type').value;
+        const span = Math.max(0.5, parseFloat(document.getElementById('beam-span').value) || 6);
+        const widthMm = Math.max(100, parseFloat(document.getElementById('beam-width').value) || 300);
+        const depthMm = Math.max(150, parseFloat(document.getElementById('beam-depth').value) || 500);
+        const fck = Math.max(15, parseFloat(document.getElementById('beam-fck').value) || 25);
+        const fy = parseFloat(document.getElementById('beam-fy').value) || 500;
+        const barDia = parseFloat(document.getElementById('beam-bar-dia').value) || 16;
+        const useSW = document.getElementById('self-weight-toggle').checked;
+        const swKnM = useSW ? 25 * (widthMm / 1000) * (depthMm / 1000) : 0;
+
+        const validPL = pointLoads.map((p) => ({ magnitude: Math.max(0, Number(p.magnitude) || 0), position: Math.min(span, Math.max(0, Number(p.position) || 0)) }));
+        const validUDL = udls.map((u) => { const s = Math.min(span, Math.max(0, Number(u.start) || 0)); const e = Math.min(span, Math.max(s, Number(u.end) || 0)); return { intensity: Math.max(0, Number(u.intensity) || 0), start: s, end: e }; });
+        let uvl = null;
+        if (uvlCheck.checked) {
+          const w = Math.max(0, parseFloat(document.getElementById('uvl-w').value) || 0);
+          const s = Math.min(span, Math.max(0, parseFloat(document.getElementById('uvl-start').value) || 0));
+          const e = Math.min(span, Math.max(s, parseFloat(document.getElementById('uvl-end').value) || span));
+          if (w > 0 && e > s) uvl = { w, start: s, end: e };
+        }
+
+        const ecMpa = 5000 * Math.sqrt(fck);
+        const eiKnM2 = (ecMpa * (widthMm * Math.pow(depthMm, 3) / 12)) / 1e9;
+        let totalLoad = swKnM * span, momentA = swKnM * span * (span / 2);
+        validPL.forEach((p) => { totalLoad += p.magnitude; momentA += p.magnitude * p.position; });
+        validUDL.forEach((u) => { const l = u.end - u.start; totalLoad += u.intensity * l; momentA += u.intensity * l * ((u.start + u.end) / 2); });
+        if (uvl) { const l = uvl.end - uvl.start, f = 0.5 * uvl.w * l; totalLoad += f; momentA += f * (uvl.start + (2 / 3) * l); }
+
+        let ra = 0, rb = 0, ma = 0, mb = 0;
+        if (beamType === 'ss') {
+          rb = momentA / span; ra = totalLoad - rb;
+        } else if (beamType === 'cantilever') {
+          ra = totalLoad; ma = momentA;
+        } else if (beamType === 'fixed') {
+          // Fixed-Fixed analytical Fixed-End Moments (hogging +ve)
+          let femA = 0, femB = 0;
+          const addUdlFem = (w, a, b) => {
+            if (w <= 0 || b <= a) return;
+            const steps = 60, ds = (b - a) / steps;
+            for (let k = 0; k < steps; k++) {
+              const x = a + (k + 0.5) * ds, dP = w * ds, y = span - x;
+              femA += dP * x * y * y / (span * span);
+              femB += dP * x * x * y / (span * span);
+            }
+          };
+          validPL.forEach((p) => { const a = p.position, b = span - a; femA += p.magnitude * a * b * b / (span * span); femB += p.magnitude * a * a * b / (span * span); });
+          validUDL.forEach((u) => addUdlFem(u.intensity, u.start, u.end));
+          if (swKnM > 0) addUdlFem(swKnM, 0, span);
+          if (uvl) {
+            const l = uvl.end - uvl.start, steps = 60, ds = l / steps;
+            for (let k = 0; k < steps; k++) {
+              const x = uvl.start + (k + 0.5) * ds, wc = uvl.w * ((x - uvl.start) / l), dP = wc * ds, y = span - x;
+              femA += dP * x * y * y / (span * span);
+              femB += dP * x * x * y / (span * span);
+            }
+          }
+          ma = femA; mb = femB;
+          rb = (momentA + mb - ma) / span;
+          ra = totalLoad - rb;
+        } else if (beamType === 'propped') {
+          // Propped cantilever (fixed at A, roller at B): release B moment
+          let femA = 0, femB = 0;
+          const addUdlFem = (w, a, b) => {
+            if (w <= 0 || b <= a) return;
+            const steps = 60, ds = (b - a) / steps;
+            for (let k = 0; k < steps; k++) {
+              const x = a + (k + 0.5) * ds, dP = w * ds, y = span - x;
+              femA += dP * x * y * y / (span * span);
+              femB += dP * x * x * y / (span * span);
+            }
+          };
+          validPL.forEach((p) => { const a = p.position, b = span - a; femA += p.magnitude * a * b * b / (span * span); femB += p.magnitude * a * a * b / (span * span); });
+          validUDL.forEach((u) => addUdlFem(u.intensity, u.start, u.end));
+          if (swKnM > 0) addUdlFem(swKnM, 0, span);
+          ma = femA + 0.5 * femB; // carry-over factor 0.5 from released B to A
+          rb = (momentA - ma) / span;
+          ra = totalLoad - rb;
+        }
+
+        const n = 200, dx = span / n, xArr = [], sfArr = [], bmArr = [], defArr = [];
+        for (let i = 0; i <= n; i++) {
+          const x = i * dx;
+          let sf = ra - swKnM * x;
+          let bm = (beamType === 'ss' ? ra * x : ra * x - ma) - 0.5 * swKnM * x * x;
+          validPL.forEach((p) => { if (x >= p.position) { sf -= p.magnitude; bm -= p.magnitude * (x - p.position); } });
+          validUDL.forEach((u) => {
+            if (x > u.start && x < u.end) { const c = x - u.start; sf -= u.intensity * c; bm -= 0.5 * u.intensity * c * c; }
+            else if (x >= u.end) { const l = u.end - u.start; sf -= u.intensity * l; bm -= u.intensity * l * (x - (u.start + u.end) / 2); }
+          });
+          if (uvl) {
+            const l = uvl.end - uvl.start;
+            if (x > uvl.start && x < uvl.end) { const c = x - uvl.start, f = 0.5 * uvl.w * (c / l) * c; sf -= f; bm -= f * (c / 3); }
+            else if (x >= uvl.end) { const f = 0.5 * uvl.w * l; sf -= f; bm -= f * (x - (uvl.start + (2 / 3) * l)); }
+          }
+          xArr.push(x); sfArr.push(sf); bmArr.push(bm);
+        }
+
+        const d2v = bmArr.map((bm) => -bm / eiKnM2);
+        const slope = new Array(n + 1).fill(0), vTrial = new Array(n + 1).fill(0);
+        for (let i = 1; i <= n; i++) { slope[i] = slope[i - 1] + 0.5 * (d2v[i - 1] + d2v[i]) * dx; vTrial[i] = vTrial[i - 1] + 0.5 * (slope[i - 1] + slope[i]) * dx; }
+        const c1 = beamType === 'ss' ? -vTrial[n] / span : 0;
+        for (let i = 0; i <= n; i++) defArr.push((vTrial[i] + c1 * xArr[i]) * 1000);
+
+        let maxSf = sfArr[0], maxBm = bmArr[0], maxDef = defArr[0];
+        for (let i = 1; i <= n; i++) {
+          if (Math.abs(sfArr[i]) > Math.abs(maxSf)) maxSf = sfArr[i];
+          if (Math.abs(bmArr[i]) > Math.abs(maxBm)) maxBm = bmArr[i];
+          if (Math.abs(defArr[i]) > Math.abs(maxDef)) maxDef = defArr[i];
+        }
+
+        // Flexural Steel (IS 456 Cl. 38.1)
+        const dEff = Math.max(100, depthMm - 40);
+        const muKnM = 1.5 * Math.abs(maxBm);
+        const term = 1 - (4.6 * muKnM * 1e6) / (fck * widthMm * dEff * dEff);
+        let astMm2 = term > 0 ? ((0.5 * fck) / fy) * (1 - Math.sqrt(term)) * widthMm * dEff : ((0.5 * fck) / fy) * widthMm * dEff * 0.5;
+        astMm2 = Math.max(astMm2, (0.85 * widthMm * dEff) / fy);
+        const barCount = Math.max(2, Math.ceil(astMm2 / (Math.PI * barDia * barDia / 4)));
+
+        // Shear Stirrups (IS 456 Cl. 40, approx Table 19 formula)
+        const vuN = 1.5 * Math.abs(maxSf) * 1000;
+        const tauV = vuN / (widthMm * dEff);
+        const pt = Math.min(3.0, Math.max(0.15, (100 * astMm2) / (widthMm * dEff)));
+        const beta = Math.max(1.0, (0.8 * fck) / (6.89 * pt));
+        const tauC = (0.85 * Math.sqrt(0.8 * fck) * (Math.sqrt(1 + 5 * beta) - 1)) / (6 * beta);
+        const asv = 2 * Math.PI * 8 * 8 / 4; // 8mm 2-legged stirrups
+        const svMin = (0.87 * fy * asv) / (0.4 * widthMm);
+        let sv = Math.min(0.75 * dEff, 300, svMin);
+        if (tauV > tauC) {
+          const vus = vuN - tauC * widthMm * dEff;
+          sv = Math.min(sv, (0.87 * fy * asv * dEff) / Math.max(1, vus));
+        }
+        const spacingMm = Math.max(75, Math.floor(sv / 25) * 25);
+
+        const limitMm = (span * 1000) / 250;
+        const status = Math.abs(maxDef) <= limitMm ? 'PASS' : 'FAIL';
+
+        return { title, beamType, span, widthMm, depthMm, fck, fy, barDia, swKnM, pointLoads: validPL, udls: validUDL, uvl, ra, rb, ma, maxSf, maxBm, maxDef, muKnM, astMm2, barCount, tauV, tauC, spacingMm, limitMm, status, xArr, sfArr, bmArr, defArr };
+      }
+
+      function drawLoadingSvg(r) {
+        const svg = document.getElementById('loading-svg'), W = 760, pL = 70, pR = 70, bY = 115;
+        const mapX = (x) => pL + (x / r.span) * (W - pL - pR);
+        let h = `<defs><marker id="arR" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#dc2626"/></marker><marker id="arA" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#d97706"/></marker></defs>`;
+        r.udls.forEach((u) => {
+          if (u.intensity <= 0 || u.end <= u.start) return;
+          const x1 = mapX(u.start), x2 = mapX(u.end);
+          h += `<rect x="${x1}" y="68" width="${x2-x1}" height="${bY-72}" fill="#f59e0b" fill-opacity="0.2"/><line x1="${x1}" y1="68" x2="${x2}" y2="68" stroke="#d97706" stroke-width="2"/>`;
+          const c = Math.max(4, Math.min(18, Math.round((x2-x1)/36)));
+          for (let i = 0; i <= c; i++) { const ax = x1 + (i/c)*(x2-x1); h += `<line x1="${ax}" y1="68" x2="${ax}" y2="${bY-9}" stroke="#d97706" stroke-width="1.3" marker-end="url(#arA)"/>`; }
+          h += `<text x="${(x1+x2)/2}" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">UDL ${u.intensity} kN/m</text>`;
+        });
+        if (r.uvl) { const x1 = mapX(r.uvl.start), x2 = mapX(r.uvl.end); h += `<polygon points="${x1},${bY-4} ${x2},${bY-4} ${x2},52" fill="#14b8a6" fill-opacity="0.25" stroke="#0d9488" stroke-width="2"/><text x="${x2}" y="44" text-anchor="end" font-size="10.5" font-weight="700" fill="#0f766e">UVL 0→${r.uvl.w} kN/m</text>`; }
+        r.pointLoads.forEach((p) => { if (p.magnitude <= 0) return; const px = mapX(p.position); h += `<line x1="${px}" y1="30" x2="${px}" y2="${bY-11}" stroke="#dc2626" stroke-width="2.6" marker-end="url(#arR)"/><text x="${px}" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">${p.magnitude} kN</text>`; });
+        h += `<rect x="${pL}" y="${bY-4}" width="${W-pL-pR}" height="8" rx="2" fill="#0f172a"/>`;
+        if (r.beamType === 'ss') {
+          h += `<polygon points="${pL},${bY+4} ${pL-12},${bY+24} ${pL+12},${bY+24}" fill="#0f172a"/><polygon points="${W-pR},${bY+4} ${W-pR-12},${bY+24} ${W-pR+12},${bY+24}" fill="#0f172a"/>`;
+          h += `<text x="${pL}" y="${bY+44}" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">Ra=${r.ra.toFixed(1)} kN</text><text x="${W-pR}" y="${bY+44}" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">Rb=${r.rb.toFixed(1)} kN</text>`;
+        } else {
+          h += `<rect x="${pL-10}" y="${bY-38}" width="10" height="76" fill="#0f172a"/><text x="${pL+8}" y="${bY+44}" font-size="11" font-weight="700" fill="#0369a1">Ra=${r.ra.toFixed(1)} kN | Ma=${r.ma.toFixed(1)} kNm</text>`;
+        }
+        h += `<line x1="${pL}" y1="176" x2="${W-pR}" y2="176" stroke="#64748b" stroke-dasharray="4,3"/><text x="${W/2}" y="172" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">Span L = ${r.span.toFixed(2)} m</text>`;
+        svg.innerHTML = h;
+      }
+
+      function renderChart(k, id, labels, data, col, bg, yLab, inv, lim) {
+        if (charts[k]) charts[k].destroy();
+        const ds = [{ label: yLab, data, borderColor: col, backgroundColor: bg, fill: true, borderWidth: 2.2, pointRadius: 0, tension: 0.15 }];
+        if (lim !== null) ds.push({ label: `Limit L/250 (${lim.toFixed(1)} mm)`, data: labels.map(() => lim), borderColor: '#dc2626', borderWidth: 1.6, borderDash: [6, 4], pointRadius: 0, fill: false });
+        charts[k] = new Chart(document.getElementById(id).getContext('2d'), {
+          type: 'line', data: { labels, datasets: ds },
+          options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: lim !== null, position: 'bottom' } }, scales: { x: { ticks: { maxTicksLimit: 9 } }, y: { title: { display: true, text: yLab }, reverse: inv } } }
+        });
+      }
+
+      function runAnalysis() {
+        const r = computeAnalysis(); lastResults = r;
+        document.getElementById('beam-spec-label').textContent = `${({ss:'Simply Supported',cantilever:'Cantilever',fixed:'Fixed-Fixed',propped:'Propped Cantilever'})[r.beamType] || 'Beam'} • ${r.widthMm}×${r.depthMm} mm • M${r.fck}/Fe${r.fy}`;
+        document.getElementById('kpi-ra').textContent = `${r.ra.toFixed(2)} kN`;
+        document.getElementById('kpi-rb-label').textContent = r.beamType === 'ss' ? 'Reaction Rb' : 'Moment Ma';
+        document.getElementById('kpi-rb-sub').textContent = r.beamType === 'ss' ? `${r.rb.toFixed(2)} kN` : `${r.ma.toFixed(2)} kNm`;
+        document.getElementById('kpi-sw').textContent = `${r.swKnM.toFixed(2)} kN/m`;
+        document.getElementById('kpi-sf').textContent = `${r.maxSf.toFixed(2)} kN`;
+        document.getElementById('kpi-bm').textContent = `${r.maxBm.toFixed(2)} kNm`;
+        document.getElementById('kpi-mu').textContent = `${r.muKnM.toFixed(2)} kNm`;
+        document.getElementById('kpi-ast').textContent = `${Math.round(r.astMm2)} mm²`;
+        document.getElementById('kpi-bars').textContent = `Provide ${r.barCount} – ${r.barDia}mm Ø bars (Fe${r.fy})`;
+        const tauBd = (r.fck >= 30 ? 1.5 : r.fck >= 25 ? 1.4 : 1.2) * 1.6; // deformed HYSD bars
+        const ldMm = Math.round((r.barDia * 0.87 * r.fy) / (4 * tauBd));
+        document.getElementById('kpi-ld').textContent = `Ld (IS 456 Cl. 26.2): ${ldMm} mm`;
+        document.getElementById('kpi-tauv').textContent = `${r.tauV.toFixed(2)} MPa`;
+        document.getElementById('kpi-tauc').textContent = `${r.tauC.toFixed(2)} MPa`;
+        document.getElementById('kpi-stirrups').textContent = `8mm 2-leg stirrups @ ${r.spacingMm} mm c/c`;
+        document.getElementById('kpi-def').textContent = `${r.maxDef.toFixed(2)} mm`;
+        document.getElementById('kpi-limit').textContent = `Allowable: ${r.limitMm.toFixed(2)} mm`;
+        const st = document.getElementById('kpi-status');
+        st.textContent = r.status === 'PASS' ? 'PASS (Safe)' : 'FAIL (Increase Depth)';
+        st.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold mt-1 ' + (r.status === 'PASS' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800');
+        drawLoadingSvg(r);
+        const labels = r.xArr.map((x) => x.toFixed(2));
+        renderChart('sfd', 'sfd-chart', labels, r.sfArr, '#0284c7', 'rgba(2,132,199,0.16)', 'SF (kN)', false, null);
+        renderChart('bmd', 'bmd-chart', labels, r.bmArr, '#16a34a', 'rgba(22,163,74,0.16)', 'BM (kNm)', false, null);
+        renderChart('def', 'def-chart', labels, r.defArr, '#7c3aed', 'rgba(124,58,237,0.16)', 'Deflection (mm)', true, r.limitMm);
+      }
+
+      document.getElementById('analyze-btn').addEventListener('click', () => { runAnalysis(); showToast('Solved!'); });
+      document.getElementById('print-btn').addEventListener('click', () => window.print());
+      document.getElementById('save-btn').addEventListener('click', async () => {
+        if (!currentUser || !lastResults) return;
+        if (apiMode) {
+          try {
+            const payload = {
+              title: document.getElementById('project-title').value.trim() || 'Untitled Beam',
+              beamType: document.getElementById('beam-type').value,
+              span: parseFloat(document.getElementById('beam-span').value) || 6,
+              widthMm: parseFloat(document.getElementById('beam-width').value) || 300,
+              depthMm: parseFloat(document.getElementById('beam-depth').value) || 500,
+              fck: parseFloat(document.getElementById('beam-fck').value) || 25,
+              fy: parseFloat(document.getElementById('beam-fy').value) || 500,
+              barDia: parseFloat(document.getElementById('bar-dia').value) || 16,
+              pointLoads: pointLoads.map((p) => ({ magnitude: p.magnitude, position: p.position })),
+              udls: udls.map((u) => ({ intensity: u.intensity, start: u.start, end: u.end })),
+              uvl: (typeof uvl !== 'undefined' && uvl && uvl.w > 0) ? uvl : null
+            };
+            const res = await fetch('/api/history', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            const d = await res.json();
+            if (!res.ok) { showToast(d.error || 'Could not save to server.', 'error'); return; }
+            await syncHistoryFromBackend();
+            showToast('Saved to Database!');
+            return;
+          } catch {}
+        }
+        const l = getHistory(currentUser.email);
+        l.unshift({ id: 'an_' + Date.now(), savedAt: new Date().toLocaleString(), isShared: false, ...lastResults, xArr: undefined, sfArr: undefined, bmArr: undefined, defArr: undefined });
+        saveHistory(currentUser.email, l); updateHistoryCount(); showToast('Saved to History (Local)!');
+      });
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        if (!lastResults) return;
+        const rows = [['Position_m','SF_kN','BM_kNm','Deflection_mm']];
+        for (let i = 0; i < lastResults.xArr.length; i++) rows.push([lastResults.xArr[i].toFixed(4), lastResults.sfArr[i].toFixed(4), lastResults.bmArr[i].toFixed(4), lastResults.defArr[i].toFixed(4)]);
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map((x) => x.join(',')).join('\n')], { type: 'text/csv' })); a.download = 'beamlab_results.csv'; document.body.appendChild(a); a.click(); a.remove(); showToast('CSV downloaded!');
+      });
+
+      // One-Way Slab Calculator
+      function calcSlab() {
+        const Lx = Math.max(1, parseFloat(document.getElementById('sl-span').value) || 3.5);
+        const ll = Math.max(0.5, parseFloat(document.getElementById('sl-ll').value) || 3);
+        const ff = Math.max(0, parseFloat(document.getElementById('sl-ff').value) || 1);
+        const fck = parseFloat(document.getElementById('sl-fck').value) || 25;
+        const dEff = Math.max(100, Math.ceil((Lx * 1000) / 26 / 5) * 5);
+        const D = dEff + 25;
+        const wu = 1.5 * ((D / 1000) * 25 + ff + ll);
+        const mu = (wu * Lx * Lx) / 8;
+        const term = 1 - (4.6 * mu * 1e6) / (fck * 1000 * dEff * dEff);
+        const ast = Math.max(0.0012 * 1000 * D, term > 0 ? ((0.5 * fck) / 500) * (1 - Math.sqrt(term)) * 1000 * dEff : 0.002 * 1000 * D);
+        const spMain = Math.min(300, Math.max(100, Math.floor((1000 * (Math.PI * 10 * 10 / 4)) / ast / 10) * 10));
+        const spDist = Math.min(300, Math.max(150, Math.floor((1000 * (Math.PI * 8 * 8 / 4)) / (0.0012 * 1000 * D) / 10) * 10));
+        document.getElementById('sl-d').textContent = `${D} mm`;
+        document.getElementById('sl-wu').textContent = `${wu.toFixed(1)} kN/m²`;
+        document.getElementById('sl-main').textContent = `10mm @ ${spMain} c/c`;
+        document.getElementById('sl-dist').textContent = `8mm @ ${spDist} c/c`;
+      }
+      ['sl-span', 'sl-ll', 'sl-ff', 'sl-fck'].forEach((id) => document.getElementById(id).addEventListener('input', calcSlab));
+
+      // Footing, Concrete Mix, Unit Converter
+      function calcFooting() {
+        const P = parseFloat(document.getElementById('ft-load').value) || 800, sbc = parseFloat(document.getElementById('ft-sbc').value) || 180;
+        const d = parseFloat(document.getElementById('ft-depth').value) || 450, pct = parseFloat(document.getElementById('ft-self').value) || 10;
+        const tot = P * (1 + pct / 100), area = tot / sbc, side = Math.ceil(Math.sqrt(area) * 10) / 10;
+        document.getElementById('ft-total-load').textContent = `${tot.toFixed(1)} kN`;
+        document.getElementById('ft-req-area').textContent = `${area.toFixed(2)} m²`;
+        document.getElementById('ft-side').textContent = `${side.toFixed(1)}×${side.toFixed(1)} m`;
+        document.getElementById('ft-vol').textContent = `${(side * side * d / 1000).toFixed(2)} m³`;
+      }
+      ['ft-load','ft-sbc','ft-depth','ft-self'].forEach((id) => document.getElementById(id).addEventListener('input', calcFooting));
+
+      const RATIOS = { M15:[1,2,4], M20:[1,1.5,3], M25:[1,1,2] };
+      function calcConcreteMix() {
+        const [c,s,a] = RATIOS[document.getElementById('mix-grade').value] || [1,1.5,3];
+        const vol = parseFloat(document.getElementById('mix-vol').value) || 1, wc = parseFloat(document.getElementById('mix-wc').value) || 0.5, rate = parseFloat(document.getElementById('mix-bag-rate').value) || 390;
+        const dry = vol * 1.54, sum = c + s + a, bags = Math.ceil(((c/sum)*dry)/0.0347), sand = (s/sum)*dry, agg = (a/sum)*dry;
+        document.getElementById('mix-cement-bags').textContent = `${bags} bags`;
+        document.getElementById('mix-cement-kg').textContent = `${(bags*50).toLocaleString()} kg`;
+        document.getElementById('mix-sand-m3').textContent = `${sand.toFixed(2)} m³`;
+        document.getElementById('mix-sand-cft').textContent = `${(sand*35.315).toFixed(1)} CFT`;
+        document.getElementById('mix-agg-m3').textContent = `${agg.toFixed(2)} m³`;
+        document.getElementById('mix-agg-cft').textContent = `${(agg*35.315).toFixed(1)} CFT`;
+        document.getElementById('mix-water').textContent = `${Math.round(bags*50*wc).toLocaleString()} L`;
+        document.getElementById('mix-cost').textContent = `Est: ₹${Math.round(bags*rate).toLocaleString()}`;
+      }
+      ['mix-grade','mix-vol','mix-wc','mix-bag-rate'].forEach((id) => document.getElementById(id).addEventListener('input', calcConcreteMix));
+
+      const UNITS = { length:{m:1,cm:0.01,mm:0.001,ft:0.3048,in:0.0254,km:1000}, area:{'m²':1,'ft²':0.092903,acre:4046.856,hectare:10000,bigha:1337.8}, pressure:{MPa:1e6,kPa:1e3,psi:6894.76,'kg/cm²':98066.5,bar:1e5}, force:{kN:1000,N:1,tonf:9806.65,kip:4448.22} };
+      function populateUnits() {
+        const cat = document.getElementById('conv-cat').value, sel = document.getElementById('conv-from'); sel.innerHTML = '';
+        Object.keys(UNITS[cat]).forEach((u) => { const o = document.createElement('option'); o.value = u; o.textContent = u; sel.appendChild(o); });
+        runConverter();
+      }
+      function runConverter() {
+        const cat = document.getElementById('conv-cat').value, base = (parseFloat(document.getElementById('conv-val').value) || 0) * UNITS[cat][document.getElementById('conv-from').value];
+        const out = document.getElementById('conv-results'); out.innerHTML = '';
+        Object.entries(UNITS[cat]).forEach(([u,f]) => { const d = document.createElement('div'); d.className = 'rounded-xl bg-slate-100 dark:bg-slate-800 p-3'; d.innerHTML = `<div class="text-[11px] font-semibold text-slate-500 uppercase">${u}</div><div class="text-base font-extrabold font-mono">${(base/f).toLocaleString(undefined,{maximumFractionDigits:4})}</div>`; out.appendChild(d); });
+      }
+      document.getElementById('conv-cat').addEventListener('change', populateUnits);
+      document.getElementById('conv-val').addEventListener('input', runConverter);
+      document.getElementById('conv-from').addEventListener('change', runConverter);
+
+      // History & Profile (Real Flask API + Local fallback)
+      async function syncHistoryFromBackend() {
+        if (!currentUser) return;
+        if (apiMode) {
+          try {
+            const res = await fetch('/api/history');
+            if (res.ok) {
+              const d = await res.json();
+              cachedHistory = d.items || [];
+              document.getElementById('history-count').textContent = cachedHistory.length;
+              return;
+            }
+          } catch {}
+        }
+        cachedHistory = getHistory(currentUser.email);
+        document.getElementById('history-count').textContent = cachedHistory.length;
+      }
+      function updateHistoryCount() {
+        if (!currentUser) return;
+        document.getElementById('history-count').textContent = apiMode ? cachedHistory.length : getHistory(currentUser.email).length;
+      }
+      async function renderHistoryTable() {
+        if (!currentUser) return;
+        await syncHistoryFromBackend();
+        const q = document.getElementById('history-search').value.trim().toLowerCase(), flt = document.getElementById('history-filter').value;
+        const list = cachedHistory.filter((i) => (!q || (i.title || '').toLowerCase().includes(q)) && (flt === 'all' || i.status === flt));
+        const tbody = document.getElementById('history-tbody'); tbody.innerHTML = '';
+        document.getElementById('history-empty').classList.toggle('hidden', list.length > 0);
+        document.getElementById('history-table').classList.toggle('hidden', list.length === 0);
+        list.forEach((i) => {
+          const tr = document.createElement('tr'); tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/50';
+          const bLabel = i.beamType === 'ss' ? 'SS' : i.beamType === 'fixed' ? 'Fixed' : i.beamType === 'propped' ? 'Propped' : 'Cantilever';
+          const shareBtn = apiMode ? `<button type="button" data-sh="${i.id}" data-shared="${i.isShared ? '1' : '0'}" class="text-xs font-semibold ${i.isShared ? 'text-emerald-600' : 'text-slate-500'} hover:underline">${i.isShared ? 'Shared ✓' : 'Share'}</button>` : '';
+          tr.innerHTML = `<td class="py-2.5 px-2"><div class="font-semibold">${i.title}</div><div class="text-[11px] text-slate-400">${i.savedAt}</div></td><td class="py-2.5 px-2 text-xs text-slate-500">${bLabel} • ${i.span}m • ${i.widthMm}×${i.depthMm}</td><td class="py-2.5 px-2 text-right font-mono text-xs">${Number(i.maxSf).toFixed(1)} kN</td><td class="py-2.5 px-2 text-right font-mono text-xs">${Number(i.maxBm).toFixed(1)} kNm</td><td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${i.status==='PASS'?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-800'}">${i.status}</span></td><td class="py-2.5 px-2 text-right whitespace-nowrap space-x-2">${shareBtn}<button type="button" data-ld="${i.id}" class="text-xs font-semibold text-sky-600 hover:underline">Load</button><button type="button" data-dl="${i.id}" class="text-xs font-semibold text-rose-600 hover:underline">Delete</button></td>`;
+          tbody.appendChild(tr);
+        });
+        tbody.querySelectorAll('[data-ld]').forEach((b) => b.addEventListener('click', () => {
+          const f = cachedHistory.find((x) => String(x.id) === String(b.dataset.ld)); if (!f) return;
+          document.getElementById('project-title').value = f.title; document.getElementById('beam-type').value = f.beamType;
+          document.getElementById('beam-span').value = f.span; document.getElementById('beam-width').value = f.widthMm; document.getElementById('beam-depth').value = f.depthMm;
+          pointLoads = (f.pointLoads || []).map((p,idx) => ({ id:'pl_'+idx+Date.now(), magnitude:p.magnitude, position:p.position }));
+          udls = (f.udls || []).map((u,idx) => ({ id:'u_'+idx+Date.now(), intensity:u.intensity, start:u.start, end:u.end }));
+          renderLoadInputs(); runAnalysis(); switchPanel('analyzer'); showToast('Loaded!');
+        }));
+        tbody.querySelectorAll('[data-sh]').forEach((b) => b.addEventListener('click', async () => {
+          const next = b.dataset.shared !== '1';
+          const res = await fetch(`/api/history/${b.dataset.sh}/share`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ isShared: next })
+          });
+          if (!res.ok) { showToast('Could not update share status.', 'error'); return; }
+          showToast(next ? 'Shared with Team!' : 'Made Private.', 'info');
+          renderHistoryTable();
+        }));
+        tbody.querySelectorAll('[data-dl]').forEach((b) => b.addEventListener('click', async () => {
+          if (apiMode) {
+            const res = await fetch(`/api/history/${b.dataset.dl}`, { method: 'DELETE' });
+            if (!res.ok) { showToast('Delete failed (check role permissions).', 'error'); return; }
+          } else {
+            saveHistory(currentUser.email, getHistory(currentUser.email).filter((x) => String(x.id) !== String(b.dataset.dl)));
+          }
+          await syncHistoryFromBackend(); renderHistoryTable(); showToast('Deleted.', 'info');
+        }));
+      }
+      document.getElementById('history-search').addEventListener('input', renderHistoryTable);
+      document.getElementById('history-filter').addEventListener('change', renderHistoryTable);
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        if (!currentUser) return;
+        const data = apiMode ? cachedHistory : getHistory(currentUser.email);
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type:'application/json' })); a.download = 'beamlab_history.json'; document.body.appendChild(a); a.click(); a.remove();
+      });
+
+      async function renderProfile() {
+        if (!currentUser) return;
+        let h = cachedHistory;
+        if (apiMode) {
+          try {
+            const mr = await fetch('/api/me');
+            if (mr.ok) {
+              const md = await mr.json();
+              currentUser = { ...currentUser, ...md.user };
+              document.getElementById('stat-total').textContent = md.stats.total;
+              document.getElementById('stat-pass').textContent = md.stats.passed;
+              document.getElementById('stat-fail').textContent = md.stats.failed;
+              document.getElementById('prof-name').value = currentUser.name || '';
+              document.getElementById('prof-role').value = currentUser.role || '';
+              document.getElementById('prof-org').value = currentUser.org || '';
+              document.getElementById('prof-email').value = currentUser.email || '';
+              return;
+            }
+          } catch {}
+        }
+        h = getHistory(currentUser.email);
+        document.getElementById('stat-total').textContent = h.length;
+        document.getElementById('stat-pass').textContent = h.filter((x) => x.status === 'PASS').length;
+        document.getElementById('stat-fail').textContent = h.filter((x) => x.status === 'FAIL').length;
+        document.getElementById('prof-name').value = currentUser.name || '';
+        document.getElementById('prof-role').value = currentUser.role || '';
+        document.getElementById('prof-org').value = currentUser.org || '';
+        document.getElementById('prof-email').value = currentUser.email || '';
+      }
+      document.getElementById('profile-form').addEventListener('submit', async (e) => {
+        e.preventDefault(); if (!currentUser) return;
+        const name = document.getElementById('prof-name').value.trim(), org = document.getElementById('prof-org').value.trim();
+        if (apiMode) {
+          const res = await fetch('/api/profile', {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, org })
+          });
+          if (!res.ok) { showToast('Could not update profile.', 'error'); return; }
+          const d = await res.json();
+          currentUser = { ...currentUser, ...d.user };
+          document.getElementById('user-badge').textContent = currentUser.name.charAt(0).toUpperCase();
+          showToast('Profile saved to Database!'); return;
+        }
+        currentUser.name = name; currentUser.role = document.getElementById('prof-role').value.trim(); currentUser.org = org;
+        const us = getUsers(); us[currentUser.email] = currentUser; saveUsers(us);
+        document.getElementById('user-badge').textContent = currentUser.name.charAt(0).toUpperCase(); showToast('Profile updated!');
+      });
+
+            // RCC Short Column Design (IS 456:2000 Cl. 39.3)
+      function calcColumn() {
+        const Pu = Math.max(50, parseFloat(document.getElementById('col-pu').value) || 1200) * 1000;
+        const b = Math.max(200, parseFloat(document.getElementById('col-b').value) || 300);
+        const D = Math.max(200, parseFloat(document.getElementById('col-d').value) || 400);
+        const fck = parseFloat(document.getElementById('col-fck').value) || 25;
+        const fy = parseFloat(document.getElementById('col-fy').value) || 500;
+        const dia = parseFloat(document.getElementById('col-dia').value) || 16;
+        const Ag = b * D;
+        const minAsc = 0.008 * Ag, maxAsc = 0.06 * Ag;
+        // Pu = 0.4*fck*(Ag - Asc) + 0.67*fy*Asc
+        const reqAsc = Math.max(minAsc, (Pu - 0.4 * fck * Ag) / (0.67 * fy - 0.4 * fck));
+        const pct = (reqAsc / Ag) * 100;
+        const bars = Math.max(4, Math.ceil(reqAsc / (Math.PI * dia * dia / 4)));
+        const tieDia = Math.max(6, Math.ceil(dia / 4));
+        const tieSp = Math.min(b, D, 16 * dia, 300);
+        document.getElementById('col-asc').textContent = `${Math.round(reqAsc)} mm²`;
+        document.getElementById('col-pct').textContent = `${pct.toFixed(2)}% of Ag (${(Ag/1e3).toFixed(0)}k mm²)`;
+        document.getElementById('col-bars').textContent = `${bars} – ${dia}mm Ø`;
+        document.getElementById('col-ties').textContent = `${tieDia}mm @ ${Math.floor(tieSp / 25) * 25} mm c/c`;
+        const st = document.getElementById('col-status');
+        if (reqAsc <= maxAsc) {
+          st.textContent = pct <= 4.0 ? 'SAFE (OK)' : 'SAFE (Heavy Steel)';
+          st.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold mt-2 bg-emerald-100 text-emerald-800';
+        } else {
+          st.textContent = 'FAIL (>6% Steel)';
+          st.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold mt-2 bg-rose-100 text-rose-800';
+        }
+      }
+      ['col-pu','col-b','col-d','col-fck','col-fy','col-dia'].forEach((id) => document.getElementById(id).addEventListener('input', calcColumn));
+
+      // BBS / Steel Weight Calculator
+      let bbsRows = [
+        { id: 'b1', mark: 'Beam Main Bar', dia: 16, len: 6.4, nos: 4 },
+        { id: 'b2', mark: 'Beam Stirrups', dia: 8, len: 1.5, nos: 30 },
+        { id: 'b3', mark: 'Slab Main Bar', dia: 10, len: 3.8, nos: 22 }
+      ];
+      function calcBBSTotals() {
+        const rate = Math.max(0, parseFloat(document.getElementById('bbs-rate').value) || 0);
+        let totalKg = 0;
+        bbsRows.forEach((r) => {
+          const wt = ((r.dia * r.dia * r.len) / 162) * r.nos;
+          totalKg += wt;
+          const cell = document.getElementById('bbs-wt-' + r.id);
+          if (cell) cell.textContent = wt.toFixed(2);
+        });
+        document.getElementById('bbs-total-kg').textContent = `${totalKg.toFixed(1)} kg`;
+        document.getElementById('bbs-total-ton').textContent = `${(totalKg / 1000).toFixed(3)} MT`;
+        document.getElementById('bbs-total-cost').textContent = `₹${Math.round(totalKg * rate).toLocaleString()}`;
+      }
+      function renderBBS() {
+        const tb = document.getElementById('bbs-tbody'); tb.innerHTML = '';
+        bbsRows.forEach((r) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-2 px-2"><input type="text" value="${r.mark}" data-id="${r.id}" data-f="mark" class="bbs-inp w-36 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></td>
+            <td class="py-2 px-2"><select data-id="${r.id}" data-f="dia" class="bbs-inp rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs">${[8,10,12,16,20,25,32].map(d => `<option value="${d}" ${r.dia==d?'selected':''}>${d} mm</option>`).join('')}</select></td>
+            <td class="py-2 px-2"><input type="number" step="0.1" min="0" value="${r.len}" data-id="${r.id}" data-f="len" class="bbs-inp w-20 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></td>
+            <td class="py-2 px-2"><input type="number" step="1" min="1" value="${r.nos}" data-id="${r.id}" data-f="nos" class="bbs-inp w-16 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></td>
+            <td id="bbs-wt-${r.id}" class="py-2 px-2 text-right font-mono font-bold">—</td>
+            <td class="py-2 px-2 text-right"><button type="button" data-bbs-del="${r.id}" class="text-rose-500 font-bold px-1">×</button></td>`;
+          tb.appendChild(tr);
+        });
+        tb.querySelectorAll('.bbs-inp').forEach((inp) => inp.addEventListener('input', () => {
+          const item = bbsRows.find((x) => x.id === inp.dataset.id); if (!item) return;
+          item[inp.dataset.f] = inp.dataset.f === 'mark' ? inp.value : (parseFloat(inp.value) || 0);
+          calcBBSTotals();
+        }));
+        tb.querySelectorAll('[data-bbs-del]').forEach((b) => b.addEventListener('click', () => {
+          bbsRows = bbsRows.filter((x) => x.id !== b.dataset.bbsDel); renderBBS();
+        }));
+        calcBBSTotals();
+      }
+      document.getElementById('bbs-add-btn').addEventListener('click', () => {
+        bbsRows.push({ id: 'b_' + Date.now(), mark: 'New Bar', dia: 12, len: 4.0, nos: 10 });
+        renderBBS();
+      });
+      document.getElementById('bbs-rate').addEventListener('input', calcBBSTotals);
+
+      // Brickwork & Plaster Estimator
+      function calcBrickwork() {
+        const L = Math.max(0.5, parseFloat(document.getElementById('bw-len').value) || 10);
+        const H = Math.max(0.5, parseFloat(document.getElementById('bw-ht').value) || 3);
+        const ded = Math.max(0, parseFloat(document.getElementById('bw-ded').value) || 0);
+        const thk = parseFloat(document.getElementById('bw-thk').value) || 0.23;
+        const ratio = parseFloat(document.getElementById('bw-ratio').value) || 6;
+        const plMm = parseFloat(document.getElementById('bw-plaster').value) || 12;
+
+        const netArea = Math.max(0, L * H - ded);
+        const wallVol = netArea * thk;
+        const bricks = Math.ceil(wallVol * 500 * 1.05); // 5% wastage
+        const wetMortar = Math.max(0, wallVol - bricks * 0.19 * 0.09 * 0.09);
+        const dryMortar = wetMortar * 1.33;
+        const bwCemBags = (dryMortar / (1 + ratio)) / 0.0347;
+        const bwSandM3 = (dryMortar * ratio) / (1 + ratio);
+
+        const plWetVol = netArea * 2 * (plMm / 1000); // both sides
+        const plDryVol = plWetVol * 1.33;
+        const plCemBags = (plDryVol / 5) / 0.0347; // standard 1:4 plaster
+        const plSandM3 = (plDryVol * 4) / 5;
+
+        document.getElementById('bw-bricks').textContent = `${bricks.toLocaleString()} nos`;
+        document.getElementById('bw-vol').textContent = `Vol: ${wallVol.toFixed(2)} m³ (5% wastage)`;
+        document.getElementById('bw-cem-bags').textContent = `${Math.ceil(bwCemBags)} bags`;
+        document.getElementById('bw-sand-cft').textContent = `Sand: ${(bwSandM3 * 35.315).toFixed(1)} CFT`;
+        document.getElementById('bw-pl-cem').textContent = `${Math.ceil(plCemBags)} bags`;
+        document.getElementById('bw-pl-sand').textContent = `Sand: ${(plSandM3 * 35.315).toFixed(1)} CFT`;
+        document.getElementById('bw-tot-cem').textContent = `${Math.ceil(bwCemBags + plCemBags)} bags`;
+      }
+      ['bw-len','bw-ht','bw-ded','bw-thk','bw-ratio','bw-plaster'].forEach((id) => document.getElementById(id).addEventListener('input', calcBrickwork));
+
+      
+      // Two-Way Slab Design (IS 456:2000 Table 26 simplified interpolation)
+      const TW_COEFF = {
+        interior:  { ax: [0.032,0.037,0.043,0.047,0.051,0.053,0.056], ay: 0.032 },
+        one_short: { ax: [0.037,0.043,0.048,0.051,0.055,0.057,0.059], ay: 0.037 },
+        two_adj:   { ax: [0.047,0.053,0.060,0.065,0.071,0.075,0.079], ay: 0.047 },
+        simply:    { ax: [0.062,0.074,0.084,0.093,0.099,0.104,0.113], ay: 0.056 }
+      };
+      const TW_RATIOS = [1.0,1.1,1.2,1.3,1.4,1.5,1.75];
+      function interpCoeff(r, arr) {
+        if (r <= 1.0) return arr[0];
+        if (r >= 1.75) return arr[arr.length - 1];
+        for (let i = 0; i < TW_RATIOS.length - 1; i++) {
+          if (r >= TW_RATIOS[i] && r <= TW_RATIOS[i+1]) {
+            const t = (r - TW_RATIOS[i]) / (TW_RATIOS[i+1] - TW_RATIOS[i]);
+            return arr[i] + t * (arr[i+1] - arr[i]);
+          }
+        }
+        return arr[0];
+      }
+      function calcTwoWaySlab() {
+        let lx = Math.max(1.5, parseFloat(document.getElementById('tw-lx').value) || 4);
+        let ly = Math.max(lx, parseFloat(document.getElementById('tw-ly').value) || 5);
+        const cond = document.getElementById('tw-cond').value;
+        const ll = Math.max(1, parseFloat(document.getElementById('tw-ll').value) || 3);
+        const fck = parseFloat(document.getElementById('tw-fck').value) || 25;
+        const ratio = Math.min(2.0, ly / lx);
+        const dEff = Math.max(100, Math.ceil((lx * 1000) / 28 / 5) * 5);
+        const D = dEff + 25;
+        const wu = 1.5 * ((D / 1000) * 25 + 1.0 + ll);
+        const c = TW_COEFF[cond] || TW_COEFF.two_adj;
+        const ax = interpCoeff(ratio, c.ax);
+        const ay = c.ay;
+        const mx = ax * wu * lx * lx;
+        const my = ay * wu * lx * lx;
+        const astMin = 0.0012 * 1000 * D;
+        const astFromM = (mu, d) => {
+          const term = 1 - (4.6 * mu * 1e6) / (fck * 1000 * d * d);
+          return Math.max(astMin, term > 0 ? ((0.5 * fck) / 500) * (1 - Math.sqrt(term)) * 1000 * d : astMin * 1.5);
+        };
+        const astX = astFromM(mx, dEff);
+        const astY = astFromM(my, dEff - 10);
+        const spX = Math.min(300, Math.max(100, Math.floor((1000 * 78.54) / astX / 10) * 10));
+        const spY = Math.min(300, Math.max(100, Math.floor((1000 * 50.27) / astY / 10) * 10));
+        document.getElementById('tw-ratio').textContent = `${ratio.toFixed(2)}`;
+        document.getElementById('tw-d').textContent = `${D} mm`;
+        document.getElementById('tw-wu').textContent = `wu = ${wu.toFixed(1)} kN/m²`;
+        document.getElementById('tw-alpha').textContent = `${ax.toFixed(3)} / ${ay.toFixed(3)}`;
+        document.getElementById('tw-m').textContent = `${mx.toFixed(1)} / ${my.toFixed(1)} kNm`;
+        document.getElementById('tw-astx').textContent = `10mm @ ${spX} c/c`;
+        document.getElementById('tw-asty').textContent = `8mm @ ${spY} c/c`;
+        const svg = document.getElementById('tw-svg');
+        svg.innerHTML = `
+          <rect x="40" y="25" width="180" height="95" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+          <line x1="65" y1="25" x2="65" y2="120" stroke="#16a34a" stroke-width="2"/>
+          <line x1="100" y1="25" x2="100" y2="120" stroke="#16a34a" stroke-width="2"/>
+          <line x1="135" y1="25" x2="135" y2="120" stroke="#16a34a" stroke-width="2"/>
+          <line x1="170" y1="25" x2="170" y2="120" stroke="#16a34a" stroke-width="2"/>
+          <line x1="40" y1="50" x2="220" y2="50" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="4,2"/>
+          <line x1="40" y1="75" x2="220" y2="75" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="4,2"/>
+          <line x1="40" y1="100" x2="220" y2="100" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="4,2"/>
+          <text x="130" y="138" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Ly = ${ly.toFixed(1)} m</text>
+          <text x="18" y="75" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a" transform="rotate(-90 18 75)">Lx = ${lx.toFixed(1)} m</text>`;
+      }
+      ['tw-lx','tw-ly','tw-cond','tw-ll','tw-fck'].forEach((id) => document.getElementById(id).addEventListener('input', calcTwoWaySlab));
+
+      // Dog-Legged Staircase Design
+      function calcStaircase() {
+        const fh = Math.max(2.4, parseFloat(document.getElementById('st-fh').value) || 3.0);
+        const R = Math.max(120, parseFloat(document.getElementById('st-riser').value) || 150);
+        const T = Math.max(220, parseFloat(document.getElementById('st-tread').value) || 250);
+        const land = Math.max(0.8, parseFloat(document.getElementById('st-land').value) || 1.2);
+        const ll = Math.max(2, parseFloat(document.getElementById('st-ll').value) || 3.0);
+        const fck = parseFloat(document.getElementById('st-fck').value) || 25;
+        const nRisers = Math.ceil(((fh * 1000) / 2) / R);
+        const nTreads = Math.max(1, nRisers - 1);
+        const going = (nTreads * T) / 1000;
+        const effSpan = going + land;
+        const D = Math.max(125, Math.ceil((effSpan * 1000) / 20 / 5) * 5);
+        const dEff = D - 25;
+        const hyp = Math.sqrt(R * R + T * T) / T;
+        const dlSlope = (D / 1000) * 25 * hyp + (0.5 * (R / 1000) * 25) + 1.0;
+        const wu = 1.5 * (dlSlope + ll);
+        const mu = (wu * effSpan * effSpan) / 8;
+        const term = 1 - (4.6 * mu * 1e6) / (fck * 1000 * dEff * dEff);
+        const ast = Math.max(0.0012 * 1000 * D, term > 0 ? ((0.5 * fck) / 500) * (1 - Math.sqrt(term)) * 1000 * dEff : 0.002 * 1000 * D);
+        const spMain = Math.min(250, Math.max(100, Math.floor((1000 * 113.1) / ast / 10) * 10));
+        const spDist = Math.min(300, Math.max(150, Math.floor((1000 * 50.27) / (0.0012 * 1000 * D) / 10) * 10));
+        document.getElementById('st-nrisers').textContent = `${nRisers} nos`;
+        document.getElementById('st-ntreads').textContent = `${nTreads} treads / flight`;
+        document.getElementById('st-span').textContent = `${effSpan.toFixed(2)} m`;
+        document.getElementById('st-waist').textContent = `${D} mm`;
+        document.getElementById('st-mu').textContent = `${mu.toFixed(1)} kNm/m`;
+        document.getElementById('st-main').textContent = `12mm @ ${spMain} c/c`;
+        document.getElementById('st-dist').textContent = `8mm @ ${spDist} c/c`;
+        const svg = document.getElementById('st-svg');
+        let pts = '20,125 ';
+        const stepsDraw = Math.min(8, nRisers);
+        const sw = 150 / stepsDraw, sh = 85 / stepsDraw;
+        for (let i = 0; i < stepsDraw; i++) {
+          const x = 20 + i * sw, y = 125 - i * sh;
+          pts += `${x},${y - sh} ${x + sw},${y - sh} `;
+        }
+        pts += `235,${125 - stepsDraw * sh} 235,${135 - stepsDraw * sh} 185,${135 - stepsDraw * sh} 30,138 20,138`;
+        svg.innerHTML = `<polygon points="${pts}" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.8"/><text x="130" y="20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369a1">${nRisers}R (${R}mm) • ${nTreads}T (${T}mm) • Waist ${D}mm</text>`;
+      }
+      ['st-fh','st-riser','st-tread','st-land','st-ll','st-fck'].forEach((id) => document.getElementById(id).addEventListener('input', calcStaircase));
+
+      // Paint, Tiles & Flooring Calculator
+      function calcFinishing() {
+        const L = Math.max(1, parseFloat(document.getElementById('fn-len').value) || 5);
+        const W = Math.max(1, parseFloat(document.getElementById('fn-wid').value) || 4);
+        const H = Math.max(2, parseFloat(document.getElementById('fn-ht').value) || 3);
+        const tileArea = parseFloat(document.getElementById('fn-tile').value) || 0.36;
+        const coats = parseFloat(document.getElementById('fn-coats').value) || 2;
+        const tRate = Math.max(0, parseFloat(document.getElementById('fn-trate').value) || 65);
+        const floorArea = L * W;
+        const tiles = Math.ceil((floorArea / tileArea) * 1.10);
+        const boxes = Math.ceil(tiles / 4);
+        const groutKg = Math.ceil(floorArea * 0.45);
+        const paintAreaM2 = 2 * (L + W) * H + floorArea; // walls + ceiling
+        const paintAreaSqft = paintAreaM2 * 10.764;
+        const paintL = Math.ceil((paintAreaSqft * coats) / 130); // ~130 sqft/L per coat
+        const primerL = Math.ceil(paintAreaSqft / 110);
+        const cost = (floorArea * 10.764 * 1.10 * tRate) + (paintL * 320) + (primerL * 160);
+        document.getElementById('fn-tiles').textContent = `${tiles} tiles`;
+        document.getElementById('fn-boxes').textContent = `≈ ${boxes} boxes (4 pcs/box)`;
+        document.getElementById('fn-grout').textContent = `${groutKg} kg`;
+        document.getElementById('fn-area').textContent = `Floor: ${(floorArea * 10.764).toFixed(0)} sq.ft`;
+        document.getElementById('fn-paint').textContent = `${paintL} L`;
+        document.getElementById('fn-primer').textContent = `Primer: ${primerL} L (${coats} coats)`;
+        document.getElementById('fn-cost').textContent = `₹${Math.round(cost).toLocaleString()}`;
+      }
+      ['fn-len','fn-wid','fn-ht','fn-tile','fn-coats','fn-trate'].forEach((id) => document.getElementById(id).addEventListener('input', calcFinishing));
+
+      // Excavation & Earthwork Volume
+      function calcExcavation() {
+        const L = Math.max(0.5, parseFloat(document.getElementById('ex-l').value) || 2.5);
+        const W = Math.max(0.5, parseFloat(document.getElementById('ex-w').value) || 2.0);
+        const D = Math.max(0.3, parseFloat(document.getElementById('ex-d').value) || 1.8);
+        const nos = Math.max(1, parseInt(document.getElementById('ex-nos').value, 10) || 1);
+        const swell = parseFloat(document.getElementById('ex-swell').value) || 25;
+        const cap = parseFloat(document.getElementById('ex-cap').value) || 2.8;
+        const bank = L * W * D * nos;
+        const loose = bank * (1 + swell / 100);
+        const trips = Math.ceil(loose / cap);
+        const cost = bank * 180;
+        document.getElementById('ex-bank').textContent = `${bank.toFixed(2)} m³`;
+        document.getElementById('ex-bank-cft').textContent = `${(bank * 35.315).toFixed(0)} CFT`;
+        document.getElementById('ex-loose').textContent = `${loose.toFixed(2)} m³`;
+        document.getElementById('ex-loose-cft').textContent = `${(loose * 35.315).toFixed(0)} CFT`;
+        document.getElementById('ex-trips').textContent = `${trips} trips`;
+        document.getElementById('ex-cost').textContent = `₹${Math.round(cost).toLocaleString()}`;
+      }
+      ['ex-l','ex-w','ex-d','ex-nos','ex-swell','ex-cap'].forEach((id) => document.getElementById(id).addEventListener('input', calcExcavation));
+
+      
+      // Seismic (IS 1893:2016) & Wind (IS 875 Part 3)
+      function calcSeismic() {
+        const Z = parseFloat(document.getElementById('eq-zone').value) || 0.24;
+        const I = parseFloat(document.getElementById('eq-imp').value) || 1.0;
+        const R = parseFloat(document.getElementById('eq-r').value) || 5.0;
+        const sag = parseFloat(document.getElementById('eq-sag').value) || 2.5;
+        const W = parseFloat(document.getElementById('eq-w').value) || 5000;
+        const VbWind = parseFloat(document.getElementById('wd-vb').value) || 47;
+        const Ah = (Z / 2) * (I / R) * sag;
+        const VbShear = Ah * W;
+        const Vz = VbWind * 1.0 * 1.0 * 1.0;
+        const pz = 0.6 * Vz * Vz;
+        document.getElementById('eq-ah').textContent = Ah.toFixed(4);
+        document.getElementById('eq-vbshear').textContent = `${VbShear.toFixed(1)} kN`;
+        document.getElementById('wd-vz').textContent = `${Vz.toFixed(1)} m/s`;
+        document.getElementById('wd-pz').textContent = `${(pz / 1000).toFixed(2)} kN/m²`;
+      }
+      ['eq-zone','eq-imp','eq-r','eq-sag','eq-w','wd-vb'].forEach((id) => document.getElementById(id).addEventListener('input', calcSeismic));
+
+      // AutoCAD DXF (R12 ASCII) Export for Beam
+      document.getElementById('export-dxf-btn').addEventListener('click', () => {
+        if (!lastResults) return;
+        const r = lastResults;
+        const L = r.span * 1000, D = r.depthMm;
+        const lines = [
+          '0','SECTION','2','ENTITIES',
+          // Beam outline rectangle (mm)
+          '0','LINE','8','BEAM','10','0','20','0','11',String(L),'21','0',
+          '0','LINE','8','BEAM','10',String(L),'20','0','11',String(L),'21',String(D),
+          '0','LINE','8','BEAM','10',String(L),'20',String(D),'11','0','21',String(D),
+          '0','LINE','8','BEAM','10','0','20',String(D),'11','0','21','0',
+          // Bottom tension rebar line (40mm cover)
+          '0','LINE','8','REBAR','10','40','20','40','11',String(L-40),'21','40',
+          // Text annotation
+          '0','TEXT','8','TEXT','10','100','20',String(D+150),'40','140','1',`${r.title} (${r.widthMm}x${r.depthMm}mm, ${r.barCount}-${r.barDia}mm bars, 8mm@${r.spacingMm} c/c)`,
+          '0','ENDSEC','0','EOF'
+        ];
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'application/dxf' }));
+        a.download = r.title.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '.dxf';
+        document.body.appendChild(a); a.click(); a.remove();
+        showToast('AutoCAD DXF exported!');
+      });
+
+      // Share Beam Config JSON (copy to clipboard)
+      document.getElementById('share-beam-btn').addEventListener('click', () => {
+        if (!lastResults) return;
+        const payload = JSON.stringify({
+          title: lastResults.title, beamType: lastResults.beamType, span: lastResults.span,
+          widthMm: lastResults.widthMm, depthMm: lastResults.depthMm, fck: lastResults.fck, fy: lastResults.fy,
+          pointLoads: lastResults.pointLoads, udls: lastResults.udls
+        });
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(payload).then(() => showToast('Beam config copied! Share with teammates.')).catch(() => showToast('Copied JSON ready.', 'info'));
+        } else {
+          const ta = document.createElement('textarea'); ta.value = payload; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (e) {} ta.remove();
+          showToast('Beam config copied!');
+        }
+      });
+
+      // Import Shared Beam Modal
+      const importModal = document.getElementById('import-modal');
+      document.getElementById('import-json-btn').addEventListener('click', () => importModal.classList.remove('hidden'));
+      document.getElementById('close-import-modal').addEventListener('click', () => importModal.classList.add('hidden'));
+      document.getElementById('do-import-btn').addEventListener('click', () => {
+        try {
+          const data = JSON.parse(document.getElementById('import-json-text').value);
+          if (data.title) document.getElementById('project-title').value = data.title;
+          if (data.beamType) document.getElementById('beam-type').value = data.beamType;
+          if (data.span) document.getElementById('beam-span').value = data.span;
+          if (data.widthMm) document.getElementById('beam-width').value = data.widthMm;
+          if (data.depthMm) document.getElementById('beam-depth').value = data.depthMm;
+          if (Array.isArray(data.pointLoads)) pointLoads = data.pointLoads.map((p,i) => ({ id:'imp_p_'+i+Date.now(), magnitude:p.magnitude, position:p.position }));
+          if (Array.isArray(data.udls)) udls = data.udls.map((u,i) => ({ id:'imp_u_'+i+Date.now(), intensity:u.intensity, start:u.start, end:u.end }));
+          renderLoadInputs(); runAnalysis(); importModal.classList.add('hidden'); switchPanel('analyzer');
+          showToast('Shared beam loaded!');
+        } catch (e) {
+          showToast('Invalid JSON snippet.', 'error');
+        }
+      });
+
+      // Export Combined BOQ CSV
+      document.getElementById('export-boq-btn').addEventListener('click', () => {
+        if (!currentUser) return;
+        const hist = getHistory(currentUser.email);
+        const rows = [['Item','Beam_Type','Span_m','Size_mm','Max_SF_kN','Max_BM_kNm','Ast_mm2','Status']];
+        hist.forEach((h) => rows.push([h.title, h.beamType, h.span, `${h.widthMm}x${h.depthMm}`, h.maxSf, h.maxBm, Math.round(h.astMm2||0), h.status]));
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([rows.map((x) => x.join(',')).join('\n')], { type: 'text/csv' }));
+        a.download = 'beamlab_boq_summary.csv';
+        document.body.appendChild(a); a.click(); a.remove();
+        showToast('BOQ CSV exported!');
+      });
+
+      // Forgot Password Modal (Real Email OTP API + local fallback)
+      const forgotModal = document.getElementById('forgot-modal');
+      const fpStep1 = document.getElementById('forgot-step1-form');
+      const fpStep2 = document.getElementById('forgot-form');
+      const fpStatus = document.getElementById('fp-status');
+      document.getElementById('forgot-pw-btn').addEventListener('click', () => {
+        fpStep1.classList.remove('hidden'); fpStep2.classList.add('hidden');
+        forgotModal.classList.remove('hidden');
+      });
+      document.getElementById('close-forgot-modal').addEventListener('click', () => forgotModal.classList.add('hidden'));
+      document.getElementById('fp-back-btn').addEventListener('click', () => {
+        fpStep2.classList.add('hidden'); fpStep1.classList.remove('hidden');
+      });
+      fpStep1.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('fp-email').value.trim().toLowerCase();
+        try {
+          const res = await fetch('/api/auth/request-otp', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+          });
+          const data = await res.json();
+          if (!res.ok) { showToast(data.error || 'Could not send OTP.', 'error'); return; }
+          fpStatus.textContent = data.message || 'OTP sent! Enter the 6-digit code below.';
+          fpStep1.classList.add('hidden'); fpStep2.classList.remove('hidden');
+          showToast(data.message || 'OTP requested.');
+        } catch {
+          fpStatus.textContent = 'Running offline (no Flask backend). Resetting locally.';
+          fpStep1.classList.add('hidden'); fpStep2.classList.remove('hidden');
+        }
+      });
+      fpStep2.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('fp-email').value.trim().toLowerCase();
+        const otp = document.getElementById('fp-otp').value.trim();
+        const newPassword = document.getElementById('fp-newpw').value;
+        try {
+          const res = await fetch('/api/auth/verify-otp-reset', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, otp, newPassword })
+          });
+          const data = await res.json();
+          if (!res.ok) { showToast(data.error || 'OTP verification failed.', 'error'); return; }
+          forgotModal.classList.add('hidden');
+          showToast('Password updated via OTP! Please sign in.');
+        } catch {
+          const users = getUsers();
+          if (!users[email]) { showToast('No account found with that email.', 'error'); return; }
+          users[email].passHash = hashPass(newPassword);
+          saveUsers(users);
+          forgotModal.classList.add('hidden');
+          showToast('Password updated locally! You can sign in now.');
+        }
+      });
+
+      // Google OAuth 2.0 Sign-In (activates automatically when GOOGLE_CLIENT_ID is set)
+      async function initGoogleSignIn() {
+        const showUnconfigured = () => showToast('Set GOOGLE_CLIENT_ID in .env (or Render env vars) to enable live Google Sign-In.', 'error');
+        document.getElementById('google-status-btn-login')?.addEventListener('click', showUnconfigured);
+        document.getElementById('google-status-btn-reg')?.addEventListener('click', showUnconfigured);
+        try {
+          const res = await fetch('/api/auth/google-config');
+          if (!res.ok) return;
+          const cfg = await res.json();
+          if (!cfg.enabled || !cfg.clientId || !window.google?.accounts?.id) return;
+          document.getElementById('google-status-btn-login')?.classList.add('hidden');
+          document.getElementById('google-status-btn-reg')?.classList.add('hidden');
+          window.google.accounts.id.initialize({
+            client_id: cfg.clientId,
+            callback: async (response) => {
+              const vr = await fetch('/api/auth/google', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ credential: response.credential })
+              });
+              const d = await vr.json();
+              if (!vr.ok) { showToast(d.error || 'Google Sign-In failed.', 'error'); return; }
+              enterDashboard(d.user);
+              showToast('Signed in with Google!');
+            }
+          });
+          const opt = { theme: 'outline', size: 'large', width: 320 };
+          window.google.accounts.id.renderButton(document.getElementById('google-signin-login'), opt);
+          window.google.accounts.id.renderButton(document.getElementById('google-signin-reg'), opt);
+        } catch {}
+      }
+      setTimeout(initGoogleSignIn, 600);
+
+      // Advanced Structural Calculators (Load Combos, Retaining Wall, Torsion, Biaxial Column)
+      function calcAdvanced() {
+        const dl = parseFloat(document.getElementById('lc-dl')?.value) || 0;
+        const ll = parseFloat(document.getElementById('lc-ll')?.value) || 0;
+        const eq = parseFloat(document.getElementById('lc-eq')?.value) || 0;
+        const wl = parseFloat(document.getElementById('lc-wl')?.value) || 0;
+        const combos = [
+          ['1.5(DL + LL)', 1.5 * (dl + ll)],
+          ['1.5(DL + EQ)', 1.5 * (dl + eq)],
+          ['1.5(DL - EQ)', 1.5 * (dl - eq)],
+          ['1.5(DL + WL)', 1.5 * (dl + wl)],
+          ['1.2(DL + LL + EQ)', 1.2 * (dl + ll + eq)],
+          ['1.2(DL + LL + WL)', 1.2 * (dl + ll + wl)],
+          ['0.9DL + 1.5EQ', 0.9 * dl + 1.5 * eq],
+          ['0.9DL + 1.5WL', 0.9 * dl + 1.5 * wl],
+        ];
+        const maxVal = Math.max(...combos.map((c) => Math.abs(c[1])));
+        const lcEl = document.getElementById('lc-results');
+        if (lcEl) {
+          lcEl.innerHTML = combos.map(([name, val]) => {
+            const gov = Math.abs(val) === maxVal && maxVal > 0;
+            return `<div class="rounded-lg p-2.5 flex items-center justify-between ${gov ? 'bg-sky-600 text-white font-bold' : 'bg-slate-100 dark:bg-slate-800'}"><span>${name}</span><span class="font-mono">${val.toFixed(1)}</span></div>`;
+          }).join('');
+        }
+
+        // Retaining Wall (Rankine)
+        const H = Math.max(1, parseFloat(document.getElementById('rw-h')?.value) || 4);
+        const gam = Math.max(10, parseFloat(document.getElementById('rw-gamma')?.value) || 18);
+        const phi = Math.max(10, Math.min(45, parseFloat(document.getElementById('rw-phi')?.value) || 30));
+        const mu = Math.max(0.2, parseFloat(document.getElementById('rw-mu')?.value) || 0.55);
+        const B = Math.max(0.8, parseFloat(document.getElementById('rw-b')?.value) || 2.8);
+        const phiRad = (phi * Math.PI) / 180;
+        const Ka = (1 - Math.sin(phiRad)) / (1 + Math.sin(phiRad));
+        const Pa = 0.5 * Ka * gam * H * H;
+        const Mot = Pa * (H / 3);
+        const W_total = 0.55 * B * H * gam + 0.14 * B * H * 25;
+        const Mr = W_total * (0.62 * B);
+        const fosSlide = (mu * W_total) / Pa;
+        const fosOT = Mr / Mot;
+        const stemMm = Math.max(200, Math.ceil((H * 1000) / 11 / 25) * 25);
+        if (document.getElementById('rw-pa')) {
+          document.getElementById('rw-pa').textContent = `${Ka.toFixed(3)} / ${Pa.toFixed(1)}`;
+          const slEl = document.getElementById('rw-slide');
+          slEl.textContent = `${fosSlide.toFixed(2)} ${fosSlide >= 1.4 ? 'PASS' : 'FAIL'}`;
+          slEl.className = `text-base font-extrabold ${fosSlide >= 1.4 ? 'text-emerald-600' : 'text-rose-600'}`;
+          const otEl = document.getElementById('rw-ot');
+          otEl.textContent = `${fosOT.toFixed(2)} ${fosOT >= 1.4 ? 'PASS' : 'FAIL'}`;
+          otEl.className = `text-base font-extrabold ${fosOT >= 1.4 ? 'text-emerald-600' : 'text-rose-600'}`;
+          document.getElementById('rw-stem').textContent = `${stemMm} mm`;
+        }
+
+        // Torsion Check (IS 456 Cl. 41)
+        const vu = parseFloat(document.getElementById('tr-vu')?.value) || 0;
+        const tu = parseFloat(document.getElementById('tr-tu')?.value) || 0;
+        const tb = Math.max(150, parseFloat(document.getElementById('tr-b')?.value) || 300);
+        const td = Math.max(150, parseFloat(document.getElementById('tr-d')?.value) || 460);
+        const Ve = vu + 1.6 * (tu / (tb / 1000));
+        const tauVe = (Ve * 1000) / (tb * td);
+        if (document.getElementById('tr-ve')) {
+          document.getElementById('tr-ve').textContent = `${Ve.toFixed(1)} kN`;
+          const tEl = document.getElementById('tr-tau');
+          tEl.textContent = `${tauVe.toFixed(2)} MPa ${tauVe <= 3.1 ? 'PASS' : 'FAIL'}`;
+          tEl.className = `text-base font-extrabold ${tauVe <= 3.1 ? 'text-emerald-600' : 'text-rose-600'}`;
+        }
+
+        // SP 16 Biaxial Column Quick Check
+        const pu = parseFloat(document.getElementById('bx-pu')?.value) || 0;
+        const puz = Math.max(100, parseFloat(document.getElementById('bx-puz')?.value) || 2800);
+        const mux = parseFloat(document.getElementById('bx-mux')?.value) || 0;
+        const mux1 = Math.max(1, parseFloat(document.getElementById('bx-mux1')?.value) || 160);
+        const muy = parseFloat(document.getElementById('bx-muy')?.value) || 0;
+        const muy1 = Math.max(1, parseFloat(document.getElementById('bx-muy1')?.value) || 120);
+        const ratioP = pu / puz;
+        const alphaN = Math.max(1.0, Math.min(2.0, 1.0 + ((ratioP - 0.2) / 0.6) * 1.0));
+        const iRatio = Math.pow(mux / mux1, alphaN) + Math.pow(muy / muy1, alphaN);
+        if (document.getElementById('bx-an')) {
+          document.getElementById('bx-an').textContent = alphaN.toFixed(2);
+          const rEl = document.getElementById('bx-ratio');
+          rEl.textContent = `${iRatio.toFixed(2)} ${iRatio <= 1.0 ? 'PASS' : 'FAIL'}`;
+          rEl.className = `text-base font-extrabold ${iRatio <= 1.0 ? 'text-emerald-600' : 'text-rose-600'}`;
+        }
+      }
+      ['lc-dl','lc-ll','lc-eq','lc-wl','rw-h','rw-gamma','rw-phi','rw-mu','rw-b','tr-vu','tr-tu','tr-b','tr-d','bx-pu','bx-puz','bx-mux','bx-mux1','bx-muy','bx-muy1']
+        .forEach((id) => document.getElementById(id)?.addEventListener('input', calcAdvanced));
+
+      // Register Service Worker for PWA offline support (safe on Flask/HTTPS, ignored in Canvas)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+
+            // Cloud, Security & Team Hub Loader
+      async function loadTeamHub() {
+        try {
+          const hr = await fetch('/api/health');
+          if (hr.ok) {
+            const h = await hr.json();
+            document.getElementById('sec-db').textContent = (h.database || 'sqlite').toUpperCase();
+            document.getElementById('sec-email').textContent = h.emailConfigured ? 'Live SMTP/SG' : 'Add Keys in .env';
+            document.getElementById('sec-google').textContent = h.googleOAuthConfigured ? 'Enabled' : 'Add Client ID';
+            document.getElementById('sec-rate').textContent = h.rateLimiting ? 'Active' : 'Off';
+          }
+        } catch {
+          document.getElementById('sec-db').textContent = 'Local Browser';
+          document.getElementById('sec-email').textContent = 'Needs Flask';
+          document.getElementById('sec-google').textContent = 'Needs Flask';
+          document.getElementById('sec-rate').textContent = 'Needs Flask';
+        }
+        try {
+          const sr = await fetch('/api/team/shared');
+          if (sr.ok) {
+            const sd = await sr.json();
+            const el = document.getElementById('shared-team-list');
+            el.innerHTML = sd.items.length
+              ? sd.items.map((it) => `<div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800"><div><strong class="text-slate-900 dark:text-slate-100">${it.title}</strong> · ${it.beamType.toUpperCase()} ${it.span}m · <span class="text-sky-600">${it.ownerName || 'Teammate'}</span></div><span class="font-bold ${it.status === 'PASS' ? 'text-emerald-600' : 'text-rose-600'}">${it.status}</span></div>`).join('')
+              : '<div class="text-slate-400">No shared designs yet. Share one from your Flask API.</div>';
+          }
+        } catch {}
+        try {
+          const ur = await fetch('/api/team/users');
+          const el = document.getElementById('team-users-list');
+          if (ur.ok) {
+            const ud = await ur.json();
+            el.innerHTML = ud.users.map((u) => `
+              <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800">
+                <div><strong class="text-slate-900 dark:text-slate-100">${u.name}</strong> (${u.email})</div>
+                <select data-role-uid="${u.id}" class="role-sel rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 text-xs">
+                  <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option>
+                  <option value="engineer" ${u.role === 'engineer' ? 'selected' : ''}>engineer</option>
+                  <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>viewer</option>
+                </select>
+              </div>`).join('');
+            el.querySelectorAll('.role-sel').forEach((sel) => sel.addEventListener('change', async () => {
+              const r = await fetch(`/api/team/users/${sel.dataset.roleUid}/role`, {
+                method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role: sel.value })
+              });
+              showToast(r.ok ? 'Role updated!' : 'Role update failed.', r.ok ? 'success' : 'error');
+            }));
+          } else {
+            el.innerHTML = '<div class="text-slate-400">Only <strong>admin</strong> accounts can manage team roles.</div>';
+          }
+        } catch {}
+      }
+      document.getElementById('team-refresh-btn')?.addEventListener('click', loadTeamHub);
+      document.querySelector('[data-nav="team"]')?.addEventListener('click', loadTeamHub);
+
+      (async () => {
+        if (await detectBackend()) {
+          try {
+            const mr = await fetch('/api/me');
+            if (mr.ok) {
+              const md = await mr.json();
+              if (md.user) { enterDashboard(md.user); return; }
+            }
+          } catch {}
+          return;
+        }
+        const saved = safeGet(SESSION_KEY, null);
+        if (saved && getUsers()[saved]) enterDashboard(getUsers()[saved]);
+      })();
+    })();
+  </script>
+</body>
+</html>

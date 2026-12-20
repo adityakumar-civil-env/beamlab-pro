@@ -1,0 +1,18 @@
+{
+  "name": "BeamLab Pro — Civil Engineering Workbench",
+  "short_name": "BeamLab Pro",
+  "description": "IS 456:2000 Beam, Column, Slab, Retaining Wall, Load Combinations & Site Quantity Suite",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0b4f9c",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
