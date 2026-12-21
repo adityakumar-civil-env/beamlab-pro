@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
-  <meta name="google-site-verification" content="uZLlURPoljUSW6_FdwBZeylAMAO1OSn8hIU9D2HnQxw" />
+  <!-- Keep your Google Search Console <meta name="google-site-verification" ... /> tag here when updating index.html -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b4f9c" />
@@ -1070,11 +1070,11 @@
                     <option value="fixed">Fixed-Fixed (Indeterminate)</option>
                     <option value="propped">Propped Cantilever</option>
                   </select>
-                  <input id="beam-span" type="number" step="0.1" min="0.5" value="6" title="Span (m)" placeholder="Span (m)" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" />
+                  <input id="beam-span" type="number" inputmode="decimal" step="any" min="0.5" value="6" title="Span (m)" placeholder="Span (m)" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                  <input id="beam-width" type="number" min="100" step="10" value="300" title="Width b (mm)" placeholder="b (mm)" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" />
-                  <input id="beam-depth" type="number" min="150" step="10" value="500" title="Depth D (mm)" placeholder="D (mm)" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" />
+                  <input id="beam-width" type="number" inputmode="decimal" min="100" step="any" value="300" title="Width b (mm)" placeholder="b (mm)" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" />
+                  <input id="beam-depth" type="number" inputmode="decimal" min="150" step="any" value="500" title="Depth D (mm)" placeholder="D (mm)" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" />
                 </div>
                 <div class="grid grid-cols-3 gap-1.5">
                   <select id="beam-fck" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1.5 text-xs">
@@ -1108,9 +1108,9 @@
                     <input id="uvl-enable" type="checkbox" class="accent-teal-600" /> Triangular UVL Load
                   </label>
                   <div id="uvl-inputs" class="hidden grid grid-cols-3 gap-1.5 mt-1.5">
-                    <input id="uvl-w" type="number" step="0.5" min="0" value="10" placeholder="w" class="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" />
-                    <input id="uvl-start" type="number" step="0.1" min="0" value="0" placeholder="from" class="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" />
-                    <input id="uvl-end" type="number" step="0.1" min="0" value="6" placeholder="to" class="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" />
+                    <input id="uvl-w" type="number" inputmode="decimal" step="any" min="0" value="10" placeholder="w" class="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" />
+                    <input id="uvl-start" type="number" inputmode="decimal" step="any" min="0" value="0" placeholder="from" class="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" />
+                    <input id="uvl-end" type="number" inputmode="decimal" step="any" min="0" value="6" placeholder="to" class="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" />
                   </div>
                 </div>
               </div>
@@ -1192,13 +1192,13 @@
               <p class="text-xs text-slate-500">Full limit-state design with steel grade (f<sub>y</sub>), support condition, clear cover, intermediate verification steps, Shear Check (τ<sub>v</sub> vs k·τ<sub>c</sub>), and Deflection Check (l/d).</p>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-              <div><label for="sl-span" class="block text-[11px] font-semibold mb-1">Span L<sub>x</sub> (m)</label><input id="sl-span" type="number" step="0.1" value="3.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="sl-ll" class="block text-[11px] font-semibold mb-1">Live Load (kN/m²)</label><input id="sl-ll" type="number" step="0.5" value="3.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="sl-ff" class="block text-[11px] font-semibold mb-1">Finish (kN/m²)</label><input id="sl-ff" type="number" step="0.25" value="1.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="sl-span" class="block text-[11px] font-semibold mb-1">Span L<sub>x</sub> (m)</label><input id="sl-span" type="number" inputmode="decimal" step="any" value="3.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="sl-ll" class="block text-[11px] font-semibold mb-1">Live Load (kN/m²)</label><input id="sl-ll" type="number" inputmode="decimal" step="any" value="3.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="sl-ff" class="block text-[11px] font-semibold mb-1">Finish (kN/m²)</label><input id="sl-ff" type="number" inputmode="decimal" step="any" value="1.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               <div><label for="sl-fck" class="block text-[11px] font-semibold mb-1">Concrete (f<sub>ck</sub>)</label><select id="sl-fck" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm"><option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option></select></div>
               <div><label for="sl-fy" class="block text-[11px] font-semibold mb-1">Steel Grade (f<sub>y</sub>)</label><select id="sl-fy" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm"><option value="415">Fe415</option><option value="500" selected>Fe500</option><option value="550">Fe550</option></select></div>
               <div><label for="sl-support" class="block text-[11px] font-semibold mb-1">Support Type</label><select id="sl-support" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm"><option value="ss" selected>Simply Supported</option><option value="cont">Continuous</option><option value="cant">Cantilever</option></select></div>
-              <div><label for="sl-cover" class="block text-[11px] font-semibold mb-1">Clear Cover (mm)</label><input id="sl-cover" type="number" step="5" min="15" value="20" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="sl-cover" class="block text-[11px] font-semibold mb-1">Clear Cover (mm)</label><input id="sl-cover" type="number" inputmode="decimal" step="any" min="15" value="20" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -1245,10 +1245,10 @@
               <p class="text-xs text-slate-500">Separate Negative (− continuous edge) &amp; Positive (+ midspan) moments, bar spacings, and corner torsion steel (L<sub>x</sub>/5 strip).</p>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-              <div><label for="tw-lx" class="block text-xs font-semibold mb-1">Short Span L<sub>x</sub> (m)</label><input id="tw-lx" type="number" step="0.1" min="1.5" value="4.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="tw-ly" class="block text-xs font-semibold mb-1">Long Span L<sub>y</sub> (m)</label><input id="tw-ly" type="number" step="0.1" min="1.5" value="5.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="tw-lx" class="block text-xs font-semibold mb-1">Short Span L<sub>x</sub> (m)</label><input id="tw-lx" type="number" inputmode="decimal" step="any" min="1.5" value="4.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="tw-ly" class="block text-xs font-semibold mb-1">Long Span L<sub>y</sub> (m)</label><input id="tw-ly" type="number" inputmode="decimal" step="any" min="1.5" value="5.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               <div class="col-span-2 sm:col-span-2 lg:col-span-2"><label for="tw-cond" class="block text-xs font-semibold mb-1">Edge Condition (Table 26)</label><select id="tw-cond" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="interior">1. Interior Panel (4 edges cont.)</option><option value="one_short">2. One Short Edge Disc.</option><option value="two_adj" selected>4. Two Adjacent Edges Disc.</option><option value="simply">Simply Supported (corners held)</option></select></div>
-              <div><label for="tw-ll" class="block text-xs font-semibold mb-1">Live Load (kN/m²)</label><input id="tw-ll" type="number" step="0.5" min="1" value="3.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="tw-ll" class="block text-xs font-semibold mb-1">Live Load (kN/m²)</label><input id="tw-ll" type="number" inputmode="decimal" step="any" min="1" value="3.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               <div><label for="tw-fck" class="block text-xs font-semibold mb-1">Concrete</label><select id="tw-fck" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option></select></div>
               <div><label for="tw-fy" class="block text-xs font-semibold mb-1">Steel Grade</label><select id="tw-fy" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="415">Fe415</option><option value="500" selected>Fe500</option><option value="550">Fe550</option></select></div>
             </div>
@@ -1283,11 +1283,11 @@
               <p class="text-xs text-slate-500">Service load sizing with bearing pressure, bending moment, one-way shear, and punching shear checks.</p>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-              <div><label for="ft-load" class="block text-xs font-semibold mb-1">Service Load P (kN)</label><input id="ft-load" type="number" step="10" value="800" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="ft-sbc" class="block text-xs font-semibold mb-1">Soil SBC (kN/m²)</label><input id="ft-sbc" type="number" step="10" value="180" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="ft-depth" class="block text-xs font-semibold mb-1">Depth D (mm)</label><input id="ft-depth" type="number" step="50" value="450" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="ft-col" class="block text-xs font-semibold mb-1">Col. Size c (mm)</label><input id="ft-col" type="number" step="25" value="350" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="ft-self" class="block text-xs font-semibold mb-1">Self-Wt (%)</label><input id="ft-self" type="number" step="1" value="10" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="ft-load" class="block text-xs font-semibold mb-1">Service Load P (kN)</label><input id="ft-load" type="number" inputmode="decimal" step="any" value="800" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="ft-sbc" class="block text-xs font-semibold mb-1">Soil SBC (kN/m²)</label><input id="ft-sbc" type="number" inputmode="decimal" step="any" value="180" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="ft-depth" class="block text-xs font-semibold mb-1">Depth D (mm)</label><input id="ft-depth" type="number" inputmode="decimal" step="any" value="450" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="ft-col" class="block text-xs font-semibold mb-1">Col. Size c (mm)</label><input id="ft-col" type="number" inputmode="decimal" step="any" value="350" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="ft-self" class="block text-xs font-semibold mb-1">Self-Wt (%)</label><input id="ft-self" type="number" inputmode="decimal" step="any" value="10" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               <div><label for="ft-fck" class="block text-xs font-semibold mb-1">Concrete</label><select id="ft-fck" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option></select></div>
               <div><label for="ft-fy" class="block text-xs font-semibold mb-1">Steel Grade</label><select id="ft-fy" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="415">Fe415</option><option value="500" selected>Fe500</option><option value="550">Fe550</option></select></div>
             </div>
@@ -1317,9 +1317,9 @@
             <p class="text-xs text-slate-500 mb-5">Nominal mix per IS 456:2000 (M15/M20). M25+ requires Design Mix per IS 10262:2019 (1:1:2 shown as approx. reference only). Dry factor = 1.54, 1 bag = 50 kg.</p>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
               <div><label for="mix-grade" class="block text-xs font-semibold mb-1">Grade</label><select id="mix-grade" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"><option value="M15">M15 (1:2:4)</option><option value="M20" selected>M20 (1:1.5:3)</option><option value="M25">M25 (1:1:2)</option></select></div>
-              <div><label for="mix-vol" class="block text-xs font-semibold mb-1">Volume (m³)</label><input id="mix-vol" type="number" step="0.5" value="10" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
-              <div><label for="mix-wc" class="block text-xs font-semibold mb-1">w/c Ratio</label><input id="mix-wc" type="number" step="0.05" value="0.50" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
-              <div><label for="mix-bag-rate" class="block text-xs font-semibold mb-1">₹/Bag</label><input id="mix-bag-rate" type="number" step="10" value="390" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label for="mix-vol" class="block text-xs font-semibold mb-1">Volume (m³)</label><input id="mix-vol" type="number" inputmode="decimal" step="any" value="10" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label for="mix-wc" class="block text-xs font-semibold mb-1">w/c Ratio</label><input id="mix-wc" type="number" inputmode="decimal" step="any" value="0.50" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label for="mix-bag-rate" class="block text-xs font-semibold mb-1">₹/Bag</label><input id="mix-bag-rate" type="number" inputmode="decimal" step="any" value="390" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div class="rounded-xl bg-sky-50 dark:bg-sky-900/30 border border-sky-200 dark:border-sky-800 p-4"><div class="text-xs font-semibold text-sky-700 dark:text-sky-300">Cement</div><div id="mix-cement-bags" class="text-2xl font-extrabold mt-1">—</div><div id="mix-cement-kg" class="text-xs text-slate-500">—</div></div>
@@ -1338,9 +1338,9 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               <div><label class="text-[11px] font-semibold text-slate-500">Grade (f<sub>ck</sub>)</label><select id="dm-fck" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option><option value="35">M35</option><option value="40">M40</option></select></div>
               <div><label class="text-[11px] font-semibold text-slate-500">Exposure (IS 456)</label><select id="dm-exp" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="mild">Mild (w/c≤0.55)</option><option value="mod" selected>Moderate (w/c≤0.50)</option><option value="sev">Severe (w/c≤0.45)</option><option value="vsev">Very Sev. (≤0.45)</option></select></div>
-              <div><label class="text-[11px] font-semibold text-slate-500">Adopted w/c</label><input id="dm-wc" type="number" step="0.02" min="0.30" max="0.60" value="0.45" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label class="text-[11px] font-semibold text-slate-500">Slump (mm)</label><input id="dm-slump" type="number" step="10" min="50" max="150" value="100" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label class="text-[11px] font-semibold text-slate-500">Admixture Red. %</label><input id="dm-adm" type="number" step="2" min="0" max="30" value="20" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">Adopted w/c</label><input id="dm-wc" type="number" inputmode="decimal" step="any" min="0.30" max="0.60" value="0.45" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">Slump (mm)</label><input id="dm-slump" type="number" inputmode="decimal" step="any" min="50" max="150" value="100" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">Admixture Red. %</label><input id="dm-adm" type="number" inputmode="decimal" step="any" min="0" max="30" value="20" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               <div><label class="text-[11px] font-semibold text-slate-500">Sand Zone (IS 383)</label><select id="dm-zone" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="1">Zone I</option><option value="2" selected>Zone II</option><option value="3">Zone III</option><option value="4">Zone IV</option></select></div>
             </div>
             <div id="dm-steps" class="space-y-2 text-xs"></div>
@@ -1360,14 +1360,14 @@
               <p class="text-xs text-slate-500">Formula: P<sub>u</sub> = 0.4 f<sub>ck</sub> A<sub>c</sub> + 0.67 f<sub>y</sub> A<sub>sc</sub> (checks 0.8% min &amp; 6% max steel limits).</p>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs">
               <div><label class="font-semibold text-slate-500">Shape</label><select id="col-shape" class="w-full mt-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5"><option value="rect" selected>Rectangular (b × D)</option><option value="circ">Circular (Dia = b)</option></select></div>
-              <div><label class="font-semibold text-slate-500">Unsupported Length L (mm)</label><input id="col-len" type="number" step="100" value="3000" class="w-full mt-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5" /></div>
+              <div><label class="font-semibold text-slate-500">Unsupported Length L (mm)</label><input id="col-len" type="number" inputmode="decimal" step="any" value="3000" class="w-full mt-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5" /></div>
               <div class="flex flex-col justify-center"><div class="text-slate-500 font-semibold">Slenderness &amp; e<sub>min</sub></div><div id="col-slender-out" class="font-bold text-emerald-600 mt-0.5">—</div></div>
             </div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              <div><label for="col-pu" class="block text-xs font-semibold mb-1">Factored P<sub>u</sub> (kN)</label><input id="col-pu" type="number" step="50" min="100" value="1200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="col-b" class="block text-xs font-semibold mb-1">Width b (mm)</label><input id="col-b" type="number" step="25" min="200" value="300" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="col-d" class="block text-xs font-semibold mb-1">Depth D (mm)</label><input id="col-d" type="number" step="25" min="200" value="400" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="col-pu" class="block text-xs font-semibold mb-1">Factored P<sub>u</sub> (kN)</label><input id="col-pu" type="number" inputmode="decimal" step="any" min="100" value="1200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="col-b" class="block text-xs font-semibold mb-1">Width b (mm)</label><input id="col-b" type="number" inputmode="decimal" step="any" min="200" value="300" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="col-d" class="block text-xs font-semibold mb-1">Depth D (mm)</label><input id="col-d" type="number" inputmode="decimal" step="any" min="200" value="400" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               <div><label for="col-fck" class="block text-xs font-semibold mb-1">Grade f<sub>ck</sub></label><select id="col-fck" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option><option value="35">M35</option></select></div>
               <div><label for="col-fy" class="block text-xs font-semibold mb-1">Steel f<sub>y</sub></label><select id="col-fy" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="415">Fe415</option><option value="500" selected>Fe500</option><option value="550">Fe550</option></select></div>
               <div><label for="col-dia" class="block text-xs font-semibold mb-1">Bar Ø (mm)</label><select id="col-dia" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="12">12 mm</option><option value="16" selected>16 mm</option><option value="20">20 mm</option><option value="25">25 mm</option></select></div>
@@ -1395,9 +1395,9 @@
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <label for="bbs-allow" class="text-xs font-semibold">Hook/Bend/Lap %:</label>
-                <input id="bbs-allow" type="number" step="1" min="0" max="25" value="9" class="w-16 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" />
+                <input id="bbs-allow" type="number" inputmode="decimal" step="any" min="0" max="25" value="9" class="w-16 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" />
                 <label for="bbs-rate" class="text-xs font-semibold">Steel ₹/kg:</label>
-                <input id="bbs-rate" type="number" step="1" min="0" value="68" class="w-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" />
+                <input id="bbs-rate" type="number" inputmode="decimal" step="any" min="0" value="68" class="w-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" />
                 <button id="bbs-add-btn" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">+ Add Bar</button>
               </div>
             </div>
@@ -1440,9 +1440,9 @@
               <p class="text-xs text-slate-500">Modular brick 190×90×90 mm with mortar (200×100×100 mm = 500 bricks/m³). Plaster includes 1.33 dry factor.</p>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              <div><label for="bw-len" class="block text-xs font-semibold mb-1">Wall Length (m)</label><input id="bw-len" type="number" step="0.5" min="0.5" value="10" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="bw-ht" class="block text-xs font-semibold mb-1">Wall Height (m)</label><input id="bw-ht" type="number" step="0.1" min="0.5" value="3" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="bw-ded" class="block text-xs font-semibold mb-1">Openings (m²)</label><input id="bw-ded" type="number" step="0.5" min="0" value="3" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="bw-len" class="block text-xs font-semibold mb-1">Wall Length (m)</label><input id="bw-len" type="number" inputmode="decimal" step="any" min="0.5" value="10" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="bw-ht" class="block text-xs font-semibold mb-1">Wall Height (m)</label><input id="bw-ht" type="number" inputmode="decimal" step="any" min="0.5" value="3" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="bw-ded" class="block text-xs font-semibold mb-1">Openings (m²)</label><input id="bw-ded" type="number" inputmode="decimal" step="any" min="0" value="3" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               <div><label for="bw-thk" class="block text-xs font-semibold mb-1">Thickness</label><select id="bw-thk" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="0.23" selected>9" (230 mm)</option><option value="0.115">4.5" (115 mm)</option></select></div>
               <div><label for="bw-ratio" class="block text-xs font-semibold mb-1">Mortar Ratio</label><select id="bw-ratio" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="4">1 : 4</option><option value="6" selected>1 : 6</option></select></div>
               <div><label for="bw-plaster" class="block text-xs font-semibold mb-1">Plaster (mm)</label><select id="bw-plaster" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="12" selected>12 mm (both sides)</option><option value="15">15 mm (both sides)</option></select></div>
@@ -1470,12 +1470,12 @@
               <p class="text-xs text-slate-500">Full calculation steps: waist slab, M<sub>u</sub>, d, A<sub>st</sub> req/prov, shear check, and deflection check.</p>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
-              <div><label for="st-fh" class="block text-xs font-semibold mb-1">Floor Ht (m)</label><input id="st-fh" type="number" step="0.1" min="2.4" value="3.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-              <div><label for="st-riser" class="block text-xs font-semibold mb-1">Riser R (mm)</label><input id="st-riser" type="number" step="5" min="120" max="200" value="150" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-              <div><label for="st-tread" class="block text-xs font-semibold mb-1">Tread T (mm)</label><input id="st-tread" type="number" step="10" min="220" max="350" value="250" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-              <div><label for="st-land" class="block text-xs font-semibold mb-1">Landing (m)</label><input id="st-land" type="number" step="0.1" min="0.8" value="1.2" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-              <div><label for="st-ll" class="block text-xs font-semibold mb-1">Live Load</label><input id="st-ll" type="number" step="0.5" min="2" value="3.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-              <div><label for="st-cover" class="block text-xs font-semibold mb-1">Cover (mm)</label><input id="st-cover" type="number" step="5" min="15" max="40" value="20" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="st-fh" class="block text-xs font-semibold mb-1">Floor Ht (m)</label><input id="st-fh" type="number" inputmode="decimal" step="any" min="2.4" value="3.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="st-riser" class="block text-xs font-semibold mb-1">Riser R (mm)</label><input id="st-riser" type="number" inputmode="decimal" step="any" min="120" max="200" value="150" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="st-tread" class="block text-xs font-semibold mb-1">Tread T (mm)</label><input id="st-tread" type="number" inputmode="decimal" step="any" min="220" max="350" value="250" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="st-land" class="block text-xs font-semibold mb-1">Landing (m)</label><input id="st-land" type="number" inputmode="decimal" step="any" min="0.8" value="1.2" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="st-ll" class="block text-xs font-semibold mb-1">Live Load</label><input id="st-ll" type="number" inputmode="decimal" step="any" min="2" value="3.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="st-cover" class="block text-xs font-semibold mb-1">Cover (mm)</label><input id="st-cover" type="number" inputmode="decimal" step="any" min="15" max="40" value="20" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
               <div><label for="st-fck" class="block text-xs font-semibold mb-1">Concrete</label><select id="st-fck" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option></select></div>
               <div><label for="st-fy" class="block text-xs font-semibold mb-1">Steel Grade</label><select id="st-fy" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="415">Fe415</option><option value="500" selected>Fe500</option><option value="550">Fe550</option></select></div>
             </div>
@@ -1509,12 +1509,12 @@
               <p class="text-xs text-slate-500">Room dimensions daalo — tiles boxes (10% wastage), grout, primer, paint litres aur estimated ₹ cost turant dikhega.</p>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              <div><label for="fn-len" class="block text-xs font-semibold mb-1">Room L (m)</label><input id="fn-len" type="number" step="0.5" min="1" value="5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="fn-wid" class="block text-xs font-semibold mb-1">Room W (m)</label><input id="fn-wid" type="number" step="0.5" min="1" value="4" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="fn-ht" class="block text-xs font-semibold mb-1">Wall Ht. (m)</label><input id="fn-ht" type="number" step="0.1" min="2" value="3.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="fn-len" class="block text-xs font-semibold mb-1">Room L (m)</label><input id="fn-len" type="number" inputmode="decimal" step="any" min="1" value="5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="fn-wid" class="block text-xs font-semibold mb-1">Room W (m)</label><input id="fn-wid" type="number" inputmode="decimal" step="any" min="1" value="4" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="fn-ht" class="block text-xs font-semibold mb-1">Wall Ht. (m)</label><input id="fn-ht" type="number" inputmode="decimal" step="any" min="2" value="3.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               <div><label for="fn-tile" class="block text-xs font-semibold mb-1">Tile Size</label><select id="fn-tile" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="0.36" selected>600×600 mm (2×2 ft)</option><option value="0.64">800×800 mm</option><option value="0.16">400×400 mm</option><option value="0.72">600×1200 mm</option></select></div>
               <div><label for="fn-coats" class="block text-xs font-semibold mb-1">Paint Coats</label><select id="fn-coats" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="2" selected>2 Coats</option><option value="3">3 Coats</option></select></div>
-              <div><label for="fn-trate" class="block text-xs font-semibold mb-1">Tile ₹/sq.ft</label><input id="fn-trate" type="number" step="5" min="0" value="65" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="fn-trate" class="block text-xs font-semibold mb-1">Tile ₹/sq.ft</label><input id="fn-trate" type="number" inputmode="decimal" step="any" min="0" value="65" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div class="rounded-xl bg-sky-50 dark:bg-sky-900/30 border border-sky-200 dark:border-sky-800 p-4"><div class="text-xs font-semibold text-sky-700 dark:text-sky-300">Floor Tiles (incl. 10%)</div><div id="fn-tiles" class="text-2xl font-extrabold mt-1">—</div><div id="fn-boxes" class="text-xs text-slate-500">—</div></div>
@@ -1537,10 +1537,10 @@
               <p class="text-xs text-slate-500">Trench ya foundation pit ki size aur soil swell factor se exact loose soil volume aur dumper/tractor trips nikaalo.</p>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              <div><label for="ex-l" class="block text-xs font-semibold mb-1">Length L (m)</label><input id="ex-l" type="number" step="0.1" min="0.5" value="2.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="ex-w" class="block text-xs font-semibold mb-1">Width W (m)</label><input id="ex-w" type="number" step="0.1" min="0.5" value="2.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="ex-d" class="block text-xs font-semibold mb-1">Depth D (m)</label><input id="ex-d" type="number" step="0.1" min="0.3" value="1.8" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label for="ex-nos" class="block text-xs font-semibold mb-1">No. of Pits</label><input id="ex-nos" type="number" step="1" min="1" value="6" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="ex-l" class="block text-xs font-semibold mb-1">Length L (m)</label><input id="ex-l" type="number" inputmode="decimal" step="any" min="0.5" value="2.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="ex-w" class="block text-xs font-semibold mb-1">Width W (m)</label><input id="ex-w" type="number" inputmode="decimal" step="any" min="0.5" value="2.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="ex-d" class="block text-xs font-semibold mb-1">Depth D (m)</label><input id="ex-d" type="number" inputmode="decimal" step="any" min="0.3" value="1.8" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label for="ex-nos" class="block text-xs font-semibold mb-1">No. of Pits</label><input id="ex-nos" type="number" inputmode="decimal" step="any" min="1" value="6" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               <div><label for="ex-swell" class="block text-xs font-semibold mb-1">Soil Swell (%)</label><select id="ex-swell" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="15">Sand / Gravel (+15%)</option><option value="25" selected>Ordinary Soil (+25%)</option><option value="35">Hard Clay (+35%)</option><option value="50">Blasted Rock (+50%)</option></select></div>
               <div><label for="ex-cap" class="block text-xs font-semibold mb-1">Truck Cap. (m³)</label><select id="ex-cap" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="2.8" selected>Tractor Trolley (100 CFT)</option><option value="5.6">Tipper (200 CFT)</option><option value="10.0">10 m³ Dumper</option></select></div>
             </div>
@@ -1571,9 +1571,9 @@
               <div><label for="eq-imp" class="block text-xs font-semibold mb-1">Importance I</label><select id="eq-imp" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="1.0" selected>Normal (1.0)</option><option value="1.2">Important (1.2)</option><option value="1.5">Critical (1.5)</option></select></div>
               <div><label for="eq-r" class="block text-xs font-semibold mb-1">Response R</label><select id="eq-r" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="3.0">OMRF (3.0)</option><option value="5.0" selected>SMRF (5.0)</option></select></div>
               <div><label for="eq-soil" class="block text-xs font-semibold mb-1">Soil Type</label><select id="eq-soil" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="rock">I - Rock/Hard</option><option value="medium" selected>II - Medium</option><option value="soft">III - Soft</option></select></div>
-              <div><label for="eq-t" class="block text-xs font-semibold mb-1">Period T (s)</label><input id="eq-t" type="number" step="0.05" min="0.05" max="4.0" value="0.45" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-              <div><label for="eq-dl" class="block text-xs font-semibold mb-1">Total DL (kN)</label><input id="eq-dl" type="number" step="100" min="0" value="4200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-              <div><label for="eq-ll" class="block text-xs font-semibold mb-1">Total LL (kN)</label><input id="eq-ll" type="number" step="100" min="0" value="1600" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="eq-t" class="block text-xs font-semibold mb-1">Period T (s)</label><input id="eq-t" type="number" inputmode="decimal" step="any" min="0.05" max="4.0" value="0.45" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="eq-dl" class="block text-xs font-semibold mb-1">Total DL (kN)</label><input id="eq-dl" type="number" inputmode="decimal" step="any" min="0" value="4200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="eq-ll" class="block text-xs font-semibold mb-1">Total LL (kN)</label><input id="eq-ll" type="number" inputmode="decimal" step="any" min="0" value="1600" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div><label for="eq-ll-int" class="block text-xs font-semibold mb-1">LL Intensity (Table 10 Auto %)</label><select id="eq-ll-int" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="0.25" selected>≤ 3.0 kN/m² (25% LL in W)</option><option value="0.50">&gt; 3.0 kN/m² (50% LL in W)</option></select></div>
@@ -1584,8 +1584,8 @@
               <div class="space-y-2">
                 <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Storey Force Distribution (Q<sub>i</sub>)</div>
                 <div class="grid grid-cols-2 gap-2">
-                  <div><label class="text-[10px] font-semibold text-slate-500">Bldg Ht H (m)</label><input id="eq-ht" type="number" step="1" min="6" max="100" value="15" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
-                  <div><label class="text-[10px] font-semibold text-slate-500">Storeys (N)</label><input id="eq-n" type="number" step="1" min="2" max="12" value="5" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Bldg Ht H (m)</label><input id="eq-ht" type="number" inputmode="decimal" step="any" min="6" max="100" value="15" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Storeys (N)</label><input id="eq-n" type="number" inputmode="decimal" step="any" min="2" max="12" value="5" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
                 </div>
                 <div id="eq-ta-out" class="text-[11px] font-semibold text-sky-600">—</div>
               </div>
@@ -1599,14 +1599,14 @@
 
             <div class="text-xs font-bold uppercase tracking-wider text-amber-600 pt-2">Wind Load Parameters (IS 875 Part 3:2015)</div>
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              <div><label for="wd-vb" class="block text-xs font-semibold mb-1">Wind V<sub>b</sub> (m/s)</label><input id="wd-vb" type="number" step="1" min="30" max="55" value="47" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="wd-vb" class="block text-xs font-semibold mb-1">Wind V<sub>b</sub> (m/s)</label><input id="wd-vb" type="number" inputmode="decimal" step="any" min="30" max="55" value="47" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
               <div><label for="wd-cat" class="block text-xs font-semibold mb-1">Terrain Cat.</label><select id="wd-cat" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="1">Cat 1 (Exposed)</option><option value="2" selected>Cat 2 (Open)</option><option value="3">Cat 3 (Suburban)</option><option value="4">Cat 4 (Dense City)</option></select></div>
-              <div><label for="wd-ht" class="block text-xs font-semibold mb-1">Height h (m)</label><input id="wd-ht" type="number" step="1" min="5" max="100" value="15" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-              <div><label for="wd-k1" class="block text-xs font-semibold mb-1">k<sub>1</sub> (Risk)</label><input id="wd-k1" type="number" step="0.05" min="0.7" max="1.2" value="1.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-              <div><label for="wd-k3" class="block text-xs font-semibold mb-1">k<sub>3</sub> (Topo.)</label><input id="wd-k3" type="number" step="0.05" min="1.0" max="1.36" value="1.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-              <div><label for="wd-k4" class="block text-xs font-semibold mb-1">k<sub>4</sub> (Cyclone)</label><input id="wd-k4" type="number" step="0.05" min="1.0" max="1.3" value="1.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-              <div><label for="wd-cp" class="block text-xs font-semibold mb-1">Force Coeff C<sub>p</sub></label><input id="wd-cp" type="number" step="0.1" min="0.5" max="2.2" value="1.2" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-              <div><label for="wd-area" class="block text-xs font-semibold mb-1">Area A (m²)</label><input id="wd-area" type="number" step="5" min="1" value="150" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="wd-ht" class="block text-xs font-semibold mb-1">Height h (m)</label><input id="wd-ht" type="number" inputmode="decimal" step="any" min="5" max="100" value="15" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="wd-k1" class="block text-xs font-semibold mb-1">k<sub>1</sub> (Risk)</label><input id="wd-k1" type="number" inputmode="decimal" step="any" min="0.7" max="1.2" value="1.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="wd-k3" class="block text-xs font-semibold mb-1">k<sub>3</sub> (Topo.)</label><input id="wd-k3" type="number" inputmode="decimal" step="any" min="1.0" max="1.36" value="1.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="wd-k4" class="block text-xs font-semibold mb-1">k<sub>4</sub> (Cyclone)</label><input id="wd-k4" type="number" inputmode="decimal" step="any" min="1.0" max="1.3" value="1.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="wd-cp" class="block text-xs font-semibold mb-1">Force Coeff C<sub>p</sub></label><input id="wd-cp" type="number" inputmode="decimal" step="any" min="0.5" max="2.2" value="1.2" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+              <div><label for="wd-area" class="block text-xs font-semibold mb-1">Area A (m²)</label><input id="wd-area" type="number" inputmode="decimal" step="any" min="1" value="150" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 p-3"><div class="text-xs font-semibold text-amber-700 dark:text-amber-300">Auto k<sub>2</sub> &amp; Design Speed V<sub>z</sub></div><div id="wd-vz" class="text-lg font-extrabold mt-0.5">—</div><div id="wd-k2-sub" class="text-[11px] text-slate-500">—</div></div>
@@ -1627,7 +1627,7 @@
             <h2 class="text-xl font-extrabold">Civil Unit Converter</h2>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div><label for="conv-cat" class="block text-xs font-semibold mb-1">Category</label><select id="conv-cat" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"><option value="length">Length</option><option value="area">Area</option><option value="pressure">Pressure / Stress</option><option value="force">Force / Load</option></select></div>
-              <div><label for="conv-val" class="block text-xs font-semibold mb-1">Value</label><input id="conv-val" type="number" step="any" value="1" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label for="conv-val" class="block text-xs font-semibold mb-1">Value</label><input id="conv-val" type="number" inputmode="decimal" step="any" value="1" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
               <div><label for="conv-from" class="block text-xs font-semibold mb-1">From Unit</label><select id="conv-from" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"></select></div>
             </div>
             <div id="conv-results" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
@@ -1677,10 +1677,10 @@
               <p class="text-xs text-slate-500">Enter unfactored Dead (DL), Live (LL), Seismic (EQ), and Wind (WL) loads to auto-generate Limit State combinations.</p>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div><label class="text-[11px] font-semibold text-slate-500">DL (kN or kNm)</label><input id="lc-dl" type="number" step="0.5" value="120" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
-              <div><label class="text-[11px] font-semibold text-slate-500">LL (kN or kNm)</label><input id="lc-ll" type="number" step="0.5" value="60" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
-              <div><label class="text-[11px] font-semibold text-slate-500">EQ (kN or kNm)</label><input id="lc-eq" type="number" step="0.5" value="40" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
-              <div><label class="text-[11px] font-semibold text-slate-500">WL (kN or kNm)</label><input id="lc-wl" type="number" step="0.5" value="30" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">DL (kN or kNm)</label><input id="lc-dl" type="number" inputmode="decimal" step="any" value="120" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">LL (kN or kNm)</label><input id="lc-ll" type="number" inputmode="decimal" step="any" value="60" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">EQ (kN or kNm)</label><input id="lc-eq" type="number" inputmode="decimal" step="any" value="40" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">WL (kN or kNm)</label><input id="lc-wl" type="number" inputmode="decimal" step="any" value="30" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
             </div>
             <div id="lc-results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
           </div>
@@ -1692,13 +1692,13 @@
               <p class="text-xs text-slate-500">Checks sliding FOS, overturning FOS, eccentricity (e ≤ B/6), bearing pressure (p<sub>max</sub> ≤ SBC), and base stem thickness.</p>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-              <div><label class="text-[11px] font-semibold text-slate-500">Height H (m)</label><input id="rw-h" type="number" step="0.1" value="4.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label class="text-[11px] font-semibold text-slate-500">Soil γ (kN/m³)</label><input id="rw-gamma" type="number" step="0.5" value="18" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label class="text-[11px] font-semibold text-slate-500">Friction φ (°)</label><input id="rw-phi" type="number" step="1" value="30" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label class="text-[11px] font-semibold text-slate-500">Base μ</label><input id="rw-mu" type="number" step="0.05" value="0.55" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label class="text-[11px] font-semibold text-slate-500">Base Width B (m)</label><input id="rw-b" type="number" step="0.1" value="2.8" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label class="text-[11px] font-semibold text-slate-500">Soil SBC (kN/m²)</label><input id="rw-sbc" type="number" step="10" value="180" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-              <div><label class="text-[11px] font-semibold text-slate-500">Surcharge q (kN/m²)</label><input id="rw-q" type="number" step="2" min="0" value="0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">Height H (m)</label><input id="rw-h" type="number" inputmode="decimal" step="any" value="4.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">Soil γ (kN/m³)</label><input id="rw-gamma" type="number" inputmode="decimal" step="any" value="18" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">Friction φ (°)</label><input id="rw-phi" type="number" inputmode="decimal" step="any" value="30" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">Base μ</label><input id="rw-mu" type="number" inputmode="decimal" step="any" value="0.55" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">Base Width B (m)</label><input id="rw-b" type="number" inputmode="decimal" step="any" value="2.8" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">Soil SBC (kN/m²)</label><input id="rw-sbc" type="number" inputmode="decimal" step="any" value="180" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+              <div><label class="text-[11px] font-semibold text-slate-500">Surcharge q (kN/m²)</label><input id="rw-q" type="number" inputmode="decimal" step="any" min="0" value="0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               <div><label class="text-[11px] font-semibold text-slate-500">FOS Limit</label><select id="rw-fos-mode" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="is456">1.4 / 1.4 (IS 456)</option><option value="is14458" selected>1.5 / 2.0 (Practice)</option></select></div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
@@ -1724,10 +1724,10 @@
                 <p class="text-xs text-slate-500">Equivalent shear Ve = Vu + 1.6(Tu/b) and nominal stress check vs &tau;c,max.</p>
               </div>
               <div class="grid grid-cols-2 gap-3">
-                <div><label class="text-[11px] font-semibold text-slate-500">Vu (kN)</label><input id="tr-vu" type="number" step="1" value="90" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Tu (kNm)</label><input id="tr-tu" type="number" step="0.5" value="18" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">b (mm)</label><input id="tr-b" type="number" step="10" value="300" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">d (mm)</label><input id="tr-d" type="number" step="10" value="460" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Vu (kN)</label><input id="tr-vu" type="number" inputmode="decimal" step="any" value="90" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Tu (kNm)</label><input id="tr-tu" type="number" inputmode="decimal" step="any" value="18" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">b (mm)</label><input id="tr-b" type="number" inputmode="decimal" step="any" value="300" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">d (mm)</label><input id="tr-d" type="number" inputmode="decimal" step="any" value="460" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
               </div>
               <div class="grid grid-cols-2 gap-3 text-center">
                 <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">Eq. Shear Ve</div><div id="tr-ve" class="text-base font-extrabold text-sky-600">—</div></div>
@@ -1742,12 +1742,12 @@
                 <p class="text-xs text-slate-500">SP 16 interaction ratio: (Mux/Mux1)<sup>&alpha;n</sup> + (Muy/Muy1)<sup>&alpha;n</sup> &le; 1.0.</p>
               </div>
               <div class="grid grid-cols-3 gap-2.5">
-                <div><label class="text-[11px] font-semibold text-slate-500">Pu (kN)</label><input id="bx-pu" type="number" step="10" value="1200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Puz (kN)</label><input id="bx-puz" type="number" step="10" value="2800" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Mux (kNm)</label><input id="bx-mux" type="number" step="5" value="80" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Mux1 (kNm)</label><input id="bx-mux1" type="number" step="5" value="160" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Muy (kNm)</label><input id="bx-muy" type="number" step="5" value="55" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Muy1 (kNm)</label><input id="bx-muy1" type="number" step="5" value="120" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Pu (kN)</label><input id="bx-pu" type="number" inputmode="decimal" step="any" value="1200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Puz (kN)</label><input id="bx-puz" type="number" inputmode="decimal" step="any" value="2800" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Mux (kNm)</label><input id="bx-mux" type="number" inputmode="decimal" step="any" value="80" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Mux1 (kNm)</label><input id="bx-mux1" type="number" inputmode="decimal" step="any" value="160" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Muy (kNm)</label><input id="bx-muy" type="number" inputmode="decimal" step="any" value="55" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Muy1 (kNm)</label><input id="bx-muy1" type="number" inputmode="decimal" step="any" value="120" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               </div>
               <div class="grid grid-cols-2 gap-3 text-center">
                 <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">Exponent &alpha;n</div><div id="bx-an" class="text-base font-extrabold text-sky-600">—</div></div>
@@ -1817,10 +1817,10 @@
             <!-- SUBTAB: LSM SINGLY / DOUBLY REINFORCED BEAM -->
             <div id="rccadv-lsm" class="subtab-pane space-y-4">
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                <div><label class="text-[11px] font-semibold text-slate-500">Width b (mm)</label><input id="lsm-b" type="number" step="10" value="250" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Eff. Depth d (mm)</label><input id="lsm-d" type="number" step="10" value="450" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Comp. Cover d' (mm)</label><input id="lsm-dp" type="number" step="5" value="40" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Factored M<sub>u</sub> (kNm)</label><input id="lsm-mu" type="number" step="5" value="210" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Width b (mm)</label><input id="lsm-b" type="number" inputmode="decimal" step="any" value="250" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Eff. Depth d (mm)</label><input id="lsm-d" type="number" inputmode="decimal" step="any" value="450" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Comp. Cover d' (mm)</label><input id="lsm-dp" type="number" inputmode="decimal" step="any" value="40" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Factored M<sub>u</sub> (kNm)</label><input id="lsm-mu" type="number" inputmode="decimal" step="any" value="210" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Concrete f<sub>ck</sub></label><select id="lsm-fck" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option></select></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Steel f<sub>y</sub></label><select id="lsm-fy" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="415">Fe415</option><option value="500" selected>Fe500</option><option value="550">Fe550</option></select></div>
               </div>
@@ -1836,10 +1836,10 @@
             <!-- SUBTAB: SHEAR DESIGN (IS 456 Cl. 40) -->
             <div id="rccadv-shear" class="subtab-pane hidden space-y-4">
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                <div><label class="text-[11px] font-semibold text-slate-500">Factored V<sub>u</sub> (kN)</label><input id="sh-vu" type="number" step="5" value="140" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Width b (mm)</label><input id="sh-b" type="number" step="10" value="250" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Eff. Depth d (mm)</label><input id="sh-d" type="number" step="10" value="450" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Tension p<sub>t</sub> (%)</label><input id="sh-pt" type="number" step="0.1" value="0.85" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Factored V<sub>u</sub> (kN)</label><input id="sh-vu" type="number" inputmode="decimal" step="any" value="140" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Width b (mm)</label><input id="sh-b" type="number" inputmode="decimal" step="any" value="250" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Eff. Depth d (mm)</label><input id="sh-d" type="number" inputmode="decimal" step="any" value="450" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Tension p<sub>t</sub> (%)</label><input id="sh-pt" type="number" inputmode="decimal" step="any" value="0.85" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Stirrup Ø (mm)</label><select id="sh-dia" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="8" selected>8 mm (2-leg)</option><option value="10">10 mm (2-leg)</option></select></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Concrete f<sub>ck</sub></label><select id="sh-fck" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option></select></div>
               </div>
@@ -1854,11 +1854,11 @@
                         <!-- SUBTAB: WSM -->
             <div id="rccadv-wsm" class="subtab-pane hidden space-y-4">
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                <div><label class="text-[11px] font-semibold text-slate-500">Width b (mm)</label><input id="wsm-b" type="number" value="250" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Eff. Depth d (mm)</label><input id="wsm-d" type="number" value="450" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Steel A<sub>st</sub> (mm²)</label><input id="wsm-ast" type="number" value="1256" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Service M (kNm)</label><input id="wsm-m" type="number" value="85" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Service Shear V (kN)</label><input id="wsm-v" type="number" value="55" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Width b (mm)</label><input id="wsm-b" type="number" inputmode="decimal" step="any" value="250" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Eff. Depth d (mm)</label><input id="wsm-d" type="number" inputmode="decimal" step="any" value="450" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Steel A<sub>st</sub> (mm²)</label><input id="wsm-ast" type="number" inputmode="decimal" step="any" value="1256" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Service M (kNm)</label><input id="wsm-m" type="number" inputmode="decimal" step="any" value="85" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Service Shear V (kN)</label><input id="wsm-v" type="number" inputmode="decimal" step="any" value="55" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Concrete (Table 21)</label><select id="wsm-fck" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="20">M20 (σcbc=7)</option><option value="25" selected>M25 (σcbc=8.5)</option><option value="30">M30 (σcbc=10)</option></select></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Steel (Table 22)</label><select id="wsm-fy" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="250">Fe250 (σst=140)</option><option value="415">Fe415 (σst=230)</option><option value="500" selected>Fe500 (σst=275)</option></select></div>
               </div>
@@ -1875,12 +1875,12 @@
             <div id="rccadv-tbeam" class="subtab-pane hidden space-y-4">
               <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
                 <div><label class="text-[11px] font-semibold text-slate-500">Flange Type</label><select id="tb-type" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="T" selected>T-Beam</option><option value="L">L-Beam</option></select></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">l<sub>0</sub> (m)</label><input id="tb-l0" type="number" step="0.2" value="6.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Spacing c/c (mm)</label><input id="tb-sp" type="number" step="100" value="3000" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Web b<sub>w</sub> (mm)</label><input id="tb-bw" type="number" step="10" value="300" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Flange D<sub>f</sub> (mm)</label><input id="tb-df" type="number" step="10" value="120" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Eff. Depth d</label><input id="tb-d" type="number" step="10" value="550" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">M<sub>u</sub> (kNm)</label><input id="tb-mu" type="number" step="10" value="420" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">l<sub>0</sub> (m)</label><input id="tb-l0" type="number" inputmode="decimal" step="any" value="6.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Spacing c/c (mm)</label><input id="tb-sp" type="number" inputmode="decimal" step="any" value="3000" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Web b<sub>w</sub> (mm)</label><input id="tb-bw" type="number" inputmode="decimal" step="any" value="300" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Flange D<sub>f</sub> (mm)</label><input id="tb-df" type="number" inputmode="decimal" step="any" value="120" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Eff. Depth d</label><input id="tb-d" type="number" inputmode="decimal" step="any" value="550" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">M<sub>u</sub> (kNm)</label><input id="tb-mu" type="number" inputmode="decimal" step="any" value="420" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">f<sub>ck</sub> (MPa)</label><select id="tb-fck" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option></select></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">f<sub>y</sub> (MPa)</label><select id="tb-fy" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="415">Fe415</option><option value="500" selected>Fe500</option><option value="550">Fe550</option></select></div>
               </div>
@@ -1912,12 +1912,12 @@
             <!-- SUBTAB: RECTANGULAR FOOTING -->
             <div id="rccadv-rectft" class="subtab-pane hidden space-y-4">
               <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
-                <div><label class="text-[11px] font-semibold text-slate-500">Service P (kN)</label><input id="rft-p" type="number" step="50" value="1200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">SBC (kN/m²)</label><input id="rft-sbc" type="number" step="10" value="180" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Col b (mm)</label><input id="rft-cb" type="number" step="25" value="300" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Col D (mm)</label><input id="rft-cd" type="number" step="25" value="500" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">L/B Ratio</label><input id="rft-ratio" type="number" step="0.1" min="1.1" max="2.5" value="1.4" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Depth D (mm)</label><input id="rft-d" type="number" step="50" value="550" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Service P (kN)</label><input id="rft-p" type="number" inputmode="decimal" step="any" value="1200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">SBC (kN/m²)</label><input id="rft-sbc" type="number" inputmode="decimal" step="any" value="180" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Col b (mm)</label><input id="rft-cb" type="number" inputmode="decimal" step="any" value="300" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Col D (mm)</label><input id="rft-cd" type="number" inputmode="decimal" step="any" value="500" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">L/B Ratio</label><input id="rft-ratio" type="number" inputmode="decimal" step="any" min="1.1" max="2.5" value="1.4" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Depth D (mm)</label><input id="rft-d" type="number" inputmode="decimal" step="any" value="550" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm" /></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">f<sub>ck</sub></label><select id="rft-fck" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option></select></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">f<sub>y</sub></label><select id="rft-fy" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="415">Fe415</option><option value="500" selected>Fe500</option></select></div>
               </div>
@@ -1932,9 +1932,9 @@
             <!-- SUBTAB: CONTINUOUS BEAM & SLAB COEFFICIENTS (IS 456 TABLE 12 & 13) -->
             <div id="rccadv-cont" class="subtab-pane hidden space-y-4">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div><label class="text-[11px] font-semibold text-slate-500">Effective Span l (m)</label><input id="cb-span" type="number" step="0.2" value="5.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Factored DL w<sub>d</sub> (kN/m)</label><input id="cb-wd" type="number" step="1" value="18" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Factored LL w<sub>l</sub> (kN/m)</label><input id="cb-wl" type="number" step="1" value="12" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Effective Span l (m)</label><input id="cb-span" type="number" inputmode="decimal" step="any" value="5.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Factored DL w<sub>d</sub> (kN/m)</label><input id="cb-wd" type="number" inputmode="decimal" step="any" value="18" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Factored LL w<sub>l</sub> (kN/m)</label><input id="cb-wl" type="number" inputmode="decimal" step="any" value="12" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
               </div>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <table class="w-full text-xs border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
@@ -1995,12 +1995,12 @@
             <!-- SUBTAB: AGGREGATE TESTS -->
             <div id="concretelab-agg" class="subtab-pane hidden space-y-4">
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                <div><label class="text-[11px] font-semibold text-slate-500">Flakiness (%)</label><input id="ag-flak" type="number" step="0.5" value="12" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Elongation (%)</label><input id="ag-elon" type="number" step="0.5" value="14" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Crushing ACV (%)</label><input id="ag-acv" type="number" step="0.5" value="22" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">10% Fines (kN)</label><input id="ag-tfv" type="number" step="5" value="110" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Impact AIV (%)</label><input id="ag-aiv" type="number" step="0.5" value="18" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Abrasion LAV (%)</label><input id="ag-lav" type="number" step="0.5" value="24" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Flakiness (%)</label><input id="ag-flak" type="number" inputmode="decimal" step="any" value="12" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Elongation (%)</label><input id="ag-elon" type="number" inputmode="decimal" step="any" value="14" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Crushing ACV (%)</label><input id="ag-acv" type="number" inputmode="decimal" step="any" value="22" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">10% Fines (kN)</label><input id="ag-tfv" type="number" inputmode="decimal" step="any" value="110" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Impact AIV (%)</label><input id="ag-aiv" type="number" inputmode="decimal" step="any" value="18" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Abrasion LAV (%)</label><input id="ag-lav" type="number" inputmode="decimal" step="any" value="24" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               </div>
               <div id="ag-results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
             </div>
@@ -2010,17 +2010,17 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="card rounded-xl p-4 space-y-2">
                   <label class="text-xs font-bold">Slump Test (mm)</label>
-                  <input id="wk-slump" type="number" step="5" value="75" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
+                  <input id="wk-slump" type="number" inputmode="decimal" step="any" value="75" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
                   <div id="wk-slump-out" class="text-xs font-semibold text-sky-600">—</div>
                 </div>
                 <div class="card rounded-xl p-4 space-y-2">
                   <label class="text-xs font-bold">Compacting Factor (0.7–1.0)</label>
-                  <input id="wk-cf" type="number" step="0.01" min="0.7" max="1.0" value="0.90" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
+                  <input id="wk-cf" type="number" inputmode="decimal" step="any" min="0.7" max="1.0" value="0.90" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
                   <div id="wk-cf-out" class="text-xs font-semibold text-emerald-600">—</div>
                 </div>
                 <div class="card rounded-xl p-4 space-y-2">
                   <label class="text-xs font-bold">Flow Table Spread (%)</label>
-                  <input id="wk-flow" type="number" step="5" min="0" max="150" value="55" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
+                  <input id="wk-flow" type="number" inputmode="decimal" step="any" min="0" max="150" value="55" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
                   <div id="wk-flow-out" class="text-xs font-semibold text-amber-600">—</div>
                 </div>
               </div>
@@ -2030,12 +2030,12 @@
             <!-- SUBTAB: STRENGTH, GEL/SPACE & NDT -->
             <div id="concretelab-ndt" class="subtab-pane hidden space-y-4">
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                <div><label class="text-[11px] font-semibold text-slate-500">W/C Ratio</label><input id="nd-wc" type="number" step="0.02" min="0.3" max="0.8" value="0.45" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Hydration α</label><input id="nd-alpha" type="number" step="0.05" min="0.2" max="1.0" value="0.80" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Cube f<sub>ck</sub> (MPa)</label><input id="nd-fck" type="number" step="5" value="25" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">W/C Ratio</label><input id="nd-wc" type="number" inputmode="decimal" step="any" min="0.3" max="0.8" value="0.45" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Hydration α</label><input id="nd-alpha" type="number" inputmode="decimal" step="any" min="0.2" max="1.0" value="0.80" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Cube f<sub>ck</sub> (MPa)</label><input id="nd-fck" type="number" inputmode="decimal" step="any" value="25" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Age (days)</label><select id="nd-age" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="3">3 days (~40%)</option><option value="7">7 days (~65%)</option><option value="14">14 days (~90%)</option><option value="28" selected>28 days (100%)</option><option value="90">90 days (~115%)</option></select></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Rebound Q</label><input id="nd-q" type="number" step="1" value="34" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">UPV (km/s)</label><input id="nd-upv" type="number" step="0.1" value="4.1" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Rebound Q</label><input id="nd-q" type="number" inputmode="decimal" step="any" value="34" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">UPV (km/s)</label><input id="nd-upv" type="number" inputmode="decimal" step="any" value="4.1" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center">
                 <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">Gel/Space Ratio x</div><div id="nd-gs" class="text-base font-extrabold text-sky-600">—</div><div id="nd-gs-fc" class="text-[11px] text-slate-500">—</div></div>
@@ -2070,13 +2070,13 @@
 
             <div id="estimation-bldg" class="subtab-pane space-y-4">
               <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-                <div><label class="text-[11px] font-semibold text-slate-500">Room L (m)</label><input id="es-l" type="number" step="0.5" value="6.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Room W (m)</label><input id="es-w" type="number" step="0.5" value="4.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Wall Ht (m)</label><input id="es-h" type="number" step="0.1" value="3.2" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Wall Thk (m)</label><input id="es-t" type="number" step="0.02" value="0.23" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Fndn Depth (m)</label><input id="es-fd" type="number" step="0.1" value="1.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Openings (m²)</label><input id="es-op" type="number" step="0.5" value="5.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Slab Thk (m)</label><input id="es-sl" type="number" step="0.01" value="0.125" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Room L (m)</label><input id="es-l" type="number" inputmode="decimal" step="any" value="6.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Room W (m)</label><input id="es-w" type="number" inputmode="decimal" step="any" value="4.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Wall Ht (m)</label><input id="es-h" type="number" inputmode="decimal" step="any" value="3.2" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Wall Thk (m)</label><input id="es-t" type="number" inputmode="decimal" step="any" value="0.23" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Fndn Depth (m)</label><input id="es-fd" type="number" inputmode="decimal" step="any" value="1.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Openings (m²)</label><input id="es-op" type="number" inputmode="decimal" step="any" value="5.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Slab Thk (m)</label><input id="es-sl" type="number" inputmode="decimal" step="any" value="0.125" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-xs border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
@@ -2091,36 +2091,36 @@
                 <div class="card rounded-xl p-4 space-y-3">
                   <h3 class="text-sm font-extrabold text-sky-600">Road Earthwork &amp; Pavement</h3>
                   <div class="grid grid-cols-3 gap-2">
-                    <div><label class="text-[10px] font-semibold text-slate-500">Length (m)</label><input id="sp-rd-l" type="number" value="100" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
-                    <div><label class="text-[10px] font-semibold text-slate-500">Width (m)</label><input id="sp-rd-w" type="number" step="0.5" value="7.0" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
-                    <div><label class="text-[10px] font-semibold text-slate-500">Thick (m)</label><input id="sp-rd-d" type="number" step="0.05" value="0.30" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
+                    <div><label class="text-[10px] font-semibold text-slate-500">Length (m)</label><input id="sp-rd-l" type="number" inputmode="decimal" step="any" value="100" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
+                    <div><label class="text-[10px] font-semibold text-slate-500">Width (m)</label><input id="sp-rd-w" type="number" inputmode="decimal" step="any" value="7.0" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
+                    <div><label class="text-[10px] font-semibold text-slate-500">Thick (m)</label><input id="sp-rd-d" type="number" inputmode="decimal" step="any" value="0.30" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
                   </div>
                   <div id="sp-rd-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
                 </div>
                 <div class="card rounded-xl p-4 space-y-3">
                   <h3 class="text-sm font-extrabold text-emerald-600">Underground RCC Reservoir</h3>
                   <div class="grid grid-cols-3 gap-2">
-                    <div><label class="text-[10px] font-semibold text-slate-500">L (m)</label><input id="sp-tk-l" type="number" step="0.5" value="5.0" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
-                    <div><label class="text-[10px] font-semibold text-slate-500">W (m)</label><input id="sp-tk-w" type="number" step="0.5" value="3.5" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
-                    <div><label class="text-[10px] font-semibold text-slate-500">Depth (m)</label><input id="sp-tk-d" type="number" step="0.2" value="2.5" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
+                    <div><label class="text-[10px] font-semibold text-slate-500">L (m)</label><input id="sp-tk-l" type="number" inputmode="decimal" step="any" value="5.0" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
+                    <div><label class="text-[10px] font-semibold text-slate-500">W (m)</label><input id="sp-tk-w" type="number" inputmode="decimal" step="any" value="3.5" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
+                    <div><label class="text-[10px] font-semibold text-slate-500">Depth (m)</label><input id="sp-tk-d" type="number" inputmode="decimal" step="any" value="2.5" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
                   </div>
                   <div id="sp-tk-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
                 </div>
                 <div class="card rounded-xl p-4 space-y-3">
                   <h3 class="text-sm font-extrabold text-amber-600">Surface Drain (U-Shaped)</h3>
                   <div class="grid grid-cols-3 gap-2">
-                    <div><label class="text-[10px] font-semibold text-slate-500">Length (m)</label><input id="sp-dr-l" type="number" value="50" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
-                    <div><label class="text-[10px] font-semibold text-slate-500">Inner W (m)</label><input id="sp-dr-w" type="number" step="0.1" value="0.45" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
-                    <div><label class="text-[10px] font-semibold text-slate-500">Depth (m)</label><input id="sp-dr-d" type="number" step="0.1" value="0.60" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
+                    <div><label class="text-[10px] font-semibold text-slate-500">Length (m)</label><input id="sp-dr-l" type="number" inputmode="decimal" step="any" value="50" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
+                    <div><label class="text-[10px] font-semibold text-slate-500">Inner W (m)</label><input id="sp-dr-w" type="number" inputmode="decimal" step="any" value="0.45" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
+                    <div><label class="text-[10px] font-semibold text-slate-500">Depth (m)</label><input id="sp-dr-d" type="number" inputmode="decimal" step="any" value="0.60" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
                   </div>
                   <div id="sp-dr-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
                 </div>
                 <div class="card rounded-xl p-4 space-y-3">
                   <h3 class="text-sm font-extrabold text-violet-600">Septic Tank (IS 2470)</h3>
                   <div class="grid grid-cols-3 gap-2">
-                    <div><label class="text-[10px] font-semibold text-slate-500">Users</label><input id="sp-st-u" type="number" step="5" value="20" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
-                    <div><label class="text-[10px] font-semibold text-slate-500">Depth (m)</label><input id="sp-st-d" type="number" step="0.1" value="1.6" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
-                    <div><label class="text-[10px] font-semibold text-slate-500">L/B Ratio</label><input id="sp-st-r" type="number" step="0.5" value="2.5" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
+                    <div><label class="text-[10px] font-semibold text-slate-500">Users</label><input id="sp-st-u" type="number" inputmode="decimal" step="any" value="20" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
+                    <div><label class="text-[10px] font-semibold text-slate-500">Depth (m)</label><input id="sp-st-d" type="number" inputmode="decimal" step="any" value="1.6" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
+                    <div><label class="text-[10px] font-semibold text-slate-500">L/B Ratio</label><input id="sp-st-r" type="number" inputmode="decimal" step="any" value="2.5" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
                   </div>
                   <div id="sp-st-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
                 </div>
@@ -2159,8 +2159,8 @@
                   <option value="plaster">Cement Plaster 12mm 1:4 (per m²)</option>
                   <option value="flooring">Vitrified Tile Flooring (per m²)</option>
                 </select></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Material Rate Factor (%)</label><input id="ra-mfac" type="number" step="5" value="100" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Labour Rate Factor (%)</label><input id="ra-lfac" type="number" step="5" value="100" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Material Rate Factor (%)</label><input id="ra-mfac" type="number" inputmode="decimal" step="any" value="100" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Labour Rate Factor (%)</label><input id="ra-lfac" type="number" inputmode="decimal" step="any" value="100" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-xs border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
@@ -2217,14 +2217,14 @@
             <div id="steel-conn" class="subtab-pane hidden space-y-4">
               <div class="text-xs font-bold uppercase tracking-wider text-sky-600">Axial Bolted / HSFG &amp; Fillet Weld Joint</div>
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                <div><label class="text-[11px] font-semibold text-slate-500">Factored Load P (kN)</label><input id="cn-p" type="number" step="10" value="180" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Factored Load P (kN)</label><input id="cn-p" type="number" inputmode="decimal" step="any" value="180" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Bolt Dia d (mm)</label><select id="cn-d" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="16">M16</option><option value="20" selected>M20</option><option value="24">M24</option></select></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Bolt Type / Grade</label><select id="cn-bg" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="400">Grade 4.6 (fu=400)</option><option value="800" selected>Grade 8.8 (fu=800)</option><option value="hsfg">HSFG 8.8 (μ=0.45)</option></select></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Shear Planes n<sub>s</sub></label><select id="cn-ns" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="1" selected>1 (Single/Lap)</option><option value="2">2 (Double/Butt)</option></select></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Plate Thk t (mm)</label><input id="cn-t" type="number" step="1" value="10" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Weld Size s (mm)</label><input id="cn-ws" type="number" step="1" value="6" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Edge Dist. e (mm)</label><input id="cn-e" type="number" step="5" value="38" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Bolt Pitch p (mm)</label><input id="cn-pitch" type="number" step="5" value="55" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Plate Thk t (mm)</label><input id="cn-t" type="number" inputmode="decimal" step="any" value="10" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Weld Size s (mm)</label><input id="cn-ws" type="number" inputmode="decimal" step="any" value="6" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Edge Dist. e (mm)</label><input id="cn-e" type="number" inputmode="decimal" step="any" value="38" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Bolt Pitch p (mm)</label><input id="cn-pitch" type="number" inputmode="decimal" step="any" value="55" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                 <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">Bolt Shear V<sub>dsb</sub> / V<sub>dsf</sub></div><div id="cn-vs" class="text-base font-extrabold text-sky-600">—</div></div>
@@ -2234,10 +2234,10 @@
               </div>
               <div class="text-xs font-bold uppercase tracking-wider text-rose-600 pt-2">Eccentric Bracket Connection (Shear + Torsion)</div>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div><label class="text-[11px] font-semibold text-slate-500">Load P (kN)</label><input id="ec-p" type="number" step="5" value="120" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Eccentricity e (mm)</label><input id="ec-e" type="number" step="10" value="200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">No. of Bolts (2 rows)</label><input id="ec-n" type="number" step="2" min="4" value="6" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Pitch p (mm)</label><input id="ec-pitch" type="number" step="10" value="75" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Load P (kN)</label><input id="ec-p" type="number" inputmode="decimal" step="any" value="120" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Eccentricity e (mm)</label><input id="ec-e" type="number" inputmode="decimal" step="any" value="200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">No. of Bolts (2 rows)</label><input id="ec-n" type="number" inputmode="decimal" step="any" min="4" value="6" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Pitch p (mm)</label><input id="ec-pitch" type="number" inputmode="decimal" step="any" value="75" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
                 <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">Direct Shear F<sub>v</sub></div><div id="ec-fv" class="text-base font-extrabold">—</div></div>
@@ -2249,11 +2249,11 @@
             <!-- SUBTAB: TENSION MEMBERS -->
             <div id="steel-tens" class="subtab-pane hidden space-y-4">
               <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <div><label class="text-[11px] font-semibold text-slate-500">Factored Load T<sub>u</sub> (kN)</label><input id="tn-tu" type="number" step="10" value="220" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Gross Area A<sub>g</sub> (mm²)</label><input id="tn-ag" type="number" step="50" value="1450" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Net Area A<sub>n</sub> (mm²)</label><input id="tn-an" type="number" step="50" value="1230" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Factored Load T<sub>u</sub> (kN)</label><input id="tn-tu" type="number" inputmode="decimal" step="any" value="220" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Gross Area A<sub>g</sub> (mm²)</label><input id="tn-ag" type="number" inputmode="decimal" step="any" value="1450" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Net Area A<sub>n</sub> (mm²)</label><input id="tn-an" type="number" inputmode="decimal" step="any" value="1230" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Steel f<sub>y</sub> (MPa)</label><select id="tn-fy" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="250" selected>E250 (250/410)</option><option value="300">E300 (300/440)</option><option value="350">E350 (350/490)</option></select></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Block Shear A<sub>vg</sub>/A<sub>tn</sub></label><input id="tn-avg" type="number" step="50" value="1200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Block Shear A<sub>vg</sub>/A<sub>tn</sub></label><input id="tn-avg" type="number" inputmode="decimal" step="any" value="1200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                 <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">Yielding T<sub>dg</sub> (Cl. 6.2)</div><div id="tn-tdg" class="text-base font-extrabold text-sky-600">—</div></div>
@@ -2266,11 +2266,11 @@
             <!-- SUBTAB: COMPRESSION MEMBERS, LACING & SLAB BASE -->
             <div id="steel-comp" class="subtab-pane hidden space-y-4">
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                <div><label class="text-[11px] font-semibold text-slate-500">Load P<sub>u</sub> (kN)</label><input id="cm-pu" type="number" step="50" value="950" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Length L (m)</label><input id="cm-l" type="number" step="0.2" value="4.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Load P<sub>u</sub> (kN)</label><input id="cm-pu" type="number" inputmode="decimal" step="any" value="950" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Length L (m)</label><input id="cm-l" type="number" inputmode="decimal" step="any" value="4.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Eff. Factor K</label><select id="cm-k" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="0.65">0.65 (Fixed-Fixed)</option><option value="0.80">0.80 (Fixed-Hinged)</option><option value="1.0" selected>1.00 (Hinged-Hinged)</option><option value="2.0">2.00 (Cantilever)</option></select></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Area A<sub>e</sub> (cm²)</label><input id="cm-a" type="number" step="2" value="65" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">r<sub>min</sub> (mm)</label><input id="cm-r" type="number" step="2" value="48" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Area A<sub>e</sub> (cm²)</label><input id="cm-a" type="number" inputmode="decimal" step="any" value="65" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">r<sub>min</sub> (mm)</label><input id="cm-r" type="number" inputmode="decimal" step="any" value="48" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Buckling Class</label><select id="cm-cls" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="0.21">Class a (α=0.21)</option><option value="0.34" selected>Class b (α=0.34)</option><option value="0.49">Class c (α=0.49)</option><option value="0.76">Class d (α=0.76)</option></select></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Steel Grade (IS 2062)</label><select id="cm-fy" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="250" selected>E250 (fy=250)</option><option value="300">E300 (fy=300)</option><option value="350">E350 (fy=350)</option><option value="410">E410 (fy=410)</option></select></div>
               </div>
@@ -2285,8 +2285,8 @@
             <!-- SUBTAB: STEEL BEAMS -->
             <div id="steel-beam" class="subtab-pane hidden space-y-4">
               <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <div><label class="text-[11px] font-semibold text-slate-500">Span L (m)</label><input id="sb-l" type="number" step="0.5" value="6.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
-                <div><label class="text-[11px] font-semibold text-slate-500">Factored UDL w<sub>u</sub> (kN/m)</label><input id="sb-w" type="number" step="2" value="35" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Span L (m)</label><input id="sb-l" type="number" inputmode="decimal" step="any" value="6.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
+                <div><label class="text-[11px] font-semibold text-slate-500">Factored UDL w<sub>u</sub> (kN/m)</label><input id="sb-w" type="number" inputmode="decimal" step="any" value="35" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Steel f<sub>y</sub> (MPa)</label><select id="sb-fy" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm"><option value="250" selected>E250</option><option value="300">E300</option><option value="350">E350</option></select></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Lateral Restraint</label><select id="sb-lat" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-xs"><option value="sup" selected>Laterally Supported</option><option value="unsup">Unsupported (LTB)</option></select></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Web Shear Check</label><div id="sb-shear" class="rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-2 text-xs font-bold text-emerald-600">—</div></div>
@@ -2339,28 +2339,28 @@
                   </select>
                 </label>
                 <label>Cohesion c (kN/m²)
-                  <input id="gt-c" type="number" step="0.5" min="0" value="15" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-c" type="number" inputmode="decimal" step="any" min="0" value="15" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Friction Angle φ (°)
-                  <input id="gt-phi" type="number" step="1" min="0" max="45" value="25" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-phi" type="number" inputmode="decimal" step="any" min="0" max="45" value="25" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Bulk Unit Wt γ (kN/m³)
-                  <input id="gt-gamma" type="number" step="0.5" min="1" value="18" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-gamma" type="number" inputmode="decimal" step="any" min="1" value="18" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Saturated γ<sub>sat</sub> (kN/m³)
-                  <input id="gt-gsat" type="number" step="0.5" min="1" value="20" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-gsat" type="number" inputmode="decimal" step="any" min="1" value="20" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Footing Width B (m)
-                  <input id="gt-b" type="number" step="0.1" min="0.2" value="2.0" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-b" type="number" inputmode="decimal" step="any" min="0.2" value="2.0" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Foundation Depth D<sub>f</sub> (m)
-                  <input id="gt-df" type="number" step="0.1" min="0" value="1.5" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-df" type="number" inputmode="decimal" step="any" min="0" value="1.5" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Water Table Depth D<sub>w</sub> (m from GL)
-                  <input id="gt-dw" type="number" step="0.1" min="0" value="5.0" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-dw" type="number" inputmode="decimal" step="any" min="0" value="5.0" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Factor of Safety (FOS)
-                  <input id="gt-fos" type="number" step="0.1" min="1" value="2.5" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-fos" type="number" inputmode="decimal" step="any" min="1" value="2.5" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
               </div>
               <button id="gt-bearing-calc" type="button" class="w-full py-2.5 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white font-bold">Calculate Bearing Capacity</button>
@@ -2376,16 +2376,16 @@
             <div class="card rounded-xl p-5 lg:col-span-5 space-y-3 text-xs">
               <div class="grid grid-cols-2 gap-3">
                 <label>Specific Gravity G<sub>s</sub>
-                  <input id="gt-gs" type="number" step="0.01" min="1" max="4" value="2.65" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-gs" type="number" inputmode="decimal" step="any" min="1" max="4" value="2.65" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Water Content w (%)
-                  <input id="gt-w" type="number" step="0.5" min="0" value="18" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-w" type="number" inputmode="decimal" step="any" min="0" value="18" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Void Ratio e
-                  <input id="gt-e" type="number" step="0.01" min="0.05" value="0.65" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-e" type="number" inputmode="decimal" step="any" min="0.05" value="0.65" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>γ<sub>w</sub> (kN/m³)
-                  <input id="gt-gw" type="number" step="0.01" min="9" max="10.5" value="9.81" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-gw" type="number" inputmode="decimal" step="any" min="9" max="10.5" value="9.81" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
               </div>
               <button id="gt-phase-calc" type="button" class="w-full py-2.5 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white font-bold">Compute Index Properties</button>
@@ -2407,28 +2407,28 @@
               </label>
               <div class="grid grid-cols-2 gap-3">
                 <label>Specimen Area A (cm²)
-                  <input id="gt-pa" type="number" step="1" min="0.1" value="78.5" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-pa" type="number" inputmode="decimal" step="any" min="0.1" value="78.5" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Specimen Length L (cm)
-                  <input id="gt-pl" type="number" step="0.5" min="0.1" value="15" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-pl" type="number" inputmode="decimal" step="any" min="0.1" value="15" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Time t (sec)
-                  <input id="gt-pt" type="number" step="1" min="1" value="60" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-pt" type="number" inputmode="decimal" step="any" min="1" value="60" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label class="gt-const-only">Volume Q (cm³)
-                  <input id="gt-pq" type="number" step="1" min="0.1" value="120" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-pq" type="number" inputmode="decimal" step="any" min="0.1" value="120" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label class="gt-const-only">Head Loss h (cm)
-                  <input id="gt-ph" type="number" step="0.5" min="0.1" value="40" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-ph" type="number" inputmode="decimal" step="any" min="0.1" value="40" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label class="gt-fall-only hidden">Standpipe Area a (cm²)
-                  <input id="gt-psa" type="number" step="0.05" min="0.01" value="0.5" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-psa" type="number" inputmode="decimal" step="any" min="0.01" value="0.5" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label class="gt-fall-only hidden">Initial Head h<sub>1</sub> (cm)
-                  <input id="gt-ph1" type="number" step="1" min="0.1" value="100" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-ph1" type="number" inputmode="decimal" step="any" min="0.1" value="100" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label class="gt-fall-only hidden">Final Head h<sub>2</sub> (cm)
-                  <input id="gt-ph2" type="number" step="1" min="0.1" value="50" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="gt-ph2" type="number" inputmode="decimal" step="any" min="0.1" value="50" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
               </div>
               <button id="gt-perm-calc" type="button" class="w-full py-2.5 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white font-bold">Calculate Permeability k</button>
@@ -2457,7 +2457,7 @@
           <div id="sv-pane-level" class="sv-pane card rounded-xl p-5 space-y-4">
             <div class="flex flex-wrap items-end justify-between gap-3 text-xs">
               <label>Benchmark (First RL, m)
-                <input id="sv-bm" type="number" step="0.001" value="100.000" class="mt-1 block w-40 rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                <input id="sv-bm" type="number" inputmode="decimal" step="any" value="100.000" class="mt-1 block w-40 rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
               </label>
               <div class="flex gap-2">
                 <button id="sv-add-row" type="button" class="px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">+ Add Station</button>
@@ -2488,13 +2488,13 @@
             <div class="card rounded-xl p-5 lg:col-span-5 space-y-3 text-xs">
               <div class="grid grid-cols-2 gap-3">
                 <label>Curve Radius R (m)
-                  <input id="sv-r" type="number" step="5" min="10" value="300" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="sv-r" type="number" inputmode="decimal" step="any" min="10" value="300" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Deflection Angle Δ (°)
-                  <input id="sv-delta" type="number" step="1" min="1" max="170" value="40" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="sv-delta" type="number" inputmode="decimal" step="any" min="1" max="170" value="40" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>PI Chainage (m)
-                  <input id="sv-pi" type="number" step="1" min="0" value="1250" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="sv-pi" type="number" inputmode="decimal" step="any" min="0" value="1250" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
               </div>
               <button id="sv-curve-calc" type="button" class="w-full py-2.5 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white font-bold">Compute Curve Elements</button>
@@ -2525,22 +2525,22 @@
               </label>
               <div class="grid grid-cols-2 gap-3">
                 <label class="hy-bw-only">Bed Width b (m)
-                  <input id="hy-b" type="number" step="0.1" min="0.1" value="2.0" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hy-b" type="number" inputmode="decimal" step="any" min="0.1" value="2.0" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label class="hy-d-only hidden">Pipe Diameter D (m)
-                  <input id="hy-d" type="number" step="0.05" min="0.1" value="1.0" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hy-d" type="number" inputmode="decimal" step="any" min="0.1" value="1.0" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Flow Depth y (m)
-                  <input id="hy-y" type="number" step="0.05" min="0.02" value="1.2" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hy-y" type="number" inputmode="decimal" step="any" min="0.02" value="1.2" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label class="hy-z-only">Side Slope z (zH : 1V)
-                  <input id="hy-z" type="number" step="0.1" min="0" value="1.5" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hy-z" type="number" inputmode="decimal" step="any" min="0" value="1.5" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Bed Slope S (m/m)
-                  <input id="hy-s" type="number" step="0.0001" min="0.00001" value="0.001" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hy-s" type="number" inputmode="decimal" step="any" min="0.00001" value="0.001" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Manning’s n
-                  <input id="hy-n" type="number" step="0.001" min="0.008" value="0.015" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hy-n" type="number" inputmode="decimal" step="any" min="0.008" value="0.015" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
               </div>
               <button id="hy-calc" type="button" class="w-full py-2.5 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white font-bold">Compute Channel Flow</button>
@@ -2571,22 +2571,22 @@
             <div class="card rounded-xl p-5 lg:col-span-5 space-y-3 text-xs">
               <div class="grid grid-cols-2 gap-3">
                 <label>Design Speed V (km/h)
-                  <input id="hw-v" type="number" step="5" min="10" value="80" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hw-v" type="number" inputmode="decimal" step="any" min="10" value="80" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Reaction Time t (s)
-                  <input id="hw-t" type="number" step="0.1" min="0.5" value="2.5" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hw-t" type="number" inputmode="decimal" step="any" min="0.5" value="2.5" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Friction Coeff f
-                  <input id="hw-f" type="number" step="0.01" min="0.2" max="0.6" value="0.35" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hw-f" type="number" inputmode="decimal" step="any" min="0.2" max="0.6" value="0.35" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Gradient g (% , ±)
-                  <input id="hw-g" type="number" step="0.5" min="-15" max="15" value="0" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hw-g" type="number" inputmode="decimal" step="any" min="-15" max="15" value="0" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Overtaken Speed V<sub>b</sub> (km/h)
-                  <input id="hw-vb" type="number" step="5" min="10" value="64" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hw-vb" type="number" inputmode="decimal" step="any" min="10" value="64" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Accel a (m/s²)
-                  <input id="hw-a" type="number" step="0.05" min="0.2" value="0.7" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hw-a" type="number" inputmode="decimal" step="any" min="0.2" value="0.7" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
               </div>
               <button id="hw-sight-calc" type="button" class="w-full py-2.5 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white font-bold">Calculate SSD &amp; OSD</button>
@@ -2601,10 +2601,10 @@
             <div class="card rounded-xl p-5 lg:col-span-5 space-y-3 text-xs">
               <div class="grid grid-cols-2 gap-3">
                 <label>Design Speed V (km/h)
-                  <input id="hw-sv" type="number" step="5" min="10" value="80" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hw-sv" type="number" inputmode="decimal" step="any" min="10" value="80" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Curve Radius R (m)
-                  <input id="hw-sr" type="number" step="5" min="10" value="250" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hw-sr" type="number" inputmode="decimal" step="any" min="10" value="250" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Terrain Type (e<sub>max</sub>)
                   <select id="hw-terrain" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700">
@@ -2614,10 +2614,10 @@
                   </select>
                 </label>
                 <label>No. of Lanes (n)
-                  <input id="hw-lanes" type="number" min="1" max="8" value="2" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hw-lanes" type="number" inputmode="decimal" step="any" min="1" max="8" value="2" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Wheelbase l (m)
-                  <input id="hw-wb" type="number" step="0.1" min="2" value="6.0" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="hw-wb" type="number" inputmode="decimal" step="any" min="2" value="6.0" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
               </div>
               <button id="hw-super-calc" type="button" class="w-full py-2.5 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white font-bold">Compute e &amp; Widening</button>
@@ -2650,7 +2650,7 @@
                 <input id="ev-pops" type="text" value="40000, 46000, 53500, 62000" class="mt-1 w-full rounded-lg border px-2.5 py-2 font-mono dark:bg-slate-900 dark:border-slate-700" />
               </label>
               <label>Decades Ahead (n)
-                <input id="ev-n" type="number" step="0.5" min="0.5" value="2" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                <input id="ev-n" type="number" inputmode="decimal" step="any" min="0.5" value="2" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
               </label>
               <button id="ev-pop-calc" type="button" class="w-full py-2.5 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white font-bold">Forecast Population</button>
             </div>
@@ -2664,22 +2664,22 @@
             <div class="card rounded-xl p-5 lg:col-span-5 space-y-3 text-xs">
               <div class="grid grid-cols-2 gap-3">
                 <label>5-Day BOD<sub>5</sub> (mg/L)
-                  <input id="ev-bod5" type="number" step="1" min="1" value="200" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="ev-bod5" type="number" inputmode="decimal" step="any" min="1" value="200" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Rate k<sub>20</sub> (day⁻¹, base 10)
-                  <input id="ev-k20" type="number" step="0.01" min="0.01" value="0.10" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="ev-k20" type="number" inputmode="decimal" step="any" min="0.01" value="0.10" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Temperature T (°C)
-                  <input id="ev-temp" type="number" step="1" min="0" max="45" value="20" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="ev-temp" type="number" inputmode="decimal" step="any" min="0" max="45" value="20" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Target Day t (days)
-                  <input id="ev-tday" type="number" step="1" min="1" max="30" value="3" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="ev-tday" type="number" inputmode="decimal" step="any" min="1" max="30" value="3" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Design Population
-                  <input id="ev-wpop" type="number" step="100" min="1" value="50000" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="ev-wpop" type="number" inputmode="decimal" step="any" min="1" value="50000" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
                 <label>Rate (LPCD)
-                  <input id="ev-lpcd" type="number" step="5" min="40" value="135" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
+                  <input id="ev-lpcd" type="number" inputmode="decimal" step="any" min="40" value="135" class="mt-1 w-full rounded-lg border px-2.5 py-2 dark:bg-slate-900 dark:border-slate-700" />
                 </label>
               </div>
               <button id="ev-bod-calc" type="button" class="w-full py-2.5 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white font-bold">Compute BOD &amp; Demand</button>
