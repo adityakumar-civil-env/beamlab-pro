@@ -1,0 +1,6 @@
+/* Minimal offline fallback styles when external CDN is unavailable on site */
+body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; line-height: 1.5; }
+.hidden { display: none !important; }
+button { cursor: pointer; }
+input, select, textarea { font: inherit; }
+table { border-collapse: collapse; width: 100%; }

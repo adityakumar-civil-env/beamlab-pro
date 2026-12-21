@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Analytics Dashboard — BeamLab Pro</title>
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased">
+  <!-- Header -->
+  <header class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="/" class="w-9 h-9 rounded-lg bg-[#0b4f9c] text-white flex items-center justify-center font-extrabold text-sm">BL</a>
+        <div>
+          <div class="font-extrabold text-base tracking-tight leading-none">BeamLab <span class="text-sky-400">Admin</span></div>
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mt-1" id="adm-db-badge">Analytics &amp; Management</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="adm-refresh-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold transition">↻ Refresh</button>
+        <a href="/api/admin/backup" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">↓ JSON Backup</a>
+        <a href="/" class="px-3 py-1.5 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white text-xs font-semibold transition">← Workbench</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full space-y-6">
+    <!-- Loading / Error Banner -->
+    <div id="adm-status" class="hidden rounded-xl border border-rose-500/40 bg-rose-950/40 text-rose-200 px-4 py-3 text-sm"></div>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-4">
+        <div class="text-[11px] font-mono uppercase text-slate-400">Total Visits</div>
+        <div id="kpi-total-visits" class="text-2xl font-black text-white mt-1">—</div>
+        <div id="kpi-today-visits" class="text-[11px] text-sky-400 mt-1">Today: —</div>
+      </div>
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-4">
+        <div class="text-[11px] font-mono uppercase text-slate-400">Unique Visitors</div>
+        <div id="kpi-unique-all" class="text-2xl font-black text-emerald-400 mt-1">—</div>
+        <div id="kpi-unique-today" class="text-[11px] text-slate-400 mt-1">Today: —</div>
+      </div>
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-4">
+        <div class="text-[11px] font-mono uppercase text-slate-400">Total Logins</div>
+        <div id="kpi-total-logins" class="text-2xl font-black text-sky-400 mt-1">—</div>
+        <div id="kpi-today-logins" class="text-[11px] text-slate-400 mt-1">Today: —</div>
+      </div>
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-4">
+        <div class="text-[11px] font-mono uppercase text-slate-400">Users</div>
+        <div id="kpi-users" class="text-2xl font-black text-white mt-1">—</div>
+        <div class="text-[11px] text-slate-400 mt-1">Registered</div>
+      </div>
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-4">
+        <div class="text-[11px] font-mono uppercase text-slate-400">Saved Beams</div>
+        <div id="kpi-analyses" class="text-2xl font-black text-amber-400 mt-1">—</div>
+        <div id="kpi-snapshots" class="text-[11px] text-slate-400 mt-1">Snapshots: —</div>
+      </div>
+      <div class="rounded-xl bg-slate-900 border border-slate-800 p-4">
+        <div class="text-[11px] font-mono uppercase text-slate-400">Subscribers</div>
+        <div id="kpi-subs" class="text-2xl font-black text-violet-400 mt-1">—</div>
+        <div class="text-[11px] text-slate-400 mt-1">Newsletter</div>
+      </div>
+    </section>
+
+    <!-- Chart + Top Pages Row -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 rounded-2xl bg-slate-900 border border-slate-800 p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="font-bold text-sm text-white">Last 7 Days Traffic &amp; Logins</h2>
+            <p class="text-[11px] text-slate-400">Page visits (blue) vs Logins (green)</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px]">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span>Visits</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Logins</span>
+          </div>
+        </div>
+        <div id="adm-chart-wrap" class="w-full overflow-x-auto">
+          <div class="text-xs text-slate-500 py-10 text-center">Loading chart…</div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 rounded-2xl bg-slate-900 border border-slate-800 p-5">
+        <h2 class="font-bold text-sm text-white mb-1">Top Visited Pages</h2>
+        <p class="text-[11px] text-slate-400 mb-4">Most popular calculator routes</p>
+        <div id="adm-top-pages" class="space-y-2.5 text-xs">
+          <div class="text-slate-500 py-6 text-center">Loading…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabbed Management Panel -->
+    <section class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-800 bg-slate-900/70">
+        <div class="flex flex-wrap gap-1.5" role="tablist">
+          <button type="button" data-adm-tab="users" class="adm-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white">Users</button>
+          <button type="button" data-adm-tab="logins" class="adm-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Recent Logins</button>
+          <button type="button" data-adm-tab="subs" class="adm-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Subscribers</button>
+          <button type="button" data-adm-tab="analyses" class="adm-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Recent Analyses</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="adm-search" type="search" placeholder="Search users/emails…" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+          <button id="adm-export-subs-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold">CSV Subscribers</button>
+        </div>
+      </div>
+
+      <!-- Users Table -->
+      <div id="tab-users" class="adm-pane overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-950/60 text-slate-400 uppercase font-mono text-[10px]">
+            <tr>
+              <th class="px-4 py-3">Name</th>
+              <th class="px-4 py-3">Email</th>
+              <th class="px-4 py-3">Org / College</th>
+              <th class="px-4 py-3">Provider</th>
+              <th class="px-4 py-3">Role</th>
+              <th class="px-4 py-3">Joined</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-users" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+
+      <!-- Recent Logins Table -->
+      <div id="tab-logins" class="adm-pane hidden overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-950/60 text-slate-400 uppercase font-mono text-[10px]">
+            <tr>
+              <th class="px-4 py-3">Time</th>
+              <th class="px-4 py-3">Email</th>
+              <th class="px-4 py-3">Method</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-logins" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+
+      <!-- Subscribers Table -->
+      <div id="tab-subs" class="adm-pane hidden overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-950/60 text-slate-400 uppercase font-mono text-[10px]">
+            <tr>
+              <th class="px-4 py-3">Name</th>
+              <th class="px-4 py-3">Email</th>
+              <th class="px-4 py-3">Subscribed At</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-subs" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+
+      <!-- Recent Analyses Table -->
+      <div id="tab-analyses" class="adm-pane hidden overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-950/60 text-slate-400 uppercase font-mono text-[10px]">
+            <tr>
+              <th class="px-4 py-3">Title</th>
+              <th class="px-4 py-3">Owner</th>
+              <th class="px-4 py-3">Beam</th>
+              <th class="px-4 py-3">Span (m)</th>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-4 py-3">Date</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-analyses" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800 bg-slate-900 py-4 px-4 sm:px-6 text-[11px] text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <span><strong class="text-white">BeamLab Pro</strong> • Admin Panel</span>
+      <span>Design standards referenced: IS 456:2000, IS 1893:2016, IS 875 (Part 3), IS 10262:2019.</span>
+    </div>
+  </footer>
+
+  <div id="adm-toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-xs font-bold shadow-lg"></div>
+
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let lastData = null;
+
+    function showToast(msg, ok = true) {
+      const t = document.getElementById('adm-toast');
+      t.textContent = msg;
+      t.className = `fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg text-white text-xs font-bold shadow-lg ${ok ? 'bg-emerald-600' : 'bg-rose-600'}`;
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function renderChart(daily) {
+      const wrap = document.getElementById('adm-chart-wrap');
+      if (!daily || !daily.length) {
+        wrap.innerHTML = '<div class="text-xs text-slate-500 py-8 text-center">No traffic recorded yet.</div>';
+        return;
+      }
+      const maxVal = Math.max(4, ...daily.map((d) => Math.max(d.visits || 0, d.logins || 0)));
+      const W = 560, H = 190, padB = 34, padT = 18, padX = 20;
+      const groupW = (W - padX * 2) / daily.length;
+      const barW = Math.min(20, groupW * 0.28);
+      let bars = '';
+      daily.forEach((d, i) => {
+        const cx = padX + i * groupW + groupW / 2;
+        const vh = ((d.visits || 0) / maxVal) * (H - padB - padT);
+        const lh = ((d.logins || 0) / maxVal) * (H - padB - padT);
+        const baseY = H - padB;
+        bars += `
+          <rect x="${cx - barW - 2}" y="${baseY - vh}" width="${barW}" height="${vh}" rx="3" fill="#0ea5e9"><title>${d.day}: ${d.visits} visits</title></rect>
+          <text x="${cx - barW/2 - 2}" y="${baseY - vh - 4}" fill="#7dd3fc" font-size="9" text-anchor="middle" font-family="monospace">${d.visits || 0}</text>
+          <rect x="${cx + 2}" y="${baseY - lh}" width="${barW}" height="${lh}" rx="3" fill="#10b981"><title>${d.day}: ${d.logins} logins</title></rect>
+          <text x="${cx + barW/2 + 2}" y="${baseY - lh - 4}" fill="#6ee7b7" font-size="9" text-anchor="middle" font-family="monospace">${d.logins || 0}</text>
+          <text x="${cx}" y="${H - 12}" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="monospace">${esc(d.day.slice(5))}</text>
+        `;
+      });
+      wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto"><line x1="${padX}" y1="${H-padB}" x2="${W-padX}" y2="${H-padB}" stroke="#334155"/>${bars}</svg>`;
+    }
+
+    function renderTopPages(pages) {
+      const el = document.getElementById('adm-top-pages');
+      if (!pages || !pages.length) {
+        el.innerHTML = '<div class="text-slate-500 py-6 text-center">No page visits recorded yet.</div>';
+        return;
+      }
+      const maxC = Math.max(1, ...pages.map((p) => p.count));
+      el.innerHTML = pages.map((p) => `
+        <div>
+          <div class="flex justify-between mb-1">
+            <span class="font-mono text-slate-200 truncate pr-2">${esc(p.path)}</span>
+            <span class="font-bold text-sky-400 shrink-0">${p.count}</span>
+          </div>
+          <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div class="h-full bg-sky-500 rounded-full" style="width:${Math.max(4, Math.round((p.count / maxC) * 100))}%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTables(q = '') {
+      if (!lastData) return;
+      const ql = q.trim().toLowerCase();
+
+      const users = (lastData.users || []).filter((u) => !ql || `${u.name} ${u.email} ${u.org}`.toLowerCase().includes(ql));
+      document.getElementById('tbody-users').innerHTML = users.length ? users.map((u) => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="px-4 py-3 font-semibold text-white">${esc(u.name)}</td>
+          <td class="px-4 py-3 font-mono text-slate-300">${esc(u.email)}</td>
+          <td class="px-4 py-3 text-slate-400">${esc(u.org || '—')}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono">${esc(u.auth_provider || 'local')}</span></td>
+          <td class="px-4 py-3">
+            <select data-role-uid="${u.id}" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-white">
+              <option value="admin" ${u.role==='admin'?'selected':''}>admin</option>
+              <option value="engineer" ${u.role==='engineer'?'selected':''}>engineer</option>
+              <option value="viewer" ${u.role==='viewer'?'selected':''}>viewer</option>
+            </select>
+          </td>
+          <td class="px-4 py-3 font-mono text-slate-400">${esc(u.created_at || '')}</td>
+        </tr>`).join('') : '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No users found.</td></tr>';
+
+      document.querySelectorAll('[data-role-uid]').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          const uid = sel.getAttribute('data-role-uid');
+          const res = await fetch(`/api/team/users/${uid}/role`, {
+            method: 'PUT', credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ role: sel.value }),
+          });
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok) { showToast(body.error || 'Could not update role', false); loadOverview(); return; }
+          showToast('Role updated!');
+        });
+      });
+
+      const logins = (lastData.recentLogins || []).filter((l) => !ql || `${l.email} ${l.provider}`.toLowerCase().includes(ql));
+      document.getElementById('tbody-logins').innerHTML = logins.length ? logins.map((l) => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="px-4 py-3 font-mono text-slate-400">${esc(l.logged_at)}</td>
+          <td class="px-4 py-3 font-mono text-white">${esc(l.email)}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${l.provider==='google'?'bg-sky-900/60 text-sky-300':l.provider==='register'?'bg-emerald-900/60 text-emerald-300':'bg-slate-800 text-slate-300'}">${esc(l.provider)}</span></td>
+        </tr>`).join('') : '<tr><td colspan="3" class="px-4 py-6 text-center text-slate-500">No logins recorded yet.</td></tr>';
+
+      const subs = (lastData.subscribers || []).filter((s) => !ql || `${s.name} ${s.email}`.toLowerCase().includes(ql));
+      document.getElementById('tbody-subs').innerHTML = subs.length ? subs.map((s) => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="px-4 py-3 font-semibold text-white">${esc(s.name || '—')}</td>
+          <td class="px-4 py-3 font-mono text-sky-300">${esc(s.email)}</td>
+          <td class="px-4 py-3 font-mono text-slate-400">${esc(s.created_at)}</td>
+        </tr>`).join('') : '<tr><td colspan="3" class="px-4 py-6 text-center text-slate-500">No subscribers yet.</td></tr>';
+
+      const analyses = (lastData.recentAnalyses || []).filter((a) => !ql || `${a.title} ${a.owner_email} ${a.beam_type}`.toLowerCase().includes(ql));
+      document.getElementById('tbody-analyses').innerHTML = analyses.length ? analyses.map((a) => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="px-4 py-3 font-semibold text-white">${esc(a.title)}</td>
+          <td class="px-4 py-3 font-mono text-slate-300">${esc(a.owner_email || '—')}</td>
+          <td class="px-4 py-3 text-slate-400">${esc(a.beam_type)}</td>
+          <td class="px-4 py-3 font-mono text-slate-300">${esc(a.span)}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-900/50 text-emerald-300">${esc(a.status)}</span></td>
+          <td class="px-4 py-3 font-mono text-slate-400">${esc(a.created_at)}</td>
+        </tr>`).join('') : '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No saved analyses yet.</td></tr>';
+    }
+
+    async function loadOverview() {
+      const status = document.getElementById('adm-status');
+      status.classList.add('hidden');
+      try {
+        const res = await fetch('/api/admin/overview', { credentials: 'include' });
+        if (!res.ok) {
+          const d = await res.json().catch(() => ({}));
+          status.textContent = d.error || 'Admin access required. Sign in as admin first.';
+          status.classList.remove('hidden');
+          return;
+        }
+        const data = await res.json();
+        lastData = data;
+        document.getElementById('adm-db-badge').textContent = `DB: ${(data.databaseEngine || 'sqlite').toUpperCase()} • Live Analytics`;
+        document.getElementById('kpi-total-visits').textContent = data.kpi.totalVisits;
+        document.getElementById('kpi-today-visits').textContent = `Today: ${data.kpi.todayVisits}`;
+        document.getElementById('kpi-unique-all').textContent = data.kpi.uniqueVisitorsAll;
+        document.getElementById('kpi-unique-today').textContent = `Today: ${data.kpi.uniqueVisitorsToday}`;
+        document.getElementById('kpi-total-logins').textContent = data.kpi.totalLogins;
+        document.getElementById('kpi-today-logins').textContent = `Today: ${data.kpi.loginsToday}`;
+        document.getElementById('kpi-users').textContent = data.kpi.totalUsers;
+        document.getElementById('kpi-analyses').textContent = data.kpi.totalAnalyses;
+        document.getElementById('kpi-snapshots').textContent = `Snapshots: ${data.kpi.totalSnapshots}`;
+        document.getElementById('kpi-subs').textContent = data.kpi.totalSubscribers;
+        renderChart(data.daily);
+        renderTopPages(data.topPages);
+        renderTables(document.getElementById('adm-search').value || '');
+      } catch (err) {
+        status.textContent = 'Could not load analytics from server.';
+        status.classList.remove('hidden');
+      }
+    }
+
+    document.querySelectorAll('.adm-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-adm-tab');
+        document.querySelectorAll('.adm-tab').forEach((b) => {
+          b.className = b === btn
+            ? 'adm-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white'
+            : 'adm-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
+        });
+        document.querySelectorAll('.adm-pane').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${target}`));
+      });
+    });
+
+    document.getElementById('adm-search').addEventListener('input', (e) => renderTables(e.target.value));
+    document.getElementById('adm-refresh-btn').addEventListener('click', loadOverview);
+    document.getElementById('adm-export-subs-btn').addEventListener('click', () => {
+      if (!lastData || !(lastData.subscribers || []).length) { showToast('No subscribers to export.', false); return; }
+      const rows = [['Name', 'Email', 'Subscribed At'], ...lastData.subscribers.map((s) => [s.name || '', s.email || '', s.created_at || ''])];
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'beamlab_subscribers.csv';
+      a.click();
+    });
+
+    loadOverview();
+  </script>
+</body>
+</html>

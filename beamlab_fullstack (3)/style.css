@@ -1,0 +1,72 @@
+body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .dot-grid {
+      background-color: #0b4f9c;
+      background-image: radial-gradient(rgba(255,255,255,0.14) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+    }
+    .cad-grid {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(rgba(148,163,184,0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .sidebar-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      transition: all 0.15s ease;
+    }
+    .sidebar-btn:hover { background: rgba(56, 189, 248, 0.12); color: #fff; border-color: rgba(56, 189, 248, 0.5); }
+    .sidebar-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; font-weight: 600; }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .dark .card { background: #1e293b; border-color: #334155; }
+    .toast { transition: opacity 0.25s ease, transform 0.25s ease; }
+    @media print {
+      .no-print, #landing-view, #auth-view, #deploy-modal, #toast, #wb-sidebar { display: none !important; }
+      #dashboard-view { display: block !important; }
+      body { background: #fff !important; color: #0f172a !important; }
+      .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+    }
+html { scroll-behavior: smooth; }
+.hero-blueprint {
+  background:
+    linear-gradient(135deg, rgba(6, 26, 56, 0.96) 0%, rgba(11, 61, 110, 0.92) 60%, rgba(14, 116, 144, 0.88) 100%),
+    repeating-linear-gradient(0deg, rgba(148, 197, 255, 0.08) 0px, rgba(148, 197, 255, 0.08) 1px, transparent 1px, transparent 28px),
+    repeating-linear-gradient(90deg, rgba(148, 197, 255, 0.08) 0px, rgba(148, 197, 255, 0.08) 1px, transparent 1px, transparent 28px);
+  background-color: #071e3d;
+}
+.hero-blueprint-grid {
+  background-image:
+    linear-gradient(rgba(186, 230, 253, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(186, 230, 253, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.tile-card {
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.tile-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.22);
+}
+.tile-card:hover .tile-visual svg {
+  transform: scale(1.06);
+}
+.tile-visual svg {
+  transition: transform 0.3s ease;
+}
+.faq-item[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+.faq-chevron {
+  transition: transform 0.2s ease;
+}

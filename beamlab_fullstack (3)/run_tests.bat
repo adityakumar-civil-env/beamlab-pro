@@ -1,0 +1,6 @@
+@echo off
+echo Installing dev dependencies (python -m pip)...
+python -m pip install -r requirements-dev.txt
+echo Running BeamLab Pro pytest suite...
+python -m pytest -v
+pause

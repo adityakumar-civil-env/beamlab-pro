@@ -1,30 +1,48 @@
-# BeamLab Pro — Full-Stack Civil Engineering Portal
+# BeamLab Pro
 
-Production-ready Flask app with **SQLite / PostgreSQL dual database**, **Real Email OTP Password Reset (SMTP / SendGrid)**, **Google Sign-In OAuth**, **Role-Based Team Collaboration (`admin`, `engineer`, `viewer`)**, **Shared Designs**, **IP Rate Limiting**, and **Automated Backups**.
+**Full-Stack Civil & Structural Engineering Calculator Workbench**
 
-## 1. Run Locally (Windows VS Code)
+Live demo: [https://beamlab-pro.onrender.com](https://beamlab-pro.onrender.com)
+
+## Features (27 Tools • 25 SEO Routes)
+- **Structural Analysis:** Simply Supported & Cantilever Beams with Point Loads, UDLs, UVLs, Self-Weight toggle, live SVG SFD/BMD & deflection diagrams, plus Continuous Beam/Slab analysis (Tables 12 & 13).
+- **RCC Design (IS 456:2000):** 1-Way & 2-Way Slabs (Table 26 + torsion mesh), Staircase, Rectangular & Circular Columns (slenderness & `emin`), Square & Rectangular Footings (auto-depth shear loop + `Ld` check), LSM/WSM Beams, Shear Design (Cl. 40), and Bond/Anchorage.
+- **Steel Design (IS 800:2007):** ISMB/ISMC/ISA section lookup, Bolted/HSFG/Fillet Weld connections (`kb` per Cl. 10.3.4), Eccentric Brackets, Tension Members (`Tdg/Tdn/Tdb`), Laced Columns, Slab Base, and Beams (Web Shear + LTB Cl. 8.2.2).
+- **Seismic & Wind Loads:** IS 1893:2016 (`Sa/g`, `Ta`, `VB`, storey-wise `Qi` table) and IS 875 (Part 3) (`k1/k2/k3/k4`, design wind force `F`).
+- **Concrete Tech Lab:** Sieve Analysis & FM with all 6 IS 383 Table 9 zones + live SVG grading curve, Aggregate Tests, Workability, Strength/NDT (Rebound Hammer, UPV), and 7-step IS 10262:2019 Mix Design.
+- **Estimation & BOQ:** Single-storey BOQ, Road, Underground RCC Reservoir, Surface Drain, Septic Tank, BBS Steel Schedule, Brickwork IS 1200 deduction rules, and CPWD-style Rate Analysis.
+- **Core Civil Subjects (5 New Modules):** Soil & Geotech Studio (`/geotech-lab`, IS 6403 Terzaghi, 3-phase diagram, permeability), Surveying & Levelling Book (`/surveying-studio`, HI/Rise-Fall + circular curve), Hydraulics (`/hydraulics-studio`, Manning’s channel flow), Highway Design (`/highway-studio`, IRC:73 SSD/OSD/superelevation), and Environmental Lab (`/environmental-lab`, population forecast, BOD₅ & water demand) — each with step-by-step derivations & explicit assumptions.
+- **AI Photo-to-Solution Solver (`/ai-photo-solver`):** Upload or capture a photo of any Civil Engineering numerical problem to generate a 6-part exam-ready solution via server-side Gemini Vision (`GEMINI_API_KEY`).
+- **Admin Analytics Dashboard (`/admin`):** Real-time visits, unique hashed visitors, login logs, 7-day SVG chart, top pages, user role switcher, newsletter CSV export & JSON backup.
+- **Platform Features:** Flask + PostgreSQL/SQLite backend, Google OAuth, SendGrid Email OTP password reset, read-only Demo Login, Privacy & Terms pages, Newsletter subscriptions (`/api/subscribe`), Cloud-Synced Tool Snapshots (`/api/snapshots`), PDF/CSV/JSON exports, and Offline PWA support.
+
+## Tech Stack
+- **Backend:** Python 3, Flask, Gunicorn, PostgreSQL (prod) / SQLite (local)
+- **Frontend:** HTML5, Tailwind CSS, Vanilla JavaScript, Inline SVG Diagrams, Service Worker (PWA)
+- **Deployment:** Render Web Service + Managed PostgreSQL
+
+## Local Setup (Windows)
 ```powershell
+python -m venv .venv
+.venv\Scripts\activate
 python -m pip install -r requirements.txt
 copy .env.example .env
 python app.py
 ```
-Open **http://127.0.0.1:5000** in your browser.
-- First registered account automatically becomes **`admin`** (can manage roles and download full JSON backups).
-- Local daily backups save automatically inside `backups/beamlab_YYYY-MM-DD.db`.
 
-## 2. Enable Real Email OTP Reset
-Open `.env` and fill **either**:
-- **Gmail SMTP:** Create a Google App Password → set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USER=your@gmail.com`, `SMTP_PASSWORD=your-16-char-app-password`.
-- **SendGrid:** Set `SENDGRID_API_KEY=SG.xxx` and `SMTP_FROM=verified@yourdomain.com`.
+Run tests:
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
 
-## 3. Enable Real Google Sign-In
-1. Go to [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials).
-2. Create an **OAuth 2.0 Client ID** (Web application).
-3. Add Authorized JavaScript origins: `http://127.0.0.1:5000` (and your Render URL).
-4. Paste the Client ID into `GOOGLE_CLIENT_ID=` inside `.env` (or Render Environment Variables).
+## Notes for Public Screenshots
+When adding UI screenshots to this repository, remember to blur or mask any personal email addresses or API keys.
 
-## 4. Deploy Online for Free (Render + PostgreSQL)
-1. Push this folder to a **GitHub** repo (do **not** commit `.env`).
-2. On [Render.com](https://render.com), click **New → Blueprint** and select your repo.
-3. `render.yaml` automatically provisions the web service, free **PostgreSQL database**, `DATABASE_URL`, and `SECRET_KEY`.
-4. Add your `GOOGLE_CLIENT_ID` and SMTP/SendGrid keys under **Environment**.
+## Contact
+- **Developer:** Aditya Kumar (B.Tech Civil & Environmental Engineering, West Bengal, India)
+- **LinkedIn:** [aditya-kumar-757893339](https://www.linkedin.com/in/aditya-kumar-757893339)
+- **Support:** `beamlabpro.supports@gmail.com`
+
+---
+Design standards referenced: IS 456:2000, IS 1893:2016, IS 875 (Part 3), IS 10262:2019.

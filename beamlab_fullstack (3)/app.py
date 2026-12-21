@@ -257,6 +257,55 @@ def init_db():
             """
         )
 
+        db.execute(
+            f"""
+            CREATE TABLE IF NOT EXISTS subscribers (
+                id {id_col},
+                name TEXT DEFAULT '',
+                email TEXT UNIQUE NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+        db.execute(
+            f"""
+            CREATE TABLE IF NOT EXISTS tool_snapshots (
+                id {id_col},
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                panel TEXT NOT NULL,
+                tool TEXT NOT NULL,
+                vals_json TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+
+        db.execute(
+            f"""
+            CREATE TABLE IF NOT EXISTS page_visits (
+                id {id_col},
+                path TEXT NOT NULL,
+                visitor_hash TEXT NOT NULL,
+                referrer TEXT DEFAULT '',
+                user_id INTEGER,
+                visit_day TEXT NOT NULL,
+                visited_at TEXT NOT NULL
+            )
+            """
+        )
+        db.execute(
+            f"""
+            CREATE TABLE IF NOT EXISTS login_events (
+                id {id_col},
+                user_id INTEGER NOT NULL,
+                email TEXT NOT NULL,
+                provider TEXT NOT NULL,
+                login_day TEXT NOT NULL,
+                logged_at TEXT NOT NULL
+            )
+            """
+        )
+
         if USE_POSTGRES:
             db.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 1")
         # Safe column migration for existing SQLite databases
@@ -707,6 +756,12 @@ SEO_TOOLS = {
     "estimation-boq": ("estimation", "Building Quantity Estimate, BOQ & Septic Tank/Road/Drain Estimator | BeamLab Pro", "Single-storey building quantity estimate with BOQ & Abstract of Cost plus road, underground reservoir, surface drain and septic tank estimators."),
     "rates-and-specs": ("rates", "CPWD Rate Analysis & Civil Material/Work Specifications | BeamLab Pro", "Interactive rate analysis (Earthwork, Soling, DPC, PCC, RCC, Brickwork, Plaster, Flooring) and searchable IS specifications library."),
     "steel-design-studio": ("steel", "Steel Structures Design Studio (IS 800:2007) | BeamLab Pro", "Design bolted/HSFG/welded & eccentric connections, tension members, compression columns, lacing, slab bases, and rolled steel beams per IS 800:2007."),
+    "geotech-lab": ("geotech", "Soil Mechanics & Geotech Studio (IS 6403) | BeamLab Pro", "Terzaghi bearing capacity with water table correction, 3-phase soil index properties diagram, and constant/falling head permeability calculators."),
+    "surveying-studio": ("surveying", "Surveying & Levelling Book Calculator | BeamLab Pro", "Compute HI and Rise-Fall level book tables with arithmetic checks and simple circular curve geometry."),
+    "hydraulics-studio": ("hydraulics", "Hydraulics & Open Channel Flow (Manning) | BeamLab Pro", "Calculate velocity, discharge Q, hydraulic radius, Froude number and flow regime for rectangular, trapezoidal and circular channels."),
+    "highway-studio": ("highway", "Highway Design Calculator (IRC:73 SSD/OSD/Superelevation) | BeamLab Pro", "Compute Stopping Sight Distance, Overtaking Sight Distance, superelevation e, and extra widening on horizontal curves per IRC:73."),
+    "environmental-lab": ("environmental", "Environmental Engineering Lab (Population, BOD & Water Demand) | BeamLab Pro", "Forecast population (Arithmetic, Geometric, Incremental), calculate BOD5/ultimate BOD, and estimate daily water & tank demand."),
+    "ai-photo-solver": ("aisolver", "AI Photo to Exam Solution (Civil Engg) | BeamLab Pro", "Upload a photo of any Civil Engineering numerical problem to get a complete step-by-step exam-ready solution referencing IS/IRC codes."),
 }
 
 BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://beamlab-pro.onrender.com").rstrip("/")
@@ -730,14 +785,63 @@ def _render_portal(slug=None):
     )
 
 
+def record_visit(path):
+    try:
+        ua = (request.headers.get("User-Agent") or "")[:200]
+        if any(b in ua.lower() for b in ("bot", "crawler", "spider", "uptime", "render")):
+            return
+        ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "unknown").split(",")[0].strip()
+        day = datetime.now().strftime("%Y-%m-%d")
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M")
+        # Privacy-friendly salted hash (no raw IP stored)
+        vhash = hashlib.sha256(f"{ip}|{ua}|{day}|{app.secret_key}".encode("utf-8")).hexdigest()[:24]
+        ref = (request.referrer or "")[:200]
+        u = current_user()
+        uid = u["id"] if u else None
+        with get_db() as db:
+            db.execute(
+                "INSERT INTO page_visits (path, visitor_hash, referrer, user_id, visit_day, visited_at) VALUES (?, ?, ?, ?, ?, ?)",
+                ((path or "/")[:120], vhash, ref, uid, day, ts),
+            )
+    except Exception:
+        pass
+
+
+def record_login(user_id, email, provider):
+    try:
+        day = datetime.now().strftime("%Y-%m-%d")
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M")
+        with get_db() as db:
+            db.execute(
+                "INSERT INTO login_events (user_id, email, provider, login_day, logged_at) VALUES (?, ?, ?, ?, ?)",
+                (user_id, (email or "").lower()[:180], (provider or "local")[:24], day, ts),
+            )
+    except Exception:
+        pass
+
+
 @app.route("/")
 def home():
+    record_visit("/")
     return _render_portal(None)
+
+
+@app.route("/privacy")
+def privacy_page():
+    record_visit("/privacy")
+    return render_template("privacy.html")
+
+
+@app.route("/terms")
+def terms_page():
+    record_visit("/terms")
+    return render_template("terms.html")
 
 
 @app.route("/<slug>")
 def tool_page(slug):
     if slug in SEO_TOOLS:
+        record_visit(f"/{slug}")
         return _render_portal(slug)
     return render_template("404.html"), 404
 
@@ -747,6 +851,8 @@ def sitemap_xml():
     urls = [f"  <url><loc>{BASE_URL}/</loc><priority>1.0</priority></url>"]
     for slug in SEO_TOOLS:
         urls.append(f"  <url><loc>{BASE_URL}/{slug}</loc><priority>0.9</priority></url>")
+    urls.append(f"  <url><loc>{BASE_URL}/privacy</loc><priority>0.3</priority></url>")
+    urls.append(f"  <url><loc>{BASE_URL}/terms</loc><priority>0.3</priority></url>")
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>"
     return Response(xml, mimetype="application/xml")
 
@@ -808,6 +914,7 @@ def register():
                 "INSERT INTO users (name, org, email, password_hash, role, auth_provider, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (name, org, email, generate_password_hash(password), role, "local", now),
             )
+        record_login(user_id, email, "register")
     except Exception as exc:
         if "unique" in str(exc).lower() or "integrity" in str(exc).lower():
             return jsonify({"error": "An account with this email already exists."}), 409
@@ -835,6 +942,7 @@ def login():
     session.permanent = True
     session["user_id"] = row["id"]
     session["token_version"] = row.get("token_version", 1)
+    record_login(row["id"], row["email"], "local")
     return jsonify({
         "user": {
             "id": row["id"],
@@ -911,6 +1019,7 @@ def google_sign_in():
     session.permanent = True
     session["user_id"] = user["id"]
     session["token_version"] = user.get("token_version", 1)
+    record_login(user["id"], user["email"], "google")
     return jsonify({"user": user})
 
 
@@ -1210,13 +1319,18 @@ def download_backup():
     with get_db() as db:
         users = db.fetchall("SELECT id, name, org, email, role, auth_provider, created_at FROM users ORDER BY id ASC")
         analyses = db.fetchall("SELECT * FROM analyses ORDER BY id ASC")
+        subscribers = db.fetchall("SELECT id, name, email, created_at FROM subscribers ORDER BY id ASC")
+        snapshots = db.fetchall("SELECT id, user_id, panel, tool, created_at FROM tool_snapshots ORDER BY id ASC")
     payload = {
         "exportedAt": datetime.now().isoformat(),
         "databaseEngine": "postgresql" if USE_POSTGRES else "sqlite",
         "usersCount": len(users),
         "analysesCount": len(analyses),
+        "subscribersCount": len(subscribers),
+        "snapshotsCount": len(snapshots),
         "users": users,
         "analyses": analyses,
+        "subscribers": subscribers,
     }
     filename = f"beamlab_backup_{datetime.now().strftime('%Y%m%d_%H%M')}.json"
     return Response(
@@ -1224,6 +1338,250 @@ def download_backup():
         mimetype="application/json",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+# ─── Routes: Newsletter Subscribers & Cloud-Synced Tool Snapshots ──────────
+@app.route("/api/subscribe", methods=["POST"])
+@rate_limit(max_calls=8, window_sec=60)
+def subscribe_updates():
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()[:100]
+    email = (data.get("email") or "").strip().lower()[:180]
+    if not email or "@" not in email or "." not in email.split("@")[-1]:
+        return jsonify({"error": "Please enter a valid email address."}), 400
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    try:
+        with get_db() as db:
+            db.execute(
+                "INSERT INTO subscribers (name, email, created_at) VALUES (?, ?, ?)",
+                (name, email, now),
+            )
+        return jsonify({"status": "subscribed", "message": "Thanks! You are subscribed for updates."}), 201
+    except Exception:
+        return jsonify({"status": "exists", "message": "You are already on our updates list!"}), 200
+
+
+@app.route("/api/admin/subscribers", methods=["GET"])
+@roles_required("admin")
+def admin_subscribers():
+    with get_db() as db:
+        rows = db.fetchall("SELECT id, name, email, created_at FROM subscribers ORDER BY id DESC")
+    return jsonify({"count": len(rows), "subscribers": rows})
+
+
+@app.route("/api/snapshots", methods=["GET"])
+@login_required
+def list_snapshots():
+    user = current_user()
+    with get_db() as db:
+        rows = db.fetchall(
+            "SELECT id, panel, tool, vals_json, created_at FROM tool_snapshots WHERE user_id = ? ORDER BY id DESC LIMIT 30",
+            (user["id"],),
+        )
+    items = []
+    for r in rows:
+        try:
+            vals = json.loads(r["vals_json"])
+        except Exception:
+            vals = {}
+        items.append({"id": r["id"], "panel": r["panel"], "tool": r["tool"], "ts": r["created_at"], "vals": vals})
+    return jsonify({"snapshots": items})
+
+
+@app.route("/api/snapshots", methods=["POST"])
+@login_required
+def create_snapshot():
+    user = current_user()
+    if user.get("role") == "viewer":
+        return jsonify({"error": "Demo account is read-only; saved locally in your browser."}), 403
+    data = request.get_json(silent=True) or {}
+    panel = (data.get("panel") or "").strip()[:60]
+    tool = (data.get("tool") or panel.upper()).strip()[:80]
+    vals = data.get("vals")
+    if not panel or not isinstance(vals, dict):
+        return jsonify({"error": "Invalid snapshot payload."}), 400
+    vals_json = json.dumps(vals)
+    if len(vals_json) > 50000:
+        return jsonify({"error": "Snapshot data too large."}), 400
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    with get_db() as db:
+        snap_id = db.insert_returning_id(
+            "INSERT INTO tool_snapshots (user_id, panel, tool, vals_json, created_at) VALUES (?, ?, ?, ?, ?)",
+            (user["id"], panel, tool, vals_json, now),
+        )
+    return jsonify({"id": snap_id, "panel": panel, "tool": tool, "ts": now, "vals": vals}), 201
+
+
+@app.route("/api/snapshots/<int:snap_id>", methods=["DELETE"])
+@login_required
+def delete_snapshot(snap_id):
+    user = current_user()
+    with get_db() as db:
+        db.execute("DELETE FROM tool_snapshots WHERE id = ? AND user_id = ?", (snap_id, user["id"]))
+    return jsonify({"status": "deleted"})
+
+
+@app.route("/api/snapshots", methods=["DELETE"])
+@login_required
+def clear_snapshots():
+    user = current_user()
+    with get_db() as db:
+        db.execute("DELETE FROM tool_snapshots WHERE user_id = ?", (user["id"],))
+    return jsonify({"status": "cleared"})
+
+
+@app.route("/admin")
+def admin_dashboard_page():
+    user = current_user()
+    if not user or user.get("role") != "admin":
+        return render_template("404.html"), 403
+    return render_template("admin.html")
+
+
+@app.route("/api/admin/overview", methods=["GET"])
+@roles_required("admin")
+def admin_overview():
+    today = datetime.now().strftime("%Y-%m-%d")
+    with get_db() as db:
+        total_visits = (db.fetchone("SELECT COUNT(*) AS c FROM page_visits") or {}).get("c", 0)
+        today_visits = (db.fetchone("SELECT COUNT(*) AS c FROM page_visits WHERE visit_day = ?", (today,)) or {}).get("c", 0)
+        unique_all = (db.fetchone("SELECT COUNT(DISTINCT visitor_hash) AS c FROM page_visits") or {}).get("c", 0)
+        unique_today = (db.fetchone("SELECT COUNT(DISTINCT visitor_hash) AS c FROM page_visits WHERE visit_day = ?", (today,)) or {}).get("c", 0)
+        total_logins = (db.fetchone("SELECT COUNT(*) AS c FROM login_events") or {}).get("c", 0)
+        today_logins = (db.fetchone("SELECT COUNT(*) AS c FROM login_events WHERE login_day = ?", (today,)) or {}).get("c", 0)
+        total_users = (db.fetchone("SELECT COUNT(*) AS c FROM users") or {}).get("c", 0)
+        total_analyses = (db.fetchone("SELECT COUNT(*) AS c FROM analyses") or {}).get("c", 0)
+        total_snapshots = (db.fetchone("SELECT COUNT(*) AS c FROM tool_snapshots") or {}).get("c", 0)
+        total_subs = (db.fetchone("SELECT COUNT(*) AS c FROM subscribers") or {}).get("c", 0)
+
+        top_pages = db.fetchall(
+            "SELECT path, COUNT(*) AS count FROM page_visits GROUP BY path ORDER BY count DESC LIMIT 8"
+        )
+        users = db.fetchall(
+            "SELECT id, name, org, email, role, auth_provider, created_at FROM users ORDER BY id DESC"
+        )
+        recent_logins = db.fetchall(
+            "SELECT id, email, provider, logged_at FROM login_events ORDER BY id DESC LIMIT 30"
+        )
+        subscribers = db.fetchall(
+            "SELECT id, name, email, created_at FROM subscribers ORDER BY id DESC"
+        )
+        recent_analyses = db.fetchall(
+            "SELECT a.id, a.title, a.beam_type, a.span, a.status, a.created_at, u.email AS owner_email "
+            "FROM analyses a LEFT JOIN users u ON a.user_id = u.id ORDER BY a.id DESC LIMIT 20"
+        )
+
+        # Last 7 days series
+        from datetime import timedelta
+        daily = []
+        for offset in range(6, -1, -1):
+            d = (datetime.now() - timedelta(days=offset)).strftime("%Y-%m-%d")
+            vc = (db.fetchone("SELECT COUNT(*) AS c FROM page_visits WHERE visit_day = ?", (d,)) or {}).get("c", 0)
+            lc = (db.fetchone("SELECT COUNT(*) AS c FROM login_events WHERE login_day = ?", (d,)) or {}).get("c", 0)
+            daily.append({"day": d, "visits": vc, "logins": lc})
+
+    return jsonify({
+        "databaseEngine": "postgresql" if USE_POSTGRES else "sqlite",
+        "kpi": {
+            "totalVisits": total_visits,
+            "todayVisits": today_visits,
+            "uniqueVisitorsAll": unique_all,
+            "uniqueVisitorsToday": unique_today,
+            "totalLogins": total_logins,
+            "loginsToday": today_logins,
+            "totalUsers": total_users,
+            "totalAnalyses": total_analyses,
+            "totalSnapshots": total_snapshots,
+            "totalSubscribers": total_subs,
+        },
+        "daily": daily,
+        "topPages": top_pages,
+        "users": users,
+        "recentLogins": recent_logins,
+        "subscribers": subscribers,
+        "recentAnalyses": recent_analyses,
+    })
+
+
+# ─── Route: AI Photo-to-Solution Solver (Gemini Vision via stdlib) ──────────
+@app.route("/api/ai/solve-photo", methods=["POST"])
+@rate_limit(max_calls=8, window_sec=300)
+def ai_solve_photo():
+    import base64
+    import urllib.request
+    import urllib.error
+
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return jsonify({
+            "error": "AI Photo Solver is not configured yet. Add GEMINI_API_KEY in Render Environment Variables (free key from Google AI Studio) and redeploy."
+        }), 503
+
+    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    subject = (request.form.get("subject") or "Auto-Detect").strip()[:60]
+    hint = (request.form.get("hint") or "").strip()[:500]
+    file = request.files.get("image")
+
+    if not file and not hint:
+        return jsonify({"error": "Please upload a clear problem photo or type your question."}), 400
+
+    parts = []
+    prompt = (
+        "You are a Civil Engineering professor writing a complete, crystal-clear, university exam answer sheet. "
+        f"Subject/Code focus: {subject}. "
+        "Solve the problem in the attached image/text with 100% mathematical accuracy using Indian Standards "
+        "(IS 456:2000, IS 800:2007, IS 1893:2016, IS 875, IS 10262:2019, IS 6403, IRC:73) wherever applicable. "
+        "Format strictly with clear plain-text headings (no raw markdown hash clutter):\n"
+        "1. GIVEN DATA (with symbols & units)\n"
+        "2. ASSUMPTIONS & CODE BASIS\n"
+        "3. FORMULAE USED\n"
+        "4. STEP-BY-STEP SOLUTION (show every substitution & intermediate value on its own line)\n"
+        "5. DESIGN CHECKS (Pass/Fail where applicable)\n"
+        "6. FINAL ANSWER (concise boxed summary)\n"
+        "If any number in the photo is blurry or missing, clearly state the reasonable assumed value."
+    )
+    if hint:
+        prompt += f"\nStudent note/question: {hint}"
+    parts.append({"text": prompt})
+
+    if file:
+        mime = (file.mimetype or "image/jpeg").lower()
+        if mime not in ("image/jpeg", "image/jpg", "image/png", "image/webp"):
+            return jsonify({"error": "Only JPG, PNG, or WEBP images are supported."}), 400
+        if mime == "image/jpg":
+            mime = "image/jpeg"
+        raw = file.read()
+        if len(raw) > 5 * 1024 * 1024:
+            return jsonify({"error": "Image must be under 5 MB."}), 400
+        parts.append({
+            "inline_data": {
+                "mime_type": mime,
+                "data": base64.b64encode(raw).decode("ascii"),
+            }
+        })
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    payload = json.dumps({
+        "contents": [{"parts": parts}],
+        "generationConfig": {"temperature": 0.15, "maxOutputTokens": 2048},
+    }).encode("utf-8")
+
+    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        cands = data.get("candidates") or []
+        text = ""
+        if cands:
+            for p in (cands[0].get("content") or {}).get("parts") or []:
+                text += p.get("text", "")
+        if not text.strip():
+            return jsonify({"error": "Could not extract a solution. Try a clearer, well-lit photo."}), 502
+        return jsonify({"solution": text.strip(), "model": model})
+    except urllib.error.HTTPError as e:
+        return jsonify({"error": f"AI service returned HTTP {e.code}. Check GEMINI_API_KEY / quota in Render."}), 502
+    except Exception:
+        return jsonify({"error": "Network timeout while contacting AI solver. Please try again."}), 502
 
 
 @app.route("/manifest.json")
