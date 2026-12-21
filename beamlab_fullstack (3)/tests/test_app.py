@@ -44,7 +44,7 @@ def test_health_and_pwa_routes(client):
 
 
 def test_auth_roles_and_backup(client):
-    r1 = client.post("/api/register", json={"name": "Admin", "email": "admin@test.com", "password": "secret"})
+    r1 = client.post("/api/register", json={"name": "Admin", "email": "admin@test.com", "password": "strongpassword1"})
     assert r1.status_code == 201
     assert r1.get_json()["user"]["role"] == "admin"
 
@@ -58,7 +58,7 @@ def test_auth_roles_and_backup(client):
 
 
 def test_beam_analysis_and_history_share(client):
-    client.post("/api/register", json={"name": "Eng", "email": "eng@test.com", "password": "secret"})
+    client.post("/api/register", json={"name": "Eng", "email": "eng@test.com", "password": "strongpassword1"})
 
     for btype in ("ss", "cantilever", "fixed", "propped"):
         res = client.post("/api/analyze", json={
@@ -91,3 +91,14 @@ def test_custom_404(client):
     page_404 = client.get("/no-such-page")
     assert page_404.status_code == 404
     assert b"404" in page_404.data
+
+
+def test_seo_tool_pages_and_sitemap(client):
+    for slug in ("beam-calculator", "brick-plaster-calculator", "bbs-steel-weight-calculator", "retaining-wall-load-combos"):
+        res = client.get(f"/{slug}")
+        assert res.status_code == 200
+        assert b"rel=\"canonical\"" in res.data
+    sm = client.get("/sitemap.xml")
+    assert sm.status_code == 200 and b"/beam-calculator" in sm.data
+    rb = client.get("/robots.txt")
+    assert rb.status_code == 200 and b"sitemap.xml" in rb.data

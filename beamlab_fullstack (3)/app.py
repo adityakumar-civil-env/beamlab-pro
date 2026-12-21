@@ -34,6 +34,7 @@ from email.message import EmailMessage
 from functools import wraps
 
 from flask import Flask, Response, jsonify, render_template, request, send_from_directory, session
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
 # Optional PostgreSQL driver (auto-used when DATABASE_URL is postgres://)
@@ -65,6 +66,8 @@ if DATABASE_URL.startswith("postgres://"):
 
 BACKUP_DIR = os.environ.get("BACKUP_DIR", os.path.join(BASE_DIR, "backups"))
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+DEMO_EMAIL = "demo@beamlab.edu"
 
 SMTP_HOST = os.environ.get("SMTP_HOST", "").strip()
 SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
@@ -73,24 +76,38 @@ SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "").strip()
 SMTP_FROM = os.environ.get("SMTP_FROM", SMTP_USER or "noreply@beamlab.local").strip()
 SENDGRID_API_KEY = os.environ.get("SENDGRID_API_KEY", "").strip()
 
+IS_PROD = os.environ.get("FLASK_ENV") == "production"
+_secret = os.environ.get("SECRET_KEY", "").strip()
+if IS_PROD and len(_secret) < 16:
+    raise RuntimeError("SECRET_KEY environment variable (min 16 chars) is required in production.")
+
 app = Flask(__name__, template_folder="templates", static_folder="static")
-app.secret_key = os.environ.get("SECRET_KEY", "beamlab-dev-secret-change-in-production")
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+app.secret_key = _secret or secrets.token_urlsafe(32)
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["SESSION_COOKIE_SECURE"] = os.environ.get("FLASK_ENV") == "production"
+app.config["SESSION_COOKIE_SECURE"] = IS_PROD
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
 
 # ─── Rate Limiter (In-Memory Sliding Window) ───────────────────────────────
 _RATE_BUCKETS = defaultdict(deque)
+_LAST_PRUNE = 0.0
 
 
 def rate_limit(max_calls=15, window_sec=60):
     def decorator(fn):
         @wraps(fn)
         def wrapper(*args, **kwargs):
-            ip = request.headers.get("X-Forwarded-For", request.remote_addr or "local").split(",")[0].strip()
+            global _LAST_PRUNE
+            ip = request.remote_addr or "local"
             key = f"{request.endpoint}:{ip}"
             now = time.time()
+            # Periodic cleanup to prevent unbounded memory growth
+            if now - _LAST_PRUNE > 300:
+                _LAST_PRUNE = now
+                stale = [k for k, v in _RATE_BUCKETS.items() if not v or now - v[-1] > 3600]
+                for k in stale:
+                    _RATE_BUCKETS.pop(k, None)
             dq = _RATE_BUCKETS[key]
             while dq and now - dq[0] > window_sec:
                 dq.popleft()
@@ -108,6 +125,21 @@ def add_security_headers(resp):
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["X-Frame-Options"] = "SAMEORIGIN"
     resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if resp.mimetype == "text/html" or request.path == "/sw.js":
+        resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        resp.headers["Pragma"] = "no-cache"
+        resp.headers["Expires"] = "0"
+    if IS_PROD:
+        resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    resp.headers["Content-Security-Policy"] = (
+        "default-src 'self' https:; "
+        "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://accounts.google.com; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; "
+        "font-src 'self' https://fonts.gstatic.com; "
+        "img-src 'self' data: https:; "
+        "frame-src https://accounts.google.com; "
+        "connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com;"
+    )
     return resp
 
 
@@ -179,6 +211,7 @@ def init_db():
                 password_hash TEXT NOT NULL,
                 role TEXT NOT NULL DEFAULT 'engineer',
                 auth_provider TEXT NOT NULL DEFAULT 'local',
+                token_version INTEGER NOT NULL DEFAULT 1,
                 created_at TEXT NOT NULL
             )
             """
@@ -224,6 +257,8 @@ def init_db():
             """
         )
 
+        if USE_POSTGRES:
+            db.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 1")
         # Safe column migration for existing SQLite databases
         if not USE_POSTGRES:
             u_cols = {r["name"] for r in db.fetchall("PRAGMA table_info(users)")}
@@ -231,6 +266,8 @@ def init_db():
                 db.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'engineer'")
             if "auth_provider" not in u_cols:
                 db.execute("ALTER TABLE users ADD COLUMN auth_provider TEXT NOT NULL DEFAULT 'local'")
+            if "token_version" not in u_cols:
+                db.execute("ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 1")
             a_cols = {r["name"] for r in db.fetchall("PRAGMA table_info(analyses)")}
             if "is_shared" not in a_cols:
                 db.execute("ALTER TABLE analyses ADD COLUMN is_shared INTEGER NOT NULL DEFAULT 0")
@@ -244,7 +281,12 @@ def run_auto_sqlite_backup():
         stamp = datetime.now().strftime("%Y-%m-%d")
         dest = os.path.join(BACKUP_DIR, f"beamlab_{stamp}.db")
         if not os.path.exists(dest):
-            shutil.copy2(DB_PATH, dest)
+            src_conn = sqlite3.connect(DB_PATH)
+            dst_conn = sqlite3.connect(dest)
+            with dst_conn:
+                src_conn.backup(dst_conn)
+            dst_conn.close()
+            src_conn.close()
         # Keep last 7 daily backups
         files = sorted(f for f in os.listdir(BACKUP_DIR) if f.startswith("beamlab_") and f.endswith(".db"))
         for old in files[:-7]:
@@ -263,16 +305,24 @@ def current_user():
     if not uid:
         return None
     with get_db() as db:
-        return db.fetchone(
-            "SELECT id, name, org, email, role, auth_provider, created_at FROM users WHERE id = ?",
+        row = db.fetchone(
+            "SELECT id, name, org, email, role, auth_provider, token_version, created_at FROM users WHERE id = ?",
             (uid,),
         )
+    if not row:
+        session.clear()
+        return None
+    sess_tv = session.get("token_version", 1)
+    if row.get("token_version", 1) != sess_tv:
+        session.clear()
+        return None
+    return row
 
 
 def login_required(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
-        if "user_id" not in session:
+        if not current_user():
             return jsonify({"error": "Authentication required. Please log in."}), 401
         return fn(*args, **kwargs)
     return wrapper
@@ -334,32 +384,67 @@ def send_otp_email(to_email, otp_code):
 
 # ─── Authoritative Server-Side Beam Analysis (IS 456:2000) ──────────────────
 def server_beam_analysis(data):
-    beam_type = data.get("beamType", "ss")
+    """Authoritative IS 456:2000 beam analysis with strict validation, Mu_lim, top/bottom steel, shear & L/d checks."""
+    beam_type = (data.get("beamType") or "ss").strip()
     if beam_type not in ("ss", "cantilever", "fixed", "propped"):
-        beam_type = "ss"
+        raise ValueError("beamType must be one of: ss, cantilever, fixed, propped.")
 
-    span = max(0.5, float(data.get("span", 6.0)))
-    width_mm = max(100.0, float(data.get("widthMm", 300.0)))
-    depth_mm = max(150.0, float(data.get("depthMm", 500.0)))
-    fck = max(15.0, float(data.get("fck", 25.0)))
-    fy = max(250.0, float(data.get("fy", 500.0)))
-    bar_dia = max(8.0, float(data.get("barDia", 16.0)))
+    try:
+        span = float(data.get("span", 6.0))
+        width_mm = float(data.get("widthMm", 300.0))
+        depth_mm = float(data.get("depthMm", 500.0))
+        fck = float(data.get("fck", 25.0))
+        fy = float(data.get("fy", 500.0))
+        bar_dia = float(data.get("barDia", 16.0))
+        cover_mm = float(data.get("coverMm", 25.0))
+        stirrup_dia = float(data.get("stirrupDia", 8.0))
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"Numeric beam input invalid: {exc}")
 
-    point_loads = [
-        {"magnitude": max(0.0, float(p["magnitude"])), "position": min(span, max(0.0, float(p["position"])))}
-        for p in data.get("pointLoads", [])
-    ]
+    if span < 0.5 or span > 50:
+        raise ValueError("span must be between 0.5 m and 50 m.")
+    if width_mm < 100 or width_mm > 2000:
+        raise ValueError("widthMm must be between 100 mm and 2000 mm.")
+    if depth_mm < 150 or depth_mm > 3000:
+        raise ValueError("depthMm must be between 150 mm and 3000 mm.")
+    if fck < 15 or fck > 80:
+        raise ValueError("fck must be between 15 MPa and 80 MPa.")
+    if fy < 250 or fy > 600:
+        raise ValueError("fy must be between 250 MPa and 600 MPa.")
+    if bar_dia < 8 or bar_dia > 40:
+        raise ValueError("barDia must be between 8 mm and 40 mm.")
+    if cover_mm < 15 or cover_mm > 75:
+        raise ValueError("coverMm must be between 15 mm and 75 mm.")
+
+    eff_depth = depth_mm - cover_mm - stirrup_dia - (bar_dia / 2.0)
+    if eff_depth < 80:
+        raise ValueError("Effective depth d is too small for the selected cover/bar size.")
+
+    point_loads = []
+    for p in data.get("pointLoads", []):
+        mag = float(p["magnitude"])
+        pos = float(p["position"])
+        if mag < 0 or pos < 0 or pos > span:
+            raise ValueError("Point load magnitude must be >= 0 and position within [0, span].")
+        point_loads.append({"magnitude": mag, "position": pos})
+
     udls = []
     for u in data.get("udls", []):
-        s = min(span, max(0.0, float(u["start"])))
-        e = min(span, max(s, float(u["end"])))
-        udls.append({"intensity": max(0.0, float(u["intensity"])), "start": s, "end": e})
+        inten = float(u["intensity"])
+        s = float(u["start"])
+        e = float(u["end"])
+        if inten < 0 or s < 0 or e > span or e < s:
+            raise ValueError("UDL intensity must be >= 0 and 0 <= start <= end <= span.")
+        udls.append({"intensity": inten, "start": s, "end": e})
 
     uvl = data.get("uvl")
-    if uvl and float(uvl.get("w", 0)) > 0:
-        s = min(span, max(0.0, float(uvl.get("start", 0))))
-        e = min(span, max(s, float(uvl.get("end", span))))
-        uvl = {"w": float(uvl["w"]), "start": s, "end": e} if e > s else None
+    if uvl and float(uvl.get("w", 0)) != 0:
+        w = float(uvl["w"])
+        s = float(uvl.get("start", 0))
+        e = float(uvl.get("end", span))
+        if w < 0 or s < 0 or e > span or e <= s:
+            raise ValueError("UVL intensity must be >= 0 and 0 <= start < end <= span.")
+        uvl = {"w": w, "start": s, "end": e}
     else:
         uvl = None
 
@@ -382,7 +467,6 @@ def server_beam_analysis(data):
         total_load += force
         moment_a += force * (uvl["start"] + (2.0 / 3.0) * length)
 
-    # Reactions & end moments (analytical FEM for indeterminate beams)
     ma = 0.0
     mb = 0.0
     if beam_type == "ss":
@@ -393,7 +477,6 @@ def server_beam_analysis(data):
         rb = 0.0
         ma = moment_a
     else:
-        # Fixed-end moments via superposition
         fem_a = 0.0
         fem_b = 0.0
         for p in point_loads:
@@ -426,7 +509,7 @@ def server_beam_analysis(data):
             mb = fem_b
             rb = (moment_a + mb - ma) / span
             ra = total_load - rb
-        else:  # propped cantilever (fixed at A, roller at B)
+        else:
             ma = fem_a + 0.5 * fem_b
             mb = 0.0
             rb = (moment_a - ma) / span
@@ -439,7 +522,6 @@ def server_beam_analysis(data):
         x = i * dx
         sf = ra
         bm = ra * x - ma
-
         for p in point_loads:
             if x >= p["position"]:
                 sf -= p["magnitude"]
@@ -466,7 +548,6 @@ def server_beam_analysis(data):
                 cent = uvl["start"] + (2.0 / 3.0) * length
                 sf -= force
                 bm -= force * (x - cent)
-
         x_arr.append(x)
         sf_arr.append(sf)
         bm_arr.append(bm)
@@ -484,28 +565,78 @@ def server_beam_analysis(data):
     max_sf_x = x_arr[sf_arr.index(max_sf)]
     max_bm = max(bm_arr, key=abs)
     max_bm_x = x_arr[bm_arr.index(max_bm)]
+    max_sag_bm = max(0.0, max(bm_arr))
+    max_hog_bm = abs(min(0.0, min(bm_arr)))
     max_def = max(def_arr, key=abs)
     max_def_x = x_arr[def_arr.index(max_def)]
 
-    eff_depth = max(100.0, depth_mm - 40.0)
-    mu_kn_m = 1.5 * abs(max_bm)
-    term = 1.0 - (4.6 * mu_kn_m * 1e6) / (fck * width_mm * eff_depth * eff_depth)
-    if term > 0:
-        ast_mm2 = ((0.5 * fck) / fy) * (1.0 - math.sqrt(term)) * width_mm * eff_depth
-    else:
-        ast_mm2 = ((0.5 * fck) / fy) * width_mm * eff_depth * 0.5
+    # IS 456:2000 Cl. 38.1 Flexural Steel + Mu,lim + Max 4% bD check
+    xu_max_d = 700.0 / (1100.0 + 0.87 * fy)
+    mu_lim_knm = 0.36 * xu_max_d * (1.0 - 0.42 * xu_max_d) * fck * width_mm * eff_depth * eff_depth / 1e6
     min_ast = (0.85 * width_mm * eff_depth) / fy
-    ast_mm2 = max(ast_mm2, min_ast)
-    bar_count = max(2, math.ceil(ast_mm2 / (math.pi * bar_dia * bar_dia / 4.0)))
+    max_ast = 0.04 * width_mm * depth_mm
+    bar_area = math.pi * bar_dia * bar_dia / 4.0
 
+    def _design_steel(mu_knm):
+        if mu_knm <= 0:
+            return min_ast, True
+        if mu_knm > mu_lim_knm:
+            return None, False  # Over-reinforced / doubly reinforced required
+        term = 1.0 - (4.6 * mu_knm * 1e6) / (fck * width_mm * eff_depth * eff_depth)
+        ast_calc = ((0.5 * fck) / fy) * (1.0 - math.sqrt(max(0.0, term))) * width_mm * eff_depth
+        ast_val = max(ast_calc, min_ast)
+        return ast_val, (ast_val <= max_ast)
+
+    mu_sag_knm = 1.5 * max_sag_bm
+    mu_hog_knm = 1.5 * max_hog_bm
+    mu_kn_m = max(mu_sag_knm, mu_hog_knm)
+
+    ast_bot, ok_bot = _design_steel(mu_sag_knm)
+    ast_top, ok_top = _design_steel(mu_hog_knm)
+    flexure_ok = bool(ok_bot and ok_top)
+    flexure_status = "PASS" if flexure_ok else "SECTION INADEQUATE (Doubly Reinforced / Increase Depth)"
+
+    ast_governing = max(x for x in (ast_bot, ast_top) if x is not None) if (ast_bot is not None or ast_top is not None) else 0.0
+    bar_count_bot = max(2, math.ceil(ast_bot / bar_area)) if ast_bot is not None else 0
+    bar_count_top = max(2, math.ceil(ast_top / bar_area)) if ast_top is not None else 0
+
+    # IS 456:2000 Cl. 40 Shear Check (tau_v vs tau_c and tau_c,max)
+    vu_kn = 1.5 * abs(max_sf)
+    tau_v = (vu_kn * 1000.0) / (width_mm * eff_depth)
+    pt = (100.0 * max(ast_governing, min_ast)) / (width_mm * eff_depth)
+    beta = max(1.0, (0.8 * fck) / (6.89 * max(0.15, pt)))
+    tau_c = (0.85 * math.sqrt(0.8 * fck) * (math.sqrt(1.0 + 5.0 * beta) - 1.0)) / (6.0 * beta)
+    tau_c_max = min(4.0, 0.631 * math.sqrt(fck))
+    shear_ok = tau_v <= tau_c_max
+    shear_status = "FAIL (Exceeds tau_c,max)" if not shear_ok else ("PASS (Nominal Stirrups)" if tau_v <= tau_c else "PASS (Shear Stirrups Required)")
+
+    # IS 456:2000 Cl. 23.2.1 Deflection Check (L/d) + elastic L/250
+    basic_ld = 7.0 if beam_type == "cantilever" else (26.0 if beam_type == "fixed" else 20.0)
+    fs = 0.58 * fy
+    denom = 0.225 + 0.00322 * fs - 0.625 * math.log10(max(0.1, pt))
+    mf = max(0.8, min(2.0, 1.0 / max(0.25, denom)))
+    actual_ld = (span * 1000.0) / eff_depth
+    allow_ld = basic_ld * mf
     limit_mm = (span * 1000.0) / 250.0
-    status = "PASS" if abs(max_def) <= limit_mm else "FAIL"
+    deflection_ok = (actual_ld <= allow_ld) and (abs(max_def) <= limit_mm)
+    deflection_status = "PASS" if deflection_ok else "FAIL"
+
+    overall_ok = flexure_ok and shear_ok and deflection_ok
+    reasons = []
+    if not flexure_ok:
+        reasons.append("Flexure (Mu > Mu,lim or Ast > 4% bD)")
+    if not shear_ok:
+        reasons.append("Shear (tau_v > tau_c,max)")
+    if not deflection_ok:
+        reasons.append("Deflection (L/d or L/250)")
 
     return {
         "beamType": beam_type,
         "span": span,
         "widthMm": width_mm,
         "depthMm": depth_mm,
+        "effDepthMm": round(eff_depth, 1),
+        "coverMm": cover_mm,
         "fck": fck,
         "fy": fy,
         "barDia": bar_dia,
@@ -526,10 +657,27 @@ def server_beam_analysis(data):
         "maxDef": round(max_def, 3),
         "maxDefX": round(max_def_x, 2),
         "muKnM": round(mu_kn_m, 2),
-        "astMm2": round(ast_mm2, 1),
-        "barCount": bar_count,
+        "muLimKnM": round(mu_lim_knm, 2),
+        "muSagKnM": round(mu_sag_knm, 2),
+        "muHogKnM": round(mu_hog_knm, 2),
+        "astMm2": round(ast_governing, 1),
+        "astBottomMm2": round(ast_bot, 1) if ast_bot is not None else None,
+        "astTopMm2": round(ast_top, 1) if ast_top is not None else None,
+        "barCount": max(bar_count_bot, bar_count_top),
+        "barCountBottom": bar_count_bot,
+        "barCountTop": bar_count_top,
+        "maxAstMm2": round(max_ast, 1),
+        "tauV": round(tau_v, 3),
+        "tauC": round(tau_c, 3),
+        "tauCMax": round(tau_c_max, 3),
+        "actualLD": round(actual_ld, 2),
+        "allowLD": round(allow_ld, 2),
         "limitMm": round(limit_mm, 2),
-        "status": status,
+        "flexureStatus": flexure_status,
+        "shearStatus": shear_status,
+        "deflectionStatus": deflection_status,
+        "statusReasons": reasons,
+        "status": "PASS" if overall_ok else "FAIL",
         "xArr": [round(x, 4) for x in x_arr],
         "sfArr": [round(v, 3) for v in sf_arr],
         "bmArr": [round(v, 3) for v in bm_arr],
@@ -538,21 +686,91 @@ def server_beam_analysis(data):
 
 
 # ─── Routes: Pages & Health ─────────────────────────────────────────────────
+# ─── SEO Dedicated Tool Routes, Sitemap & Robots ────────────────────────────
+SEO_TOOLS = {
+    "beam-calculator": ("analyzer", "Free Beam SFD, BMD & Deflection Calculator (IS 456:2000) | BeamLab Pro", "Analyze Simply Supported, Cantilever, Fixed-Fixed & Propped Cantilever beams with live SFD, BMD, deflection, Ast, stirrups & DXF export."),
+    "rcc-column-calculator": ("column", "RCC Column Design Calculator (IS 456:2000 Cl. 39.3) | BeamLab Pro", "Design short axially loaded RCC columns with longitudinal steel Asc, minimum bar count & lateral tie spacing per IS 456:2000."),
+    "one-way-slab-calculator": ("slab", "One-Way Slab Design Calculator (IS 456:2000) | BeamLab Pro", "Calculate one-way slab thickness, factored load, main steel spacing & distribution bars using IS 456:2000."),
+    "two-way-slab-calculator": ("twowayslab", "Two-Way Slab Design Calculator (IS 456 Table 26) | BeamLab Pro", "Calculate Mx, My bending moments, slab depth & bar spacing for two-way slabs using IS 456:2000 Table 26 coefficients."),
+    "staircase-calculator": ("staircase", "Dog-Legged Staircase Design Calculator (IS 456) | BeamLab Pro", "Compute number of steps, waist slab thickness & main reinforcement for dog-legged RCC staircases."),
+    "footing-calculator": ("footing", "Isolated Footing Size Calculator | BeamLab Pro", "Size square isolated RCC footings from column load and soil safe bearing capacity (SBC) with concrete volume."),
+    "seismic-wind-calculator": ("seismic", "Seismic & Wind Load Calculator (IS 1893 & IS 875) | BeamLab Pro", "Calculate seismic base shear (Ah, VB) as per IS 1893:2016 and design wind speed/pressure (Vz, pz) as per IS 875 Part 3."),
+    "retaining-wall-load-combos": ("advanced", "Retaining Wall, Load Combinations & Torsion Calculator | BeamLab Pro", "IS 456 auto load combinations, Rankine retaining wall FOS check, torsion Cl. 41 & SP 16 biaxial column check."),
+    "bbs-steel-weight-calculator": ("bbs", "BBS & Steel Bar Weight Calculator (D²L/162) | BeamLab Pro", "Calculate exact steel reinforcement weight in kg using D²L/162, Bar Bending Schedule (BBS) totals & estimated cost."),
+    "concrete-mix-calculator": ("concrete", "Concrete Mix Material Estimator (M15 / M20 / M25) | BeamLab Pro", "Calculate cement bags, sand (m³/CFT), coarse aggregate & water quantity for M15, M20 & M25 concrete mixes."),
+    "brick-plaster-calculator": ("brickwork", "Brickwork & Plaster Material Calculator (4.5\" / 9\") | BeamLab Pro", "Estimate bricks count, cement bags & sand (CFT) with door/window deductions and plaster mortar quantity."),
+    "paint-tiles-calculator": ("finishing", "Tiles, Grout, Primer & Paint Cost Calculator | BeamLab Pro", "Calculate total tile boxes (with wastage), grout, primer & paint litres plus estimated finishing cost in INR."),
+    "excavation-earthwork-calculator": ("excavation", "Excavation & Earthwork Volume Calculator | BeamLab Pro", "Calculate trench/pit excavation bank vs loose volume using swell factor and dumper/tractor trip count."),
+    "unit-converter": ("converter", "Civil Engineering Unit Converter (m, ft, CFT, bigha, MPa) | BeamLab Pro", "Fast online converter for Civil Engineering length, area, pressure & force units including Indian local units."),
+    "rcc-design-studio": ("rccadv", "WSM, T-Beam, L-Beam, Bond Ld, Rectangular Footing & Continuous Slab | BeamLab Pro", "IS 456:2000 Working Stress Method, flanged T/L beams, bond stress & development length (Ld), rectangular isolated footing & continuous beam/slab coefficients."),
+    "concrete-lab": ("concretelab", "Concrete Tech Lab: Sieve Analysis, FM, Aggregate Tests & NDT | BeamLab Pro", "Interactive IS 383 sieve analysis with grading curve & FM, aggregate tests, slump/CF/flow workability, Gel/Space ratio, cube vs cylinder & Rebound Hammer/UPV NDT."),
+    "estimation-boq": ("estimation", "Building Quantity Estimate, BOQ & Septic Tank/Road/Drain Estimator | BeamLab Pro", "Single-storey building quantity estimate with BOQ & Abstract of Cost plus road, underground reservoir, surface drain and septic tank estimators."),
+    "rates-and-specs": ("rates", "CPWD Rate Analysis & Civil Material/Work Specifications | BeamLab Pro", "Interactive rate analysis (Earthwork, Soling, DPC, PCC, RCC, Brickwork, Plaster, Flooring) and searchable IS specifications library."),
+    "steel-design-studio": ("steel", "Steel Structures Design Studio (IS 800:2007) | BeamLab Pro", "Design bolted/HSFG/welded & eccentric connections, tension members, compression columns, lacing, slab bases, and rolled steel beams per IS 800:2007."),
+}
+
+BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://beamlab-pro.onrender.com").rstrip("/")
+
+
+def _render_portal(slug=None):
+    if slug and slug in SEO_TOOLS:
+        panel, title, desc = SEO_TOOLS[slug]
+        canonical = f"{BASE_URL}/{slug}"
+    else:
+        panel = ""
+        title = "BeamLab Pro — Free Civil Engineering Calculators (IS 456:2000)"
+        desc = "16 free IS 456:2000, IS 1893 & IS 875 Civil Engineering calculators for Beam SFD/BMD, Column, Slab, Retaining Wall, BBS & Site Estimation."
+        canonical = f"{BASE_URL}/"
+    return render_template(
+        "index.html",
+        seo_title=title,
+        seo_description=desc,
+        seo_canonical=canonical,
+        initial_tool=panel,
+    )
+
+
 @app.route("/")
 def home():
-    return render_template("index.html")
+    return _render_portal(None)
+
+
+@app.route("/<slug>")
+def tool_page(slug):
+    if slug in SEO_TOOLS:
+        return _render_portal(slug)
+    return render_template("404.html"), 404
+
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    urls = [f"  <url><loc>{BASE_URL}/</loc><priority>1.0</priority></url>"]
+    for slug in SEO_TOOLS:
+        urls.append(f"  <url><loc>{BASE_URL}/{slug}</loc><priority>0.9</priority></url>")
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>"
+    return Response(xml, mimetype="application/xml")
+
+
+@app.route("/robots.txt")
+def robots_txt():
+    txt = f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {BASE_URL}/sitemap.xml\n"
+    return Response(txt, mimetype="text/plain")
 
 
 @app.route("/api/health")
 def health():
-    return jsonify({
-        "status": "ok",
-        "service": "BeamLab Pro API",
-        "database": "postgresql" if USE_POSTGRES else "sqlite",
-        "googleOAuthConfigured": bool(GOOGLE_CLIENT_ID),
-        "emailConfigured": bool(SENDGRID_API_KEY or (SMTP_HOST and SMTP_USER and SMTP_PASSWORD)),
-        "rateLimiting": True,
-    })
+    user = current_user()
+    if user and user.get("role") == "admin":
+        return jsonify({
+            "status": "ok",
+            "service": "BeamLab Pro API",
+            "database": "postgresql" if USE_POSTGRES else "sqlite",
+            "googleOAuthConfigured": bool(GOOGLE_CLIENT_ID),
+            "emailConfigured": bool(SENDGRID_API_KEY or (SMTP_HOST and SMTP_USER and SMTP_PASSWORD)),
+            "rateLimiting": True,
+            "adminEmailConfigured": bool(ADMIN_EMAIL),
+        })
+    return jsonify({"status": "ok"})
 
 
 @app.route("/api/auth/google-config")
@@ -570,15 +788,22 @@ def register():
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
 
-    if not name or "@" not in email or len(password) < 4:
-        return jsonify({"error": "Name, valid email, and password (min 4 chars) are required."}), 400
+    if not name or "@" not in email or len(password) < 8:
+        return jsonify({"error": "Name, valid email, and password (min 8 chars) are required."}), 400
 
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     try:
         with get_db() as db:
-            # First account automatically becomes admin
-            count_row = db.fetchone("SELECT COUNT(*) AS c FROM users")
-            role = "admin" if (count_row and count_row["c"] == 0) else "engineer"
+            # Secure role assignment: Demo is always read-only viewer; Admin only via ADMIN_EMAIL env var
+            if email == DEMO_EMAIL:
+                role = "viewer"
+            elif ADMIN_EMAIL:
+                role = "admin" if email == ADMIN_EMAIL else "engineer"
+            elif os.environ.get("FLASK_ENV") != "production":
+                count_row = db.fetchone("SELECT COUNT(*) AS c FROM users")
+                role = "admin" if (count_row and count_row["c"] == 0) else "engineer"
+            else:
+                role = "engineer"
             user_id = db.insert_returning_id(
                 "INSERT INTO users (name, org, email, password_hash, role, auth_provider, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (name, org, email, generate_password_hash(password), role, "local", now),
@@ -590,6 +815,7 @@ def register():
 
     session.permanent = True
     session["user_id"] = user_id
+    session["token_version"] = 1
     return jsonify({"user": {"id": user_id, "name": name, "org": org, "email": email, "role": role}}), 201
 
 
@@ -608,13 +834,14 @@ def login():
 
     session.permanent = True
     session["user_id"] = row["id"]
+    session["token_version"] = row.get("token_version", 1)
     return jsonify({
         "user": {
             "id": row["id"],
             "name": row["name"],
             "org": row["org"],
             "email": row["email"],
-            "role": row.get("role", "engineer"),
+            "role": "viewer" if row["email"] == DEMO_EMAIL else ("admin" if (ADMIN_EMAIL and row["email"] == ADMIN_EMAIL) else row.get("role", "engineer")),
         }
     })
 
@@ -648,25 +875,46 @@ def google_sign_in():
     with get_db() as db:
         row = db.fetchone("SELECT * FROM users WHERE email = ?", (email,))
         if not row:
-            count_row = db.fetchone("SELECT COUNT(*) AS c FROM users")
-            role = "admin" if (count_row and count_row["c"] == 0) else "engineer"
+            if ADMIN_EMAIL:
+                role = "admin" if email == ADMIN_EMAIL else "engineer"
+            elif os.environ.get("FLASK_ENV") != "production":
+                count_row = db.fetchone("SELECT COUNT(*) AS c FROM users")
+                role = "admin" if (count_row and count_row["c"] == 0) else "engineer"
+            else:
+                role = "engineer"
             uid = db.insert_returning_id(
                 "INSERT INTO users (name, org, email, password_hash, role, auth_provider, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (name, "Google Account", email, generate_password_hash(secrets.token_urlsafe(24)), role, "google", now),
             )
             user = {"id": uid, "name": name, "org": "Google Account", "email": email, "role": role}
         else:
+            resolved_role = "admin" if (ADMIN_EMAIL and email == ADMIN_EMAIL) else row.get("role", "engineer")
+            new_tv = row.get("token_version", 1)
+            # Anti pre-hijack: if account was created locally (unverified email), invalidate local password & revoke old sessions
+            if row.get("auth_provider") == "local":
+                new_tv += 1
+                db.execute(
+                    "UPDATE users SET password_hash = ?, auth_provider = 'google', token_version = ?, role = ? WHERE id = ?",
+                    (generate_password_hash(secrets.token_urlsafe(32)), new_tv, resolved_role, row["id"]),
+                )
+            elif resolved_role != row.get("role"):
+                db.execute("UPDATE users SET role = ? WHERE id = ?", (resolved_role, row["id"]))
             user = {
                 "id": row["id"],
                 "name": row["name"],
                 "org": row["org"],
                 "email": row["email"],
-                "role": row.get("role", "engineer"),
+                "role": resolved_role,
+                "token_version": new_tv,
             }
 
     session.permanent = True
     session["user_id"] = user["id"]
+    session["token_version"] = user.get("token_version", 1)
     return jsonify({"user": user})
+
+
+GENERIC_OTP_MSG = "If an account exists with that email, a 6-digit OTP has been sent."
 
 
 @app.route("/api/auth/request-otp", methods=["POST"])
@@ -680,7 +928,16 @@ def request_otp():
     with get_db() as db:
         user = db.fetchone("SELECT id FROM users WHERE email = ?", (email,))
         if not user:
-            return jsonify({"ok": True, "message": "If an account exists, a 6-digit OTP has been sent."})
+            return jsonify({"ok": True, "message": GENERIC_OTP_MSG})
+
+        # Per-email rate cap: max 3 OTP requests per hour
+        one_hour_ago = time.time() - 3600
+        recent = db.fetchone(
+            "SELECT COUNT(*) AS c FROM password_reset_otps WHERE email = ? AND expires_at > ?",
+            (email, one_hour_ago + 600),
+        )
+        if recent and (recent["c"] or 0) >= 3:
+            return jsonify({"ok": True, "message": GENERIC_OTP_MSG})
 
         otp_code = f"{secrets.randbelow(1000000):06d}"
         expires_at = time.time() + 600  # 10 min
@@ -692,19 +949,11 @@ def request_otp():
         )
 
     try:
-        sent, provider = send_otp_email(email, otp_code)
+        send_otp_email(email, otp_code)
     except Exception as exc:
-        return jsonify({"error": f"Failed to send email: {exc}"}), 502
+        app.logger.error("OTP email send failed: %s", exc)
 
-    if sent:
-        return jsonify({"ok": True, "provider": provider, "message": f"6-digit OTP sent to {email} via {provider.upper()}."})
-
-    # Honest local-dev fallback when no SMTP/SendGrid key is configured
-    return jsonify({
-        "ok": True,
-        "provider": "unconfigured",
-        "message": "Email provider (SMTP/SendGrid) is not configured in .env yet. For local testing, check server console.",
-    }), 200
+    return jsonify({"ok": True, "message": GENERIC_OTP_MSG})
 
 
 @app.route("/api/auth/verify-otp-reset", methods=["POST"])
@@ -715,8 +964,8 @@ def verify_otp_reset():
     otp_code = (data.get("otp") or "").strip()
     new_password = data.get("newPassword") or ""
 
-    if "@" not in email or len(otp_code) != 6 or len(new_password) < 4:
-        return jsonify({"error": "Valid email, 6-digit OTP, and new password (min 4 chars) are required."}), 400
+    if "@" not in email or len(otp_code) != 6 or len(new_password) < 8:
+        return jsonify({"error": "Valid email, 6-digit OTP, and new password (min 8 chars) are required."}), 400
 
     with get_db() as db:
         row = db.fetchone(
@@ -734,7 +983,7 @@ def verify_otp_reset():
 
         db.execute("UPDATE password_reset_otps SET used = 1 WHERE id = ?", (row["id"],))
         db.execute(
-            "UPDATE users SET password_hash = ? WHERE email = ?",
+            "UPDATE users SET password_hash = ?, token_version = COALESCE(token_version, 1) + 1 WHERE email = ?",
             (generate_password_hash(new_password), email),
         )
 
@@ -794,7 +1043,7 @@ def analyze_beam():
     data = request.get_json(silent=True) or {}
     try:
         result = server_beam_analysis(data)
-    except (ValueError, TypeError) as exc:
+    except (ValueError, TypeError, KeyError) as exc:
         return jsonify({"error": f"Invalid beam input: {exc}"}), 400
     result["title"] = (data.get("title") or "Untitled Beam").strip()
     return jsonify(result)
@@ -855,7 +1104,10 @@ def save_history_item():
     data = request.get_json(silent=True) or {}
     title = (data.get("title") or "Untitled Beam").strip()
     is_shared = 1 if data.get("isShared") else 0
-    result = server_beam_analysis(data)
+    try:
+        result = server_beam_analysis(data)
+    except (ValueError, TypeError, KeyError) as exc:
+        return jsonify({"error": f"Invalid beam input: {exc}"}), 400
     loads_json = json.dumps({"pointLoads": result["pointLoads"], "udls": result["udls"], "uvl": result["uvl"]})
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
 
@@ -941,9 +1193,14 @@ def update_user_role(target_id):
     if new_role not in ("admin", "engineer", "viewer"):
         return jsonify({"error": "Role must be admin, engineer, or viewer."}), 400
     with get_db() as db:
-        cur = db.execute("UPDATE users SET role = ? WHERE id = ?", (new_role, target_id))
-    if cur.rowcount == 0:
-        return jsonify({"error": "User not found."}), 404
+        target = db.fetchone("SELECT id, role FROM users WHERE id = ?", (target_id,))
+        if not target:
+            return jsonify({"error": "User not found."}), 404
+        if target["role"] == "admin" and new_role != "admin":
+            admins = db.fetchone("SELECT COUNT(*) AS c FROM users WHERE role = 'admin'")
+            if not admins or (admins["c"] or 0) <= 1:
+                return jsonify({"error": "Cannot demote the last remaining admin."}), 400
+        db.execute("UPDATE users SET role = ? WHERE id = ?", (new_role, target_id))
     return jsonify({"ok": True, "userId": target_id, "role": new_role})
 
 
@@ -998,4 +1255,4 @@ run_auto_sqlite_backup()
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=os.environ.get("FLASK_ENV") != "production")
+    app.run(host="0.0.0.0", port=port, debug=os.environ.get("FLASK_ENV") == "development")

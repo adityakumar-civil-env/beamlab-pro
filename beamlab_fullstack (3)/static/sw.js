@@ -1,9 +1,9 @@
-const CACHE_NAME = 'beamlab-pro-v1';
-const APP_SHELL = ['/', '/static/offline.css', '/static/icon.svg', '/manifest.json'];
+const CACHE_NAME = 'beamlab-pro-v2';
+const STATIC_ASSETS = ['/static/offline.css', '/static/icon.svg', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -18,17 +18,31 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-  if (url.pathname.startsWith('/api/') || event.request.method !== 'GET') return;
+  const req = event.request;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
+    return;
+  }
+
+  // Always fetch fresh HTML navigations from network so auth/login state is never stale
+  const isNav = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
+  if (isNav) {
+    event.respondWith(
+      fetch(req, { cache: 'no-store' }).catch(() => caches.match('/static/offline.css').then(() => new Response('Offline — please reconnect to use BeamLab Pro.', { status: 503, headers: { 'Content-Type': 'text/plain' } })))
+    );
+    return;
+  }
+
+  // Static assets: Network-first with cache fallback
   event.respondWith(
-    fetch(event.request)
+    fetch(req)
       .then((res) => {
-        if (res && res.status === 200 && url.origin === self.location.origin) {
+        if (res && res.status === 200 && url.pathname.startsWith('/static/')) {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy));
         }
         return res;
       })
-      .catch(() => caches.match(event.request).then((m) => m || caches.match('/')))
+      .catch(() => caches.match(req))
   );
 });

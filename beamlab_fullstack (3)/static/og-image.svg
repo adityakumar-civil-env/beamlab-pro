@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0b4f9c"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect x="80" y="90" width="90" height="90" rx="18" fill="#0284c7"/>
+  <text x="125" y="150" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="42" font-weight="800" fill="#ffffff">BL</text>
+  <text x="195" y="152" font-family="Inter, Arial, sans-serif" font-size="58" font-weight="800" fill="#ffffff">BeamLab <tspan fill="#38bdf8">Pro</tspan></text>
+  <text x="80" y="255" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="700" fill="#e2e8f0">IS 456:2000 · IS 800:2007 · IS 1893 · IS 10262</text>
+  <text x="80" y="320" font-family="Inter, Arial, sans-serif" font-size="28" fill="#94a3b8">Beam SFD/BMD, RCC &amp; Steel Design, Concrete Mix Lab, BOQ &amp; Rate Analysis</text>
+  <g transform="translate(80,395)">
+    <rect x="0" y="0" width="230" height="58" rx="12" fill="rgba(2,132,199,0.28)" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="115" y="38" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#e0f2fe">RCC &amp; Steel Design</text>
+    <rect x="255" y="0" width="240" height="58" rx="12" fill="rgba(16,185,129,0.22)" stroke="#34d399" stroke-width="1.5"/>
+    <text x="375" y="38" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#d1fae5">Concrete Mix Lab</text>
+    <rect x="520" y="0" width="250" height="58" rx="12" fill="rgba(245,158,11,0.22)" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="645" y="38" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#fef3c7">BOQ &amp; Rate Analysis</text>
+  </g>
+  <text x="80" y="545" font-family="Inter, Arial, sans-serif" font-size="24" fill="#cbd5e1">https://beamlab-pro.onrender.com</text>
+</svg>
