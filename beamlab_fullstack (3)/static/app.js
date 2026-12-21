@@ -3151,9 +3151,10 @@
           aiStatus.textContent = `Solved with ${data.model || 'Gemini Vision'} ✓`;
           aiStatus.className = 'text-[11px] rounded-lg px-3 py-2 bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300';
         } catch (err) {
-          aiStatus.textContent = 'Requires the live Flask backend on Render with GEMINI_API_KEY configured.';
+          const reason = (err && err.message) ? err.message : 'Connection failed';
+          aiStatus.textContent = `Could not reach AI solver (${reason}). Try re-selecting a fresh JPG/PNG photo or hard-refreshing (Ctrl+Shift+R).`;
           aiStatus.className = 'text-[11px] rounded-lg px-3 py-2 bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200';
-          aiOut.textContent = 'Deploy BeamLab Pro to Render and set GEMINI_API_KEY in Environment Variables to activate live Photo-to-Solution solving.';
+          aiOut.textContent = 'Request failed before receiving a server response. If you uploaded a screenshot or cloud file, save a fresh JPG/PNG copy and try again, or test with typed text only first.';
         } finally {
           btn.disabled = false;
           btn.textContent = '✨ Generate Full Exam-Ready Solution';
