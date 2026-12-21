@@ -764,6 +764,159 @@ SEO_TOOLS = {
     "ai-photo-solver": ("aisolver", "AI Photo to Exam Solution (Civil Engg) | BeamLab Pro", "Upload a photo of any Civil Engineering numerical problem to get a complete step-by-step exam-ready solution referencing IS/IRC codes."),
 }
 
+
+SEO_CONTENT = {
+    "beam-calculator": {
+        "h1": "Free Beam SFD, BMD & Deflection Calculator (IS 456:2000)",
+        "code": "IS 456:2000 (Cl. 23, 26.5, 40)",
+        "intro": "Calculate support reactions, Shear Force Diagram (SFD), Bending Moment Diagram (BMD), deflection, flexural steel Ast, and 2-legged stirrup spacing for Simply Supported, Cantilever, Fixed-Fixed, and Propped Cantilever beams in one workspace.",
+        "formulas": [
+            "Simply Supported UDL: R_A = R_B = wL / 2, M_max = wL² / 8",
+            "Factored Bending Moment: M_u = 1.5 × M_max (Limit State Method)",
+            "Limiting Moment (Fe500): M_u,lim = 0.133 · f_ck · b · d²",
+            "Nominal Shear Stress: τ_v = V_u / (b · d)  ≤  τ_c,max (IS 456 Table 20)",
+        ],
+        "example_title": "Worked Example: 6 m Simply Supported Beam (UDL 20 kN/m, M25 / Fe500)",
+        "example_steps": [
+            "Given: Span L = 6.0 m, service UDL w = 20 kN/m, b = 300 mm, effective depth d = 450 mm, M25 concrete, Fe500 steel.",
+            "Step 1 — Support Reactions: R_A = R_B = (20 × 6) / 2 = 60.0 kN.",
+            "Step 2 — Maximum Service Moment: M_max = (20 × 6²) / 8 = 90.0 kN·m.",
+            "Step 3 — Factored Moment: M_u = 1.5 × 90.0 = 135.0 kN·m.",
+            "Step 4 — Limiting Moment Check: M_u,lim = 0.133 × 25 × 300 × 450² / 10⁶ = 201.99 kN·m > 135.0 kN·m → Singly reinforced section OK.",
+        ],
+        "faqs": [
+            ("How do I draw SFD and BMD for a simply supported beam?", "Enter your span L, add point loads or UDL/UVL, toggle Self-Weight if needed, and click Solve. BeamLab Pro plots exact interactive SFD and BMD diagrams with key max values."),
+            ("Which IS 456 clause is used for shear stirrups?", "Nominal shear stress τ_v = V_u/(bd) is checked against τ_c (Table 19) and τ_c,max (Table 20), and stirrup spacing follows IS 456:2000 Cl. 40.4."),
+            ("Does this beam calculator generate exam steps?", "Yes. Click Generate Full Step-by-Step Calculation Sheet at the bottom of the tool to copy or print a formatted answer sheet with assumptions."),
+            ("Is the beam calculator free for students?", "Yes, all 27 tools on BeamLab Pro are free to use online with no ads."),
+        ],
+        "related": [
+            ("one-way-slab-calculator", "One-Way Slab Design (IS 456)"),
+            ("rcc-column-calculator", "RCC Column Design (Cl. 39.3)"),
+            ("bbs-steel-weight-calculator", "BBS & Steel Weight (D²L/162)"),
+        ],
+    },
+    "one-way-slab-calculator": {
+        "h1": "One-Way RCC Slab Design Calculator (IS 456:2000)",
+        "code": "IS 456:2000 (Cl. 23.2, 24, 26.5.2)",
+        "intro": "Design a 1 m wide strip of one-way simply supported or continuous RCC slab per IS 456:2000. Get slab thickness check, factored load, main reinforcement spacing, distribution steel, and deflection check in seconds.",
+        "formulas": [
+            "One-Way Condition: l_y / l_x ≥ 2.0",
+            "Effective Depth: d = D − clear cover − (φ / 2)",
+            "Factored Design Load: w_u = 1.5 × (Dead Load + Live Load + Floor Finish)",
+            "Minimum Steel (Fe415 / Fe500): A_st,min = 0.12% of gross area (b × D)",
+        ],
+        "example_title": "Worked Example: 3.5 m One-Way Slab (LL 3 kN/m², FF 1 kN/m², M25 / Fe500)",
+        "example_steps": [
+            "Given: Clear span L = 3.5 m, total thickness D = 150 mm, cover = 20 mm, bar φ = 10 mm → effective depth d = 150 − 20 − 5 = 125 mm.",
+            "Step 1 — Loads per m²: Self-weight DL = 0.15 × 25 = 3.75 kN/m². Total service load w = 3.75 + 3.0 + 1.0 = 7.75 kN/m².",
+            "Step 2 — Factored Load & Moment: w_u = 1.5 × 7.75 = 11.63 kN/m². M_u = w_u L² / 8 = 11.625 × 3.5² / 8 = 17.80 kN·m.",
+            "Step 3 — Main Steel Area: Solving IS 456 Annex G flexure equation gives A_st,req = 327.5 mm²/m (> A_st,min = 180 mm²/m).",
+            "Step 4 — Spacing: Using 10 mm φ bars (78.54 mm² each), spacing = (78.54 / 327.5) × 1000 = 239.8 mm → provide 10 mm φ @ 230 mm c/c.",
+        ],
+        "faqs": [
+            ("When is a slab designed as a one-way slab?", "When the ratio of longer span to shorter span (l_y / l_x) is greater than or equal to 2.0, bending takes place primarily along the shorter span."),
+            ("What is the minimum steel required in an RCC slab?", "As per IS 456:2000 Cl. 26.5.2.1, minimum steel is 0.12% of total cross-sectional area for HYSD bars (Fe415/Fe500) and 0.15% for mild steel (Fe250)."),
+            ("What is the maximum spacing allowed for main bars in a slab?", "Main reinforcement spacing must not exceed 3d or 300 mm, whichever is smaller."),
+            ("Can I also calculate a two-way slab?", "Yes. Open the Two-Way Slab Design calculator for IS 456 Table 26 moment coefficients (α_x, α_y)."),
+        ],
+        "related": [
+            ("two-way-slab-calculator", "Two-Way Slab Design (Table 26)"),
+            ("beam-calculator", "Beam SFD, BMD & Deflection"),
+            ("staircase-calculator", "Dog-Legged Staircase Design"),
+        ],
+    },
+    "rcc-column-calculator": {
+        "h1": "RCC Column Design Calculator (IS 456:2000 Cl. 39.3)",
+        "code": "IS 456:2000 (Cl. 25.1, 25.4, 26.5.3, 39.3)",
+        "intro": "Design short axially loaded rectangular or circular RCC columns as per IS 456:2000 Cl. 39.3. Instantly check slenderness ratio (l_e/D < 12), minimum eccentricity e_min, required longitudinal steel A_sc, and lateral tie spacing.",
+        "formulas": [
+            "Short Column Check: l_e / D < 12 (and l_e / b < 12)",
+            "Minimum Eccentricity: e_min = max(L / 500 + D / 30, 20 mm) ≤ 0.05 D",
+            "Axial Load Capacity: P_u = 0.4 · f_ck · A_c + 0.67 · f_y · A_sc",
+            "Longitudinal Steel Limits: 0.8% ≤ p_t ≤ 6% of gross area A_g (4% practical lap limit)",
+        ],
+        "example_title": "Worked Example: 300×400 mm Short RCC Column (P_u = 1600 kN, M25 / Fe500)",
+        "example_steps": [
+            "Given: Gross area A_g = 300 × 400 = 120,000 mm², P_u = 1600 kN, M25 (f_ck = 25 MPa), Fe500 (f_y = 500 MPa).",
+            "Step 1 — Steel Formula: P_u = 0.4 f_ck (A_g − A_sc) + 0.67 f_y A_sc.",
+            "Step 2 — Concrete Contribution: 0.4 × 25 × 120,000 = 1,200,000 N (1200 kN).",
+            "Step 3 — Required Steel: A_sc = (1,600,000 − 1,200,000) / (0.67×500 − 0.4×25) = 400,000 / 325 = 1230.8 mm².",
+            "Step 4 — Minimum Check & Bars: A_sc,min = 0.008 × 120,000 = 960 mm² (< 1230.8 mm²). Provide 4–20 mm φ bars (1256.6 mm²) with 8 mm lateral ties @ 300 mm c/c.",
+        ],
+        "faqs": [
+            ("What is the minimum number of bars in an RCC column?", "As per IS 456:2000 Cl. 26.5.3.1, a rectangular column needs at least 4 longitudinal bars and a circular column needs at least 6 bars."),
+            ("When can we use the Cl. 39.3 short column equation?", "When slenderness ratio l_e/D is less than 12 in both axes and minimum eccentricity e_min does not exceed 0.05 times the lateral dimension."),
+            ("How is lateral tie spacing decided?", "Pitch of lateral ties is the least of: (a) least lateral dimension of column, (b) 16 × smallest longitudinal bar diameter, or (c) 300 mm."),
+            ("What if I have biaxial bending on the column?", "Use the Retaining Wall & Load Combos panel (SP 16 biaxial interaction check) for combined P_u, M_ux, and M_uy."),
+        ],
+        "related": [
+            ("footing-calculator", "Isolated Footing Size Calculator"),
+            ("beam-calculator", "Beam SFD, BMD & Deflection"),
+            ("retaining-wall-load-combos", "Biaxial Column & Load Combos"),
+        ],
+    },
+    "concrete-mix-calculator": {
+        "h1": "Concrete Mix Design Calculator — M25, M20, M15 (IS 10262:2019)",
+        "code": "IS 10262:2019 & IS 456:2000 Table 5",
+        "intro": "Calculate cement bags, water, fine aggregate (sand), coarse aggregate, and mix ratio per cubic metre for nominal mixes (M15, M20) and absolute-volume design mixes (M25 and above) following IS 10262:2019.",
+        "formulas": [
+            "Target Mean Strength: f'_ck = max(f_ck + 1.65 · S, f_ck + X) (IS 10262 Table 2)",
+            "Cement Content: C = Water Content / (w/c ratio), bounded by IS 456 min/max limits",
+            "Absolute Volume Method: V_cement + V_water + V_admixture + V_agg = 1.0 − V_air",
+            "Cement Bags: Total Cement (kg) / 50 kg per bag",
+        ],
+        "example_title": "Worked Example: M25 Design Mix Starting Steps (IS 10262:2019)",
+        "example_steps": [
+            "Given: Grade M25 (f_ck = 25 MPa, S = 4 MPa, X = 5.5 MPa), w/c ratio = 0.45, 20 mm angular aggregate, slump = 50 mm.",
+            "Step 1 — Target Mean Strength: f'_ck = max(25 + 1.65×4, 25 + 5.5) = 31.60 MPa.",
+            "Step 2 — Water Content: From IS 10262 Table 4 for 20 mm nominal maximum aggregate at 50 mm slump, water = 186 L/m³.",
+            "Step 3 — Cement Content: C = 186 / 0.45 = 413.3 kg/m³ → adopt 413 kg/m³ (within 300–450 kg/m³ limits).",
+            "Step 4 — Bags per m³: 413.3 / 50 ≈ 8.27 bags/m³ (adjust water further if superplasticizer admixture is used).",
+        ],
+        "faqs": [
+            ("What is the nominal ratio for M20 and M15 concrete?", "M15 nominal mix is 1 : 2 : 4 and M20 nominal mix is 1 : 1.5 : 3 (cement : sand : coarse aggregate by volume)."),
+            ("Why is M25 usually designed by IS 10262 instead of nominal ratio?", "For structural durability and strength consistency above M20, IS 456 recommends design mix proportions using target mean strength and absolute volume."),
+            ("What is the weight of one standard cement bag in India?", "One standard bag of cement weighs 50 kg (volume ≈ 0.0347 m³ or 1.226 CFT)."),
+            ("Does this calculator account for sand zone and slump?", "Yes. Select IS 383 sand zone (I–IV), target slump, exposure condition, and admixture water reduction percentage."),
+        ],
+        "related": [
+            ("concrete-lab", "Concrete Tech Lab (Sieve & NDT)"),
+            ("estimation-boq", "Building Estimate & BOQ"),
+            ("brick-plaster-calculator", "Brickwork & Plaster Estimator"),
+        ],
+    },
+    "estimation-boq": {
+        "h1": "Building Quantity Estimate, BOQ & Abstract of Cost (IS 1200)",
+        "code": "IS 1200 (Methods of Measurement)",
+        "intro": "Generate a preliminary single-storey building quantity estimate with earthwork, PCC bed, brickwork, RCC slab, steel weight, plastering, flooring, BOQ rates, and Abstract of Cost — plus septic tank, road, drain, and reservoir calculators.",
+        "formulas": [
+            "Center-Line Wall Length (rectangular room): L_cl = 2 × [(L + t) + (W + t)]",
+            "Brickwork Volume: V = L_cl × wall thickness × height − opening volume",
+            "Standard Modular Bricks: ≈ 500 bricks per m³ of brickwork",
+            "Slab Steel Thumb Rule (preliminary): ≈ 85 kg per m³ of RCC slab",
+        ],
+        "example_title": "Worked Example: 4 m × 3 m Room Superstructure Brickwork",
+        "example_steps": [
+            "Given: Internal room size 4.0 m × 3.0 m, wall thickness t = 0.23 m (9 inch), wall height = 3.0 m (before door/window deductions).",
+            "Step 1 — Center-Line Length: L_cl = 2 × [(4.0 + 0.23) + (3.0 + 0.23)] = 2 × 7.46 = 14.92 m.",
+            "Step 2 — Gross Brickwork Volume: V = 14.92 × 0.23 × 3.0 = 10.29 m³.",
+            "Step 3 — Estimated Bricks: 10.29 × 500 ≈ 5,147 modular bricks (deduct exact door/window openings before ordering).",
+        ],
+        "faqs": [
+            ("What does BOQ stand for in Civil Engineering?", "BOQ stands for Bill of Quantities — an itemized table listing every work description, measured quantity, unit, rate, and total amount."),
+            ("How many bricks are required in 1 m³ of brickwork?", "For standard modular bricks (190×90×90 mm with 10 mm mortar joint), approximately 500 bricks are needed per m³."),
+            ("Can I export the BOQ table for my assignment or sheet?", "Yes. Click Generate Full Step-by-Step Calculation Sheet to copy or print the formatted BOQ and Abstract of Cost."),
+            ("Are septic tank and road estimates included?", "Yes, switch sub-tabs inside the Estimation & BOQ studio for septic tank, surface drain, roadwork, and underground reservoir sizing."),
+        ],
+        "related": [
+            ("brick-plaster-calculator", "Brickwork & Plaster Material"),
+            ("concrete-mix-calculator", "Concrete Mix Estimator (M15–M25)"),
+            ("excavation-earthwork-calculator", "Excavation & Earthwork Volume"),
+        ],
+    },
+}
+
 BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://beamlab-pro.onrender.com").rstrip("/")
 
 
@@ -771,17 +924,45 @@ def _render_portal(slug=None):
     if slug and slug in SEO_TOOLS:
         panel, title, desc = SEO_TOOLS[slug]
         canonical = f"{BASE_URL}/{slug}"
+        seo_data = SEO_CONTENT.get(slug)
     else:
         panel = ""
-        title = "BeamLab Pro — Free Civil Engineering Calculators (IS 456:2000)"
-        desc = "16 free IS 456:2000, IS 1893 & IS 875 Civil Engineering calculators for Beam SFD/BMD, Column, Slab, Retaining Wall, BBS & Site Estimation."
+        title = "BeamLab Pro — 27 Free Civil Engineering Calculators & AI Solver (IS 456 / IS 800 / IRC:73)"
+        desc = "27 free IS 456:2000, IS 800:2007, IS 1893, IS 875, IS 10262 & IRC:73 Civil Engineering calculators plus Gemini AI Photo-to-Exam-Solution solver."
         canonical = f"{BASE_URL}/"
+        seo_data = None
+    graph = [
+        {
+            "@type": "WebApplication",
+            "name": title.split("|")[0].strip(),
+            "url": canonical,
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web",
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+            "description": desc,
+        }
+    ]
+    if seo_data and seo_data.get("faqs"):
+        graph.append({
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": q,
+                    "acceptedAnswer": {"@type": "Answer", "text": a},
+                }
+                for q, a in seo_data["faqs"]
+            ],
+        })
+    seo_jsonld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
     return render_template(
         "index.html",
         seo_title=title,
         seo_description=desc,
         seo_canonical=canonical,
         initial_tool=panel,
+        seo_data=seo_data,
+        seo_jsonld=seo_jsonld,
     )
 
 
@@ -1517,7 +1698,7 @@ def ai_solve_photo():
             "error": "AI Photo Solver is not configured yet. Add GEMINI_API_KEY in Render Environment Variables (free key from Google AI Studio) and redeploy."
         }), 503
 
-    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
     subject = (request.form.get("subject") or "Auto-Detect").strip()[:60]
     hint = (request.form.get("hint") or "").strip()[:500]
     file = request.files.get("image")
