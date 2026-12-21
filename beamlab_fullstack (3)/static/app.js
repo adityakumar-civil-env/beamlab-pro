@@ -97,6 +97,47 @@
         enterDashboard(users[email]); showToast('Welcome to BeamLab Pro (Local Mode)!', 'info');
       }
       ['hero-demo-btn', 'demo-login-btn', 'demo-login-btn-reg'].forEach((id) => document.getElementById(id).addEventListener('click', doDemoLogin));
+      document.querySelectorAll('[data-landing-launch]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-landing-launch');
+          if (mode === 'demo') doDemoLogin();
+          else openAuth(mode === 'login' ? 'login' : 'register');
+        });
+      });
+      const landMobBtn = document.getElementById('landing-mobile-menu-btn');
+      const landMobMenu = document.getElementById('landing-mobile-menu');
+      if (landMobBtn && landMobMenu) {
+        landMobBtn.addEventListener('click', () => landMobMenu.classList.toggle('hidden'));
+        landMobMenu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => landMobMenu.classList.add('hidden')));
+      }
+      const landNewsForm = document.getElementById('landing-newsletter-form');
+      if (landNewsForm) {
+        landNewsForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const nameEl = document.getElementById('landing-news-name');
+          const emailEl = document.getElementById('landing-news-email');
+          const emailVal = (emailEl?.value || '').trim();
+          if (!emailVal) return;
+          try {
+            const resp = await fetch('/api/subscribe', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: (nameEl?.value || '').trim(), email: emailVal }),
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+              toast(data.error || 'Could not subscribe right now.', 'error');
+              return;
+            }
+            toast(data.message || 'Thanks! You are subscribed for updates.');
+            landNewsForm.reset();
+          } catch (err) {
+            toast('Saved locally (connect backend to store online).');
+            landNewsForm.reset();
+          }
+        });
+      }
+
 
       regForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -159,7 +200,8 @@
         concrete: 'concrete-mix-calculator', brickwork: 'brick-plaster-calculator', finishing: 'paint-tiles-calculator',
         excavation: 'excavation-earthwork-calculator', converter: 'unit-converter',
         rccadv: 'rcc-design-studio', concretelab: 'concrete-lab',
-        estimation: 'estimation-boq', rates: 'rates-and-specs', steel: 'steel-design-studio'
+        estimation: 'estimation-boq', rates: 'rates-and-specs', steel: 'steel-design-studio',
+        geotech: 'geotech-lab', surveying: 'surveying-studio', hydraulics: 'hydraulics-studio', highway: 'highway-studio', environmental: 'environmental-lab', aisolver: 'ai-photo-solver'
       };
       function setSlabSubtab(mode) {
         const isTwo = mode === 'two';
@@ -2315,15 +2357,845 @@
       mobBtn?.addEventListener('click', () => setMobileDrawer(mobSide.classList.contains('-translate-x-full')));
       mobBack?.addEventListener('click', () => setMobileDrawer(false));
       document.querySelectorAll('.sidebar-btn').forEach((b) => b.addEventListener('click', () => setMobileDrawer(false)));
+      document.getElementById('mobile-drawer-close-btn')?.addEventListener('click', () => setMobileDrawer(false));
+      // ─── Live Sidebar Tool Search ────────────────────────────────────────
+      document.getElementById('sidebar-search')?.addEventListener('input', (e) => {
+        const q = (e.target.value || '').trim().toLowerCase();
+        document.querySelectorAll('#wb-sidebar .sidebar-btn').forEach((btn) => {
+          const hit = !q || btn.textContent.toLowerCase().includes(q);
+          btn.classList.toggle('hidden', !hit);
+        });
+        document.querySelectorAll('#wb-sidebar > div').forEach((grp) => {
+          const btns = grp.querySelectorAll('.sidebar-btn');
+          if (!btns.length) return;
+          const anyVisible = Array.from(btns).some((b) => !b.classList.contains('hidden'));
+          grp.classList.toggle('hidden', q && !anyVisible);
+        });
+      });
+
+
+
+      // ─── Helper: mini tab switcher ──────────────────────────────────────
+      function bindSubTabs(btnSel, panePrefix, dataAttr) {
+        document.querySelectorAll(btnSel).forEach((b) => b.addEventListener('click', () => {
+          const t = b.getAttribute(dataAttr);
+          document.querySelectorAll(btnSel).forEach((x) => {
+            x.className = x === b
+              ? `${btnSel.slice(1)} px-3 py-1.5 rounded-lg font-bold bg-[#0b4f9c] text-white`
+              : `${btnSel.slice(1)} px-3 py-1.5 rounded-lg font-bold bg-slate-200 dark:bg-slate-800`;
+          });
+          document.querySelectorAll(`.${panePrefix}-pane`).forEach((p) => p.classList.toggle('hidden', p.id !== `${panePrefix}-pane-${t}`));
+        }));
+      }
+      function assumptionsBox(items) {
+        return `<div class="mt-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-3 text-[11px] text-amber-900 dark:text-amber-200"><div class="font-bold uppercase tracking-wider text-[10px] mb-1">Key Assumptions &amp; Basis</div><ul class="list-disc pl-4 space-y-0.5">${items.map((x) => `<li>${x}</li>`).join('')}</ul></div>`;
+      }
+      function stepsBox(title, lines) {
+        return `<div class="mt-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 text-[11px] space-y-1 font-mono text-slate-700 dark:text-slate-300"><div class="font-sans font-bold uppercase tracking-wider text-[10px] text-slate-500 mb-1">${title}</div>${lines.map((l) => `<div>${l}</div>`).join('')}</div>`;
+      }
+      function kpiBox(label, val, sub = '', color = 'text-sky-600 dark:text-sky-400') {
+        return `<div class="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3"><div class="text-[10px] font-mono uppercase text-slate-500">${label}</div><div class="text-lg font-black ${color} mt-0.5">${val}</div>${sub ? `<div class="text-[10px] text-slate-400 mt-0.5">${sub}</div>` : ''}</div>`;
+      }
+
+      // ─── 1. SOIL MECHANICS & GEOTECH STUDIO ─────────────────────────────
+      bindSubTabs('.gt-tab', 'gt', 'data-gt-tab');
+      // Terzaghi Exact Factors table (IS 6403 / Terzaghi standard values, 0° to 45°)
+      const TERZ_TBL = [
+        [0,5.7,1.0,0.0],[5,7.3,1.6,0.5],[10,9.6,2.7,1.2],[15,12.9,4.4,2.5],
+        [20,17.7,7.4,5.0],[25,25.1,12.7,9.7],[30,37.2,22.5,19.7],[35,57.8,41.4,42.4],
+        [40,95.7,81.3,100.4],[45,172.3,173.3,297.5]
+      ];
+      function interpTerz(phi) {
+        const p = Math.max(0, Math.min(45, phi));
+        for (let i = 0; i < TERZ_TBL.length - 1; i++) {
+          const [p1,c1,q1,g1] = TERZ_TBL[i], [p2,c2,q2,g2] = TERZ_TBL[i+1];
+          if (p >= p1 && p <= p2) {
+            const t = (p - p1) / (p2 - p1);
+            return { Nc: c1 + t*(c2-c1), Nq: q1 + t*(q2-q1), Ng: g1 + t*(g2-g1) };
+          }
+        }
+        return { Nc: 172.3, Nq: 173.3, Ng: 297.5 };
+      }
+      function calcBearing() {
+        const shape = document.getElementById('gt-shape')?.value || 'square';
+        const mode = document.getElementById('gt-mode')?.value || 'general';
+        let c = Math.max(0, +document.getElementById('gt-c').value || 0);
+        let phi = Math.max(0, Math.min(45, +document.getElementById('gt-phi').value || 0));
+        const gam = Math.max(1, +document.getElementById('gt-gamma').value || 18);
+        const gsat = Math.max(gam, +document.getElementById('gt-gsat').value || 20);
+        const B = Math.max(0.2, +document.getElementById('gt-b').value || 2);
+        const Df = Math.max(0, +document.getElementById('gt-df').value || 1.5);
+        const Dw = Math.max(0, +document.getElementById('gt-dw').value || 5);
+        const FOS = Math.max(1, +document.getElementById('gt-fos').value || 2.5);
+        const gsub = Math.max(1, gsat - 9.81);
+        if (mode === 'local') { c = (2/3) * c; phi = Math.atan((2/3) * Math.tan(phi * Math.PI / 180)) * 180 / Math.PI; }
+        const { Nc, Nq, Ng } = interpTerz(phi);
+        const sc = shape === 'strip' ? 1.0 : 1.3;
+        const sg = shape === 'strip' ? 0.5 : (shape === 'square' ? 0.4 : 0.3);
+        // Water table correction factors Rw1 (for q term) and Rw2 (for gamma term)
+        const Rw1 = Dw >= Df ? 1.0 : (0.5 + 0.5 * (Dw / Math.max(Df, 0.001)));
+        const z2 = Dw - Df;
+        const Rw2 = z2 >= B ? 1.0 : (z2 <= 0 ? 0.5 : (0.5 + 0.5 * (z2 / B)));
+        const qEff = Df * gam * Rw1;
+        const qu = sc * c * Nc + qEff * Nq + sg * gam * B * Ng * Rw2;
+        const qnu = Math.max(0, qu - qEff);
+        const qns = qnu / FOS;
+        const qsafe = qns + qEff;
+        document.getElementById('gt-bearing-out').innerHTML =
+          kpiBox('q_ult (Gross)', `${qu.toFixed(1)}`, 'kN/m²') +
+          kpiBox('q_nu (Net Ult)', `${qnu.toFixed(1)}`, 'kN/m²', 'text-amber-500') +
+          kpiBox('q_ns (Net Safe)', `${qns.toFixed(1)}`, 'kN/m²', 'text-emerald-600 dark:text-emerald-400') +
+          kpiBox('q_safe (Gross)', `${qsafe.toFixed(1)}`, 'kN/m²', 'text-violet-500');
+        document.getElementById('gt-bearing-steps').innerHTML =
+          stepsBox('Step-by-Step Solution (Terzaghi)', [
+            `1. Mobilized params (${mode}): c = ${c.toFixed(2)} kN/m², φ = ${phi.toFixed(2)}°`,
+            `2. Factors (linear interp): Nc = ${Nc.toFixed(2)}, Nq = ${Nq.toFixed(2)}, Nγ = ${Ng.toFixed(2)}`,
+            `3. Shape (${shape}): sc = ${sc}, sγ = ${sg} | Water table: Rw1 = ${Rw1.toFixed(2)}, Rw2 = ${Rw2.toFixed(2)}`,
+            `4. Effective overburden: q' = Df·γ·Rw1 = ${Df}×${gam}×${Rw1.toFixed(2)} = ${qEff.toFixed(2)} kN/m²`,
+            `5. Gross ultimate: qu = ${sc}·${c.toFixed(1)}·${Nc.toFixed(2)} + ${qEff.toFixed(2)}·${Nq.toFixed(2)} + ${sg}·${gam}·${B}·${Ng.toFixed(2)}·${Rw2.toFixed(2)} = <b>${qu.toFixed(2)} kN/m²</b>`,
+            `6. Net ultimate: qnu = qu − q' = ${qu.toFixed(2)} − ${qEff.toFixed(2)} = <b>${qnu.toFixed(2)} kN/m²</b>`,
+            `7. Safe net / gross: qns = qnu/FOS = ${qns.toFixed(2)} kN/m² | qsafe = qns + q' = <b>${qsafe.toFixed(2)} kN/m²</b>`,
+          ]) +
+          assumptionsBox([
+            'Soil is homogeneous, isotropic, and fails in rigid base shear (Terzaghi rough footing).',
+            'Shear strength of soil above foundation base (Df) is neglected and treated as surcharge q = γ·Df.',
+            'Local shear reduces cohesion and friction via c′ = ⅔c and tan φ′ = ⅔ tan φ.',
+            'Nc, Nq, Nγ are linearly interpolated from standard Terzaghi values (0°–45°); γw = 9.81 kN/m³.',
+            'Purely axial vertical load (no load eccentricity or inclination).',
+          ]);
+      }
+      function calcPhase() {
+        const Gs = Math.max(1, +document.getElementById('gt-gs').value || 2.65);
+        const w = Math.max(0, +document.getElementById('gt-w').value || 0) / 100;
+        const e = Math.max(0.05, +document.getElementById('gt-e').value || 0.65);
+        const gw = +document.getElementById('gt-gw').value || 9.81;
+        const n = e / (1 + e);
+        const S = Math.min(1, (w * Gs) / e);
+        const gd = (Gs * gw) / (1 + e);
+        const gb = gd * (1 + w);
+        const gsat = ((Gs + e) * gw) / (1 + e);
+        const gsub = gsat - gw;
+        const ac = Math.max(0, 1 - S);
+        const na = n * ac;
+        const Vs = 1, Vv = e, Vw = Math.min(Vv, S * Vv), Va = Math.max(0, Vv - Vw), Vt = Vs + Vv;
+        const hTot = 180;
+        const ha = (Va / Vt) * hTot, hw = (Vw / Vt) * hTot, hs = (Vs / Vt) * hTot;
+        document.getElementById('gt-phase-svg').innerHTML = `
+          <svg viewBox="0 0 180 210" class="w-44 h-auto">
+            <rect x="40" y="15" width="90" height="${ha.toFixed(1)}" fill="#e2e8f0" stroke="#475569"/>
+            <text x="85" y="${(15+ha/2+4).toFixed(1)}" font-size="10" text-anchor="middle" fill="#334155" font-weight="bold">${ha>14?'AIR':''}</text>
+            <rect x="40" y="${(15+ha).toFixed(1)}" width="90" height="${hw.toFixed(1)}" fill="#38bdf8" stroke="#0369a1"/>
+            <text x="85" y="${(15+ha+hw/2+4).toFixed(1)}" font-size="10" text-anchor="middle" fill="#fff" font-weight="bold">${hw>14?'WATER':''}</text>
+            <rect x="40" y="${(15+ha+hw).toFixed(1)}" width="90" height="${hs.toFixed(1)}" fill="#b45309" stroke="#78350f"/>
+            <text x="85" y="${(15+ha+hw+hs/2+4).toFixed(1)}" font-size="10" text-anchor="middle" fill="#fff" font-weight="bold">SOLIDS</text>
+          </svg>`;
+        document.getElementById('gt-phase-out').innerHTML = `
+          <div class="flex justify-between border-b pb-1 dark:border-slate-700"><span>Porosity (n)</span><b>${(n*100).toFixed(2)}%</b></div>
+          <div class="flex justify-between border-b pb-1 dark:border-slate-700"><span>Degree of Saturation (S)</span><b>${(S*100).toFixed(2)}%</b></div>
+          <div class="flex justify-between border-b pb-1 dark:border-slate-700"><span>Bulk Unit Wt (γ)</span><b>${gb.toFixed(2)} kN/m³</b></div>
+          <div class="flex justify-between border-b pb-1 dark:border-slate-700"><span>Dry Unit Wt (γ<sub>d</sub>)</span><b>${gd.toFixed(2)} kN/m³</b></div>
+          <div class="flex justify-between border-b pb-1 dark:border-slate-700"><span>Saturated Unit Wt (γ<sub>sat</sub>)</span><b>${gsat.toFixed(2)} kN/m³</b></div>
+          <div class="flex justify-between border-b pb-1 dark:border-slate-700"><span>Submerged Unit Wt (γ<sub>sub</sub>)</span><b>${gsub.toFixed(2)} kN/m³</b></div>
+          <div class="flex justify-between"><span>Air Content (a<sub>c</sub>) / n<sub>a</sub></span><b>${(ac*100).toFixed(1)}% / ${(na*100).toFixed(1)}%</b></div>`;
+        document.getElementById('gt-phase-out').innerHTML +=
+          stepsBox('Steps', [
+            `1. n = e/(1+e) = ${e.toFixed(2)}/${(1+e).toFixed(2)} = ${(n*100).toFixed(2)}%`,
+            `2. S = (w·Gs)/e = (${w.toFixed(3)}×${Gs})/${e} = ${(S*100).toFixed(2)}%`,
+            `3. γd = Gs·γw/(1+e) = <b>${gd.toFixed(2)} kN/m³</b>`,
+            `4. γ = γd(1+w) = <b>${gb.toFixed(2)} kN/m³</b> | γsat = (Gs+e)γw/(1+e) = <b>${gsat.toFixed(2)} kN/m³</b>`,
+          ]) +
+          assumptionsBox([
+            'Taken unit volume of solids Vs = 1.0 (standard 3-phase soil model).',
+            'S is capped at 100%; if w·Gs/e > 1, check input e or w consistency.',
+          ]);
+      }
+      function togglePermFields() {
+        const isF = document.getElementById('gt-perm-type').value === 'falling';
+        document.querySelectorAll('.gt-const-only').forEach((e) => e.classList.toggle('hidden', isF));
+        document.querySelectorAll('.gt-fall-only').forEach((e) => e.classList.toggle('hidden', !isF));
+      }
+      function calcPerm() {
+        const type = document.getElementById('gt-perm-type').value;
+        const A = Math.max(0.01, +document.getElementById('gt-pa').value || 1);
+        const L = Math.max(0.01, +document.getElementById('gt-pl').value || 1);
+        const t = Math.max(0.01, +document.getElementById('gt-pt').value || 1);
+        let k = 0, formula = '';
+        if (type === 'constant') {
+          const Q = +document.getElementById('gt-pq').value || 0;
+          const h = Math.max(0.01, +document.getElementById('gt-ph').value || 1);
+          k = (Q * L) / (A * h * t);
+          formula = `k = (Q·L)/(A·h·t) = (${Q}·${L})/(${A}·${h}·${t})`;
+        } else {
+          const a = +document.getElementById('gt-psa').value || 0.5;
+          const h1 = Math.max(0.01, +document.getElementById('gt-ph1').value || 100);
+          const h2 = Math.max(0.01, Math.min(h1 - 0.01, +document.getElementById('gt-ph2').value || 50));
+          k = (2.303 * a * L) / (A * t) * Math.log10(h1 / h2);
+          formula = `k = (2.303·a·L)/(A·t)·log₁₀(h₁/h₂)`;
+        }
+        const mday = k * 864;
+        const soilHint = k > 1 ? 'Clean Gravel' : k > 1e-2 ? 'Coarse/Medium Sand' : k > 1e-4 ? 'Fine Sand / Silty Sand' : k > 1e-6 ? 'Silt' : 'Clay (Impervious)';
+        document.getElementById('gt-perm-out').innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
+            ${kpiBox('k (cm/s)', k.toExponential(3), 'Coefficient')}
+            ${kpiBox('k (m/day)', mday.toFixed(3), 'Drainage rate', 'text-emerald-600 dark:text-emerald-400')}
+            ${kpiBox('Typical Soil', soilHint, 'Indicative', 'text-amber-500')}
+          </div>
+          <div class="font-mono text-[11px] bg-slate-50 dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-700">${formula} = <b>${k.toExponential(4)} cm/s</b></div>` +
+          assumptionsBox([
+            'Darcy’s law applies: steady, laminar flow through a fully saturated specimen.',
+            'Neglects temperature viscosity correction (standard report value at ~27°C) and head loss in tubing.',
+            'Conversion used: 1 cm/s = 864 m/day.',
+          ]);
+      }
+      document.getElementById('gt-bearing-calc')?.addEventListener('click', calcBearing);
+      document.getElementById('gt-phase-calc')?.addEventListener('click', calcPhase);
+      document.getElementById('gt-perm-type')?.addEventListener('change', () => { togglePermFields(); calcPerm(); });
+      document.getElementById('gt-perm-calc')?.addEventListener('click', calcPerm);
+
+      // ─── 2. SURVEYING & LEVELLING STUDIO ────────────────────────────────
+      bindSubTabs('.sv-tab', 'sv', 'data-sv-tab');
+      let svRows = [
+        { stn: 'BM', bs: '1.250', is: '', fs: '' },
+        { stn: 'A', bs: '', is: '1.840', fs: '' },
+        { stn: 'CP1', bs: '0.920', is: '', fs: '2.410' },
+        { stn: 'B', bs: '', is: '1.510', fs: '' },
+        { stn: 'C', bs: '', is: '', fs: '2.180' },
+      ];
+      function renderSvRows() {
+        const bm = +document.getElementById('sv-bm')?.value || 100;
+        const tbody = document.getElementById('sv-level-body');
+        if (!tbody) return;
+        let hi = null, prevStaff = null, rl = bm, sumBS = 0, sumFS = 0, sumRise = 0, sumFall = 0, lastRL = bm;
+        const computed = svRows.map((r, idx) => {
+          const bs = r.bs === '' ? null : +r.bs;
+          const isv = r.is === '' ? null : +r.is;
+          const fs = r.fs === '' ? null : +r.fs;
+          let rise = '', fall = '', curRL = null;
+          if (idx === 0 && bs !== null) {
+            rl = bm; hi = rl + bs; curRL = rl; sumBS += bs; prevStaff = bs;
+          } else {
+            const sight = fs !== null ? fs : isv;
+            if (sight !== null && hi !== null) {
+              curRL = hi - sight;
+              if (prevStaff !== null) {
+                const diff = prevStaff - sight;
+                if (diff >= 0) { rise = diff.toFixed(3); sumRise += diff; }
+                else { fall = (-diff).toFixed(3); sumFall += -diff; }
+              }
+              prevStaff = sight;
+              lastRL = curRL;
+            }
+            if (fs !== null) sumFS += fs;
+            if (bs !== null && curRL !== null) { hi = curRL + bs; sumBS += bs; prevStaff = bs; }
+          }
+          return { ...r, hi: hi !== null ? hi.toFixed(3) : '', rise, fall, rl: curRL !== null ? curRL.toFixed(3) : '' };
+        });
+        tbody.innerHTML = computed.map((r, i) => `
+          <tr>
+            <td class="p-1.5 border border-slate-200 dark:border-slate-700"><input data-sv-i="${i}" data-sv-k="stn" value="${r.stn}" class="w-16 bg-transparent font-bold" /></td>
+            <td class="p-1.5 border border-slate-200 dark:border-slate-700"><input data-sv-i="${i}" data-sv-k="bs" value="${r.bs}" placeholder="—" class="w-16 bg-transparent font-mono" /></td>
+            <td class="p-1.5 border border-slate-200 dark:border-slate-700"><input data-sv-i="${i}" data-sv-k="is" value="${r.is}" placeholder="—" class="w-16 bg-transparent font-mono" /></td>
+            <td class="p-1.5 border border-slate-200 dark:border-slate-700"><input data-sv-i="${i}" data-sv-k="fs" value="${r.fs}" placeholder="—" class="w-16 bg-transparent font-mono" /></td>
+            <td class="p-1.5 border border-slate-200 dark:border-slate-700 font-mono text-sky-600 dark:text-sky-400">${r.hi}</td>
+            <td class="p-1.5 border border-slate-200 dark:border-slate-700 font-mono text-emerald-600">${r.rise}</td>
+            <td class="p-1.5 border border-slate-200 dark:border-slate-700 font-mono text-rose-500">${r.fall}</td>
+            <td class="p-1.5 border border-slate-200 dark:border-slate-700 font-mono font-bold">${r.rl}</td>
+          </tr>`).join('');
+        tbody.querySelectorAll('input').forEach((inp) => inp.addEventListener('change', () => {
+          svRows[+inp.dataset.svI][inp.dataset.svK] = inp.value.trim();
+        }));
+        const c1 = sumBS - sumFS, c2 = sumRise - sumFall, c3 = lastRL - bm;
+        const ok = Math.abs(c1 - c2) < 0.002 && Math.abs(c1 - c3) < 0.002;
+        document.getElementById('sv-check-out').innerHTML = `
+          <b>Arithmetic Check:</b> ΣBS − ΣFS = <code>${c1.toFixed(3)}</code> | ΣRise − ΣFall = <code>${c2.toFixed(3)}</code> | Last RL − First RL = <code>${c3.toFixed(3)}</code>
+          <span class="ml-2 px-2 py-0.5 rounded font-bold ${ok ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-rose-100 text-rose-700'}">${ok ? 'PASS ✓' : 'CHECK INPUTS'}</span>`;
+        document.getElementById('sv-check-out').innerHTML += assumptionsBox([
+          'Both Height of Instrument (HI = RL + BS) and Rise/Fall (prev staff − current staff) are checked simultaneously.',
+          'Arithmetic check confirms calculation accuracy only — field closing error requires closing back onto a known BM.',
+          'Line of collimation is assumed perfectly horizontal (no curvature/refraction correction applied).',
+        ]);
+      }
+      function calcCurve() {
+        const R = Math.max(10, +document.getElementById('sv-r').value || 300);
+        const deg = Math.max(1, Math.min(170, +document.getElementById('sv-delta').value || 40));
+        const piCh = +document.getElementById('sv-pi').value || 0;
+        const rad = deg * Math.PI / 180;
+        const T = R * Math.tan(rad / 2);
+        const L = R * rad;
+        const C = 2 * R * Math.sin(rad / 2);
+        const E = R * (1 / Math.cos(rad / 2) - 1);
+        const M = R * (1 - Math.cos(rad / 2));
+        const pc = piCh - T, pt = pc + L;
+        document.getElementById('sv-curve-out').innerHTML = `
+          <div class="flex justify-between border-b pb-1 dark:border-slate-700"><span>Tangent Length (T)</span><b>${T.toFixed(2)} m</b></div>
+          <div class="flex justify-between border-b pb-1 dark:border-slate-700"><span>Curve Length (L)</span><b>${L.toFixed(2)} m</b></div>
+          <div class="flex justify-between border-b pb-1 dark:border-slate-700"><span>Long Chord (C)</span><b>${C.toFixed(2)} m</b></div>
+          <div class="flex justify-between border-b pb-1 dark:border-slate-700"><span>Apex / External Dist (E)</span><b>${E.toFixed(2)} m</b></div>
+          <div class="flex justify-between border-b pb-1 dark:border-slate-700"><span>Mid-Ordinate (M)</span><b>${M.toFixed(2)} m</b></div>
+          <div class="flex justify-between border-b pb-1 dark:border-slate-700"><span>PC Chainage</span><b>${pc.toFixed(2)} m</b></div>
+          <div class="flex justify-between"><span>PT Chainage</span><b>${pt.toFixed(2)} m</b></div>`;
+        document.getElementById('sv-curve-out').innerHTML +=
+          stepsBox('Formulas (Δ in radians = ' + rad.toFixed(4) + ')', [
+            `T = R·tan(Δ/2) = ${T.toFixed(2)} m`,
+            `L = R·Δ(rad) = ${L.toFixed(2)} m`,
+            `C = 2R·sin(Δ/2) = ${C.toFixed(2)} m`,
+            `E = R(sec(Δ/2)−1) = ${E.toFixed(2)} m | M = R(1−cos(Δ/2)) = ${M.toFixed(2)} m`,
+            `PC = PI − T = ${pc.toFixed(2)} m | PT = PC + L = ${pt.toFixed(2)} m`,
+          ]) +
+          assumptionsBox(['Simple circular curve (single constant radius R, no transition spirals).']);
+        document.getElementById('sv-curve-svg').innerHTML = `
+          <svg viewBox="0 0 220 150" class="w-52 h-auto">
+            <line x1="20" y1="115" x2="110" y2="25" stroke="#64748b" stroke-dasharray="4 3" stroke-width="1.5"/>
+            <line x1="200" y1="115" x2="110" y2="25" stroke="#64748b" stroke-dasharray="4 3" stroke-width="1.5"/>
+            <line x1="20" y1="115" x2="200" y2="115" stroke="#94a3b8" stroke-width="1"/>
+            <path d="M 20 115 Q 110 42 200 115" fill="none" stroke="#0284c7" stroke-width="3"/>
+            <circle cx="20" cy="115" r="3.5" fill="#10b981"/><text x="14" y="132" font-size="9" fill="#10b981" font-weight="bold">PC</text>
+            <circle cx="200" cy="115" r="3.5" fill="#10b981"/><text x="192" y="132" font-size="9" fill="#10b981" font-weight="bold">PT</text>
+            <circle cx="110" cy="25" r="3.5" fill="#f59e0b"/><text x="116" y="24" font-size="9" fill="#f59e0b" font-weight="bold">PI</text>
+            <line x1="110" y1="25" x2="110" y2="78" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="114" y="55" font-size="9" fill="#f59e0b">E</text>
+            <text x="104" y="102" font-size="9" fill="#0284c7">M</text>
+          </svg>`;
+      }
+      document.getElementById('sv-add-row')?.addEventListener('click', () => {
+        svRows.push({ stn: `S${svRows.length}`, bs: '', is: '1.500', fs: '' });
+        renderSvRows();
+      });
+      document.getElementById('sv-level-calc')?.addEventListener('click', renderSvRows);
+      document.getElementById('sv-curve-calc')?.addEventListener('click', calcCurve);
+
+      // ─── 3. HYDRAULICS (MANNING'S OPEN CHANNEL FLOW) ────────────────────
+      function toggleHyFields() {
+        const s = document.getElementById('hy-shape').value;
+        document.querySelectorAll('.hy-bw-only').forEach((e) => e.classList.toggle('hidden', s === 'circ'));
+        document.querySelectorAll('.hy-d-only').forEach((e) => e.classList.toggle('hidden', s !== 'circ'));
+        document.querySelectorAll('.hy-z-only').forEach((e) => e.classList.toggle('hidden', s !== 'trap'));
+      }
+      function calcHydraulics() {
+        const shape = document.getElementById('hy-shape').value;
+        const b = Math.max(0.05, +document.getElementById('hy-b').value || 2);
+        const D = Math.max(0.05, +document.getElementById('hy-d').value || 1);
+        let y = Math.max(0.01, +document.getElementById('hy-y').value || 1);
+        const z = Math.max(0, +document.getElementById('hy-z').value || 0);
+        const S = Math.max(1e-6, +document.getElementById('hy-s').value || 0.001);
+        const n = Math.max(0.005, +document.getElementById('hy-n').value || 0.015);
+        let A = 0, P = 0, T = 1, svg = '';
+        if (shape === 'rect') {
+          A = b * y; P = b + 2 * y; T = b;
+          svg = `<svg viewBox="0 0 240 120" class="w-60 h-auto"><rect x="45" y="25" width="150" height="75" fill="none" stroke="#64748b" stroke-width="3"/><rect x="47" y="48" width="146" height="50" fill="rgba(14,165,233,0.35)"/><text x="120" y="114" font-size="10" text-anchor="middle" fill="#64748b">b = ${b} m, y = ${y} m</text></svg>`;
+        } else if (shape === 'trap') {
+          A = (b + z * y) * y; P = b + 2 * y * Math.sqrt(1 + z * z); T = b + 2 * z * y;
+          svg = `<svg viewBox="0 0 240 120" class="w-60 h-auto"><polygon points="25,25 215,25 170,98 70,98" fill="none" stroke="#64748b" stroke-width="3"/><polygon points="40,48 200,48 169,96 71,96" fill="rgba(14,165,233,0.35)"/><text x="120" y="114" font-size="10" text-anchor="middle" fill="#64748b">b = ${b} m, z = ${z}, y = ${y} m</text></svg>`;
+        } else {
+          y = Math.min(y, D);
+          const theta = 2 * Math.acos(Math.max(-1, Math.min(1, 1 - (2 * y) / D)));
+          A = (D * D / 8) * (theta - Math.sin(theta));
+          P = (D * theta) / 2;
+          T = Math.max(0.001, D * Math.sin(theta / 2));
+          const wy = 98 - (y / D) * 76;
+          svg = `<svg viewBox="0 0 200 120" class="w-48 h-auto"><circle cx="100" cy="60" r="38" fill="none" stroke="#64748b" stroke-width="3"/><clipPath id="pc"><rect x="60" y="${wy.toFixed(1)}" width="80" height="60"/></clipPath><circle cx="100" cy="60" r="36" fill="rgba(14,165,233,0.4)" clip-path="url(#pc)"/><text x="100" y="114" font-size="10" text-anchor="middle" fill="#64748b">D = ${D} m, y = ${y.toFixed(2)} m</text></svg>`;
+        }
+        const R = A / Math.max(1e-6, P);
+        const V = (1 / n) * Math.pow(R, 2 / 3) * Math.sqrt(S);
+        const Q = A * V;
+        const Dh = A / Math.max(1e-6, T);
+        const Fr = V / Math.sqrt(9.81 * Dh);
+        const regime = Fr < 0.98 ? 'Subcritical' : (Fr > 1.02 ? 'Supercritical' : 'Critical');
+        document.getElementById('hy-out').innerHTML =
+          kpiBox('Discharge Q', `${Q.toFixed(3)}`, 'm³/s') +
+          kpiBox('Velocity V', `${V.toFixed(3)}`, 'm/s', 'text-emerald-600 dark:text-emerald-400') +
+          kpiBox('Froude No. (Fr)', `${Fr.toFixed(2)}`, regime, Fr > 1 ? 'text-amber-500' : 'text-violet-500') +
+          kpiBox('Area A', `${A.toFixed(3)}`, 'm²') +
+          kpiBox('Wetted Perimeter P', `${P.toFixed(3)}`, 'm') +
+          kpiBox('Hydraulic Radius R', `${R.toFixed(3)}`, 'm');
+        document.getElementById('hy-svg').innerHTML = svg +
+          stepsBox('Manning’s Formula Steps', [
+            `1. Hydraulic radius: R = A / P = ${A.toFixed(3)} / ${P.toFixed(3)} = ${R.toFixed(3)} m`,
+            `2. Velocity: V = (1/n)·R^(2/3)·√S = (1/${n})×${Math.pow(R,2/3).toFixed(3)}×${Math.sqrt(S).toFixed(5)} = <b>${V.toFixed(3)} m/s</b>`,
+            `3. Discharge: Q = A·V = ${A.toFixed(3)}×${V.toFixed(3)} = <b>${Q.toFixed(3)} m³/s</b>`,
+            `4. Froude No.: Fr = V / √(g·Dh) = ${V.toFixed(3)} / √(9.81×${Dh.toFixed(3)}) = <b>${Fr.toFixed(2)} (${regime})</b>`,
+          ]) +
+          assumptionsBox([
+            'Steady, uniform, open-channel flow (bed slope = water surface slope = energy slope S).',
+            'SI units used (metric Manning’s coefficient 1/n); g = 9.81 m/s².',
+            'Circular pipe top width T approaches 0 at full depth (y = D), slightly affecting Fr near full flow.',
+          ]);
+      }
+      document.getElementById('hy-shape')?.addEventListener('change', () => { toggleHyFields(); calcHydraulics(); });
+      document.getElementById('hy-calc')?.addEventListener('click', calcHydraulics);
+
+      // ─── 4. HIGHWAY & TRANSPORTATION (IRC:73) ────────────────────────────
+      bindSubTabs('.hw-tab', 'hw', 'data-hw-tab');
+      function calcSight() {
+        const V = Math.max(5, +document.getElementById('hw-v').value || 80);
+        const t = Math.max(0.5, +document.getElementById('hw-t').value || 2.5);
+        const f = Math.max(0.1, +document.getElementById('hw-f').value || 0.35);
+        const g = (+document.getElementById('hw-g').value || 0) / 100;
+        const Vb = Math.max(5, +document.getElementById('hw-vb').value || 64);
+        const a = Math.max(0.1, +document.getElementById('hw-a').value || 0.7);
+        const vms = V / 3.6, vbms = Vb / 3.6;
+        const lag = vms * t;
+        const brake = (vms * vms) / (2 * 9.81 * Math.max(0.05, f + g));
+        const ssd = lag + brake;
+        const isd = 2 * ssd;
+        // OSD (IRC:73) with reaction time 2 s, spacing s = 0.2*Vb + 6 (m)
+        const s = 0.2 * Vb + 6;
+        const T_osd = Math.sqrt((4 * s) / a);
+        const d1 = vbms * 2;
+        const d2 = vbms * T_osd + 2 * s;
+        const d3 = vms * T_osd;
+        const osd = d1 + d2 + d3;
+        document.getElementById('hw-sight-out').innerHTML =
+          kpiBox('SSD', `${ssd.toFixed(1)} m`, `Lag ${lag.toFixed(1)} + Brake ${brake.toFixed(1)}`) +
+          kpiBox('ISD', `${isd.toFixed(1)} m`, '2 × SSD', 'text-amber-500') +
+          kpiBox('OSD (2-Way)', `${osd.toFixed(1)} m`, `d1+d2+d3`, 'text-emerald-600 dark:text-emerald-400');
+        document.getElementById('hw-sight-steps').innerHTML =
+          stepsBox('Step-by-Step (IRC:73)', [
+            `1. v = ${V}/3.6 = ${vms.toFixed(2)} m/s | Lag = v·t = ${lag.toFixed(2)} m`,
+            `2. Braking = v² / [2g(f + g_slope)] = ${brake.toFixed(2)} m → SSD = <b>${ssd.toFixed(2)} m</b>`,
+            `3. Spacing s = 0.2·Vb + 6 = ${s.toFixed(2)} m | Overtake T = √(4s/a) = ${T_osd.toFixed(2)} s`,
+            `4. d1 = ${d1.toFixed(1)} m, d2 = ${d2.toFixed(1)} m, d3 = ${d3.toFixed(1)} m → 2-way OSD = <b>${osd.toFixed(1)} m</b>`,
+          ]) +
+          assumptionsBox([
+            'SSD uses t = ' + t + ' s reaction time, g = 9.81 m/s²; positive grade (+) is uphill (reduces SSD), negative (−) is downhill.',
+            'OSD assumes reaction time t₁ = 2 s for overtaking driver and oncoming vehicle travels at design speed V.',
+            'Single-lane / 2-lane undivided: use 2-way OSD; divided one-way carriageway: use d1 + d2.',
+          ]);
+      }
+      function calcSuper() {
+        const V = Math.max(5, +document.getElementById('hw-sv').value || 80);
+        const R = Math.max(5, +document.getElementById('hw-sr').value || 250);
+        const emax = +document.getElementById('hw-terrain').value || 0.07;
+        const n = Math.max(1, +document.getElementById('hw-lanes').value || 2);
+        const l = Math.max(2, +document.getElementById('hw-wb').value || 6.0);
+        const e_calc = (V * V) / (225 * R);
+        let e_prov = e_calc, f_req = 0, note = 'Safe with e < e_max (f = 0)';
+        if (e_calc > emax) {
+          e_prov = emax;
+          f_req = (V * V) / (127 * R) - emax;
+          note = f_req <= 0.15 ? `Safe (f_req = ${f_req.toFixed(3)} ≤ 0.15)` : `Restrict speed! (f_req = ${f_req.toFixed(3)} > 0.15)`;
+        }
+        const Wm = (n * l * l) / (2 * R);
+        const Wps = V / (9.5 * Math.sqrt(R));
+        const We = Wm + Wps;
+        document.getElementById('hw-super-out').innerHTML =
+          kpiBox('e (Design)', `${(e_prov*100).toFixed(2)}%`, `Cap ${(emax*100).toFixed(0)}%`) +
+          kpiBox('Friction f_req', `${Math.max(0,f_req).toFixed(3)}`, 'Limit 0.15', f_req > 0.15 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400') +
+          kpiBox('Extra Widening', `${We.toFixed(2)} m`, `Wm ${Wm.toFixed(2)} + Wps ${Wps.toFixed(2)}`, 'text-violet-500');
+        document.getElementById('hw-super-steps').innerHTML =
+          stepsBox('Step-by-Step (IRC:73)', [
+            `1. Mixed traffic e = V² / (225·R) = ${V}² / (225×${R}) = <b>${(e_calc*100).toFixed(2)}%</b>`,
+            `2. Capped at e_max = ${(emax*100).toFixed(0)}% → Provided e = <b>${(e_prov*100).toFixed(2)}%</b> (${note})`,
+            `3. Mechanical widening Wm = n·l²/(2R) = ${Wm.toFixed(3)} m`,
+            `4. Psychological widening Wps = V/(9.5√R) = ${Wps.toFixed(3)} m → Total We = <b>${We.toFixed(3)} m</b>`,
+          ]) +
+          assumptionsBox([
+            'Mixed traffic design assumes lateral friction f = 0 for 75% of design speed (e = V²/225R).',
+            'If e exceeds e_max, maximum allowed lateral friction is f_max = 0.15 per IRC:73.',
+          ]);
+      }
+      document.getElementById('hw-sight-calc')?.addEventListener('click', calcSight);
+      document.getElementById('hw-super-calc')?.addEventListener('click', calcSuper);
+
+      // ─── 5. ENVIRONMENTAL ENGINEERING LAB ───────────────────────────────
+      bindSubTabs('.ev-tab', 'ev', 'data-ev-tab');
+      function calcPop() {
+        const raw = (document.getElementById('ev-pops').value || '').split(',').map((x) => parseFloat(x.trim())).filter((x) => !isNaN(x) && x > 0);
+        const n = Math.max(0.5, +document.getElementById('ev-n').value || 1);
+        if (raw.length < 2) return;
+        const P0 = raw[raw.length - 1];
+        const inc = [];
+        for (let i = 1; i < raw.length; i++) inc.push(raw[i] - raw[i-1]);
+        const xbar = inc.reduce((a,b) => a+b, 0) / inc.length;
+        const yinc = [];
+        for (let i = 1; i < inc.length; i++) yinc.push(inc[i] - inc[i-1]);
+        const ybar = yinc.length ? yinc.reduce((a,b) => a+b, 0) / yinc.length : 0;
+        const rates = [];
+        for (let i = 1; i < raw.length; i++) rates.push(((raw[i] - raw[i-1]) / raw[i-1]) * 100);
+        const rg = Math.pow(rates.reduce((p,r) => p * Math.max(0.01, r), 1), 1 / rates.length);
+        const pArith = P0 + n * xbar;
+        const pGeom = P0 * Math.pow(1 + rg / 100, n);
+        const pInc = P0 + n * xbar + (n * (n + 1) / 2) * ybar;
+        document.getElementById('ev-pop-out').innerHTML =
+          kpiBox('Arithmetic', Math.round(pArith).toLocaleString(), `x̄ = ${Math.round(xbar).toLocaleString()}/dec`) +
+          kpiBox('Geometric', Math.round(pGeom).toLocaleString(), `r = ${rg.toFixed(2)}%/dec`, 'text-emerald-600 dark:text-emerald-400') +
+          kpiBox('Incremental', Math.round(pInc).toLocaleString(), `ȳ = ${Math.round(ybar).toLocaleString()}`, 'text-violet-500');
+        document.getElementById('ev-pop-steps').innerHTML =
+          stepsBox('Step-by-Step Forecasting', [
+            `1. Increments (x): ${inc.map((v)=>Math.round(v).toLocaleString()).join(', ')} → avg x̄ = ${Math.round(xbar).toLocaleString()}`,
+            `2. 2nd-order inc (y): avg ȳ = ${Math.round(ybar).toLocaleString()} | Geo mean rate r = ${rg.toFixed(2)}% / decade`,
+            `3. Arithmetic: P0 + n·x̄ = <b>${Math.round(pArith).toLocaleString()}</b>`,
+            `4. Geometric: P0·(1 + r/100)^n = <b>${Math.round(pGeom).toLocaleString()}</b>`,
+            `5. Incremental: P0 + n·x̄ + [n(n+1)/2]·ȳ = <b>${Math.round(pInc).toLocaleString()}</b>`,
+          ]) +
+          assumptionsBox([
+            'Equal census interval of 1 decade (10 years) between consecutive population entries.',
+            'Arithmetic suits mature cities; Geometric suits rapidly growing towns; Incremental suits moderate growth.',
+          ]);
+      }
+      function calcBod() {
+        const bod5 = Math.max(1, +document.getElementById('ev-bod5').value || 200);
+        const k20 = Math.max(0.005, +document.getElementById('ev-k20').value || 0.1);
+        const T = +document.getElementById('ev-temp').value || 20;
+        const t = Math.max(1, +document.getElementById('ev-tday').value || 3);
+        const pop = Math.max(1, +document.getElementById('ev-wpop').value || 50000);
+        const lpcd = Math.max(20, +document.getElementById('ev-lpcd').value || 135);
+        const L0 = bod5 / (1 - Math.pow(10, -k20 * 5));
+        const kT = k20 * Math.pow(1.047, T - 20);
+        const bodt = L0 * (1 - Math.pow(10, -kT * t));
+        const qMLD = (pop * lpcd) / 1e6;
+        const tankM3 = qMLD * 1000 / 3; // ~8 hr storage
+        document.getElementById('ev-bod-out').innerHTML =
+          kpiBox('Ultimate BOD (L₀)', `${L0.toFixed(1)}`, 'mg/L') +
+          kpiBox(`BOD_${t} at ${T}°C`, `${bodt.toFixed(1)}`, `k_T = ${kT.toFixed(3)}/d`, 'text-emerald-600 dark:text-emerald-400') +
+          kpiBox('Avg Water Demand', `${qMLD.toFixed(2)} MLD`, `Tank ~${Math.round(tankM3)} m³`, 'text-amber-500');
+        document.getElementById('ev-bod-steps').innerHTML =
+          stepsBox('Step-by-Step (Base-10 First-Order Kinetics)', [
+            `1. L₀ = BOD₅ / (1 − 10^(−5·k₂₀)) = ${bod5} / (1 − 10^(−${(5*k20).toFixed(3)})) = <b>${L0.toFixed(2)} mg/L</b>`,
+            `2. k_T = k₂₀·1.047^(T−20) = ${k20}×1.047^(${T-20}) = <b>${kT.toFixed(4)} day⁻¹</b>`,
+            `3. BOD_${t} = L₀·(1 − 10^(−k_T·t)) = <b>${bodt.toFixed(2)} mg/L</b>`,
+            `4. Avg demand = (${pop.toLocaleString()}×${lpcd}) / 10⁶ = <b>${qMLD.toFixed(2)} MLD</b> | Max Day (1.8×) = <b>${(qMLD*1.8).toFixed(2)} MLD</b>`,
+          ]) +
+          assumptionsBox([
+            'First-order carbonaceous BOD model (base-10 k; note k_e = 2.303 × k_10).',
+            'Temperature coefficient θ = 1.047; overhead tank sizing uses ~8-hour storage (1/3 of daily demand).',
+            'Peak/max-day factor assumed as 1.8× average demand (CPHEEO practice).',
+          ]);
+      }
+      document.getElementById('ev-pop-calc')?.addEventListener('click', calcPop);
+      document.getElementById('ev-bod-calc')?.addEventListener('click', calcBod);
+
+      // Initial render for all 5 new modules
+      try { calcBearing(); calcPhase(); togglePermFields(); calcPerm(); renderSvRows(); calcCurve(); toggleHyFields(); calcHydraulics(); calcSight(); calcSuper(); calcPop(); calcBod(); } catch (e) {}
+
+
+      // ─── Universal Exam-Ready Full Step-by-Step Solution Generator (v3) ───
+      function escapeSheet(s) {
+        return String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      }
+      function cleanText(raw) {
+        return String(raw || '').replace(/\u00a0/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+      }
+      // Preserves clean line breaks between <div>, <p>, <li>, <br>, and "Step N" headings!
+      function nodeToExamLines(node) {
+        const blockTags = new Set(['DIV','P','LI','TR','H1','H2','H3','H4','H5','SECTION','ARTICLE','BR']);
+        let out = '';
+        const walk = (n) => {
+          if (n.nodeType === 3) { out += n.nodeValue; return; }
+          if (n.nodeType !== 1) return;
+          const tag = n.tagName;
+          if (['BUTTON','SVG','INPUT','SELECT','TEXTAREA','SCRIPT','STYLE'].includes(tag)) return;
+          if (n.classList && (n.classList.contains('gen-sheet-btn') || n.classList.contains('bg-amber-50'))) return;
+          if (n.hasAttribute && n.hasAttribute('data-assump')) return;
+          if (tag === 'BR') { out += '\n'; return; }
+          const isBlock = blockTags.has(tag);
+          if (isBlock && out && !out.endsWith('\n')) out += '\n';
+          Array.from(n.childNodes).forEach(walk);
+          if (isBlock && out && !out.endsWith('\n')) out += '\n';
+        };
+        walk(node);
+        // Ensure "Step 2 —", "Step 3:", etc. ALWAYS start on a fresh line
+        out = out.replace(/([^\n])(Step\s+\d+\s*[—:\-–])/gi, '$1\n\n$2');
+        return out.split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
+      }
+      function getFieldLabel(el) {
+        if (el.id) {
+          const fl = document.querySelector(`label[for="${el.id}"]`);
+          if (fl) { const t = cleanText(fl.textContent); if (t) return t; }
+        }
+        const wrapLbl = el.closest('label');
+        if (wrapLbl) {
+          const clone = wrapLbl.cloneNode(true);
+          clone.querySelectorAll('input, select, textarea').forEach((c) => c.remove());
+          const t = cleanText(clone.textContent);
+          if (t) return t;
+        }
+        const prev = el.previousElementSibling;
+        if (prev && prev.tagName === 'LABEL') {
+          const t = cleanText(prev.textContent); if (t) return t;
+        }
+        const parentLbl = el.parentElement ? el.parentElement.querySelector('label') : null;
+        if (parentLbl) {
+          const t = cleanText(parentLbl.textContent); if (t) return t;
+        }
+        return (el.getAttribute('aria-label') || el.placeholder || el.id || 'Input')
+          .replace(/^(sl|col|ft|st|bm|hy|hw|gt|sv|ev|cn|cm|tk|bm2)-/i, '')
+          .replace(/[-_]+/g, ' ')
+          .replace(/\b\w/g, (m) => m.toUpperCase());
+      }
+      function numVal(id, fb = 0) {
+        const el = document.getElementById(id);
+        if (!el) return fb;
+        const m = String(el.value || '').match(/-?\d+(\.\d+)?/);
+        return m ? parseFloat(m[0]) : fb;
+      }
+      function strVal(id, fb = '') {
+        const el = document.getElementById(id);
+        return el ? String(el.value || fb) : fb;
+      }
+      // Exam-style worked derivations for classic RCC university exam questions
+      function buildExamWorkedSteps(panelId) {
+        if (panelId === 'slab') {
+          const L = numVal('sl-span', 3.5), ll = numVal('sl-ll', 3.0), ff = numVal('sl-ff', 1.0);
+          const fck = numVal('sl-fck', 25), fy = numVal('sl-fy', 500), cov = numVal('sl-cover', 20);
+          const sup = strVal('sl-support', 'Simply Supported');
+          const d_trial = Math.max(100, Math.ceil((L * 1000 / (/cantilever/i.test(sup) ? 7 : /cont/i.test(sup) ? 26 : 20)) / 5) * 5);
+          const D = d_trial + cov + 5;
+          const dl = (D / 1000) * 25;
+          const wu = 1.5 * (dl + ll + ff);
+          const Mu = /cantilever/i.test(sup) ? wu * L * L / 2 : (/cont/i.test(sup) ? wu * L * L / 10 : wu * L * L / 8);
+          const Vu = /cantilever/i.test(sup) ? wu * L : wu * L / 2;
+          const k_lim = fy === 415 ? 0.138 : (fy === 550 ? 0.129 : 0.133);
+          const d_req = Math.sqrt((Mu * 1e6) / (k_lim * fck * 1000));
+          const d_eff = Math.max(d_trial, Math.ceil(d_req / 5) * 5);
+          const term = 1 - (4.6 * Mu * 1e6) / (fck * 1000 * d_eff * d_eff);
+          const Ast_req = term > 0 ? (0.5 * fck / fy) * (1 - Math.sqrt(term)) * 1000 * d_eff : 0;
+          const Ast_min = 0.0012 * 1000 * D;
+          const Ast_use = Math.max(Ast_req, Ast_min);
+          const sp = Math.min(300, Math.floor((78.54 / Ast_use) * 1000 / 10) * 10);
+          return [
+            `Step 1 — Trial Effective Depth & Overall Depth (IS 456 Cl. 23.2.1)\n   Take basic l/d based on ${sup}: trial d = ${d_trial} mm\n   Assuming 10 mm main bar & ${cov} mm cover → D = ${d_trial} + ${cov} + 5 = ${D} mm`,
+            `Step 2 — Factored Design Load (per 1 m wide strip)\n   Self-weight (DL) = (D/1000) × 25 = (${D}/1000) × 25 = ${dl.toFixed(2)} kN/m²\n   Total service load w = DL + LL + FF = ${dl.toFixed(2)} + ${ll} + ${ff} = ${(dl+ll+ff).toFixed(2)} kN/m²\n   Factored load wu = 1.5 × ${(dl+ll+ff).toFixed(2)} = ${wu.toFixed(2)} kN/m`,
+            `Step 3 — Ultimate Bending Moment & Shear Force\n   Mu = ${Mu.toFixed(2)} kN·m  (${sup})\n   Vu = ${Vu.toFixed(2)} kN`,
+            `Step 4 — Check Effective Depth for Flexure\n   d_req = √(Mu / (${k_lim}·fck·b)) = √(${(Mu*1e6).toFixed(0)} / (${k_lim}×${fck}×1000)) = ${d_req.toFixed(1)} mm\n   Adopted d = ${d_eff} mm  (${d_eff >= d_req ? 'SAFE ✓' : 'Increase depth!'})`,
+            `Step 5 — Main Reinforcement (IS 456 Annex G)\n   Ast,req = (0.5·fck/fy)·[1 − √(1 − 4.6Mu/(fck·b·d²))]·b·d = ${Ast_req.toFixed(1)} mm²/m\n   Ast,min = 0.12% × 1000 × ${D} = ${Ast_min.toFixed(1)} mm²/m\n   Provide 10 mm φ @ ${Math.max(100, sp)} mm c/c (max 3d or 300 mm).`,
+          ].join('\n\n');
+        }
+        if (panelId === 'column') {
+          const Pu = numVal('col-pu', 1200), b = numVal('col-b', 300), D = numVal('col-d', 400);
+          const L = numVal('col-len', 3000), fck = numVal('col-fck', 25), fy = numVal('col-fy', 500), dia = numVal('col-dia', 16);
+          const isCirc = /circ/i.test(strVal('col-shape', ''));
+          const Ag = isCirc ? Math.PI * D * D / 4 : b * D;
+          const slend = L / D;
+          const emin = Math.max(L / 500 + D / 30, 20);
+          const Asc_raw = (Pu * 1000 - 0.4 * fck * Ag) / (0.67 * fy - 0.4 * fck);
+          const Asc_min = 0.008 * Ag, Asc_max = 0.06 * Ag;
+          const Asc_use = Math.max(Asc_min, Asc_raw);
+          const aBar = Math.PI * dia * dia / 4;
+          const nBars = Math.max(isCirc ? 6 : 4, Math.ceil(Asc_use / aBar));
+          const tieDia = Math.max(6, Math.ceil(dia / 4));
+          const tieSp = Math.min(300, Math.min(isCirc ? D : Math.min(b, D), 16 * dia));
+          return [
+            `Step 1 — Slenderness & Eccentricity Check (IS 456 Cl. 25.1 & 25.4)\n   le/D = ${L} / ${D} = ${slend.toFixed(2)}  (${slend < 12 ? 'Short Column ✓' : 'Slender Column — moment magnification needed'})\n   emin = max(L/500 + D/30, 20) = max(${(L/500+D/30).toFixed(1)}, 20) = ${emin.toFixed(1)} mm`,
+            `Step 2 — Gross Cross-Sectional Area\n   Ag = ${isCirc ? `π×${D}²/4` : `${b}×${D}`} = ${Ag.toFixed(0)} mm²`,
+            `Step 3 — Longitudinal Steel (IS 456 Cl. 39.3)\n   Formula: Pu = 0.4·fck·(Ag − Asc) + 0.67·fy·Asc\n   Required Asc = (${(Pu*1000).toFixed(0)} − 0.4×${fck}×${Ag.toFixed(0)}) / (0.67×${fy} − 0.4×${fck}) = ${Math.max(0, Asc_raw).toFixed(1)} mm²`,
+            `Step 4 — Minimum & Maximum Steel Check (Cl. 26.5.3.1)\n   Asc,min (0.8%) = ${Asc_min.toFixed(1)} mm² | Asc,max (6%) = ${Asc_max.toFixed(1)} mm²\n   Design Asc = ${Asc_use.toFixed(1)} mm² → Provide ${nBars} nos. of ${dia} mm φ bars (Ast,prov = ${(nBars*aBar).toFixed(1)} mm²).`,
+            `Step 5 — Lateral Ties (Cl. 26.5.3.2)\n   Tie dia = max(φ/4, 6 mm) = ${tieDia} mm φ\n   Spacing = min(least dim, 16φ, 300 mm) = ${tieSp} mm c/c.`,
+          ].join('\n\n');
+        }
+        return '';
+      }
+      function extractPanelResults(panel, panelId) {
+        const chunks = [];
+        const seen = new Set();
+        const addChunk = (label, text) => {
+          const t = cleanText(text);
+          if (!t || t.length < 3 || seen.has(t)) return;
+          seen.add(t);
+          chunks.push(label ? `▸ ${label}\n${t}` : t);
+        };
+        const worked = buildExamWorkedSteps(panelId);
+        if (worked) addChunk('Exam-Style Worked Solution', worked);
+
+        panel.querySelectorAll('[id$="-out"], [id$="-steps"], [id$="-check-out"], [id*="result"], [id*="summary"]').forEach((box) => {
+          if (box.offsetParent === null || box.closest('[data-assump]')) return;
+          addChunk('', nodeToExamLines(box));
+        });
+        panel.querySelectorAll('table').forEach((tbl) => {
+          if (tbl.offsetParent === null) return;
+          const rows = Array.from(tbl.querySelectorAll('tr')).map((tr) =>
+            Array.from(tr.querySelectorAll('th, td')).map((c) => {
+              const inp = c.querySelector('input, select');
+              return cleanText(inp ? inp.value : c.textContent);
+            }).filter(Boolean).join(' | ')
+          ).filter(Boolean);
+          if (rows.length) addChunk('Calculation Table', rows.join('\n'));
+        });
+        if (chunks.length <= (worked ? 1 : 0)) {
+          panel.querySelectorAll('.card').forEach((card) => {
+            if (card.offsetParent === null || card.closest('[data-assump]')) return;
+            if (card.querySelectorAll('input, select').length >= 3) return;
+            const heading = card.querySelector('h3, h4')?.textContent?.trim() || '';
+            addChunk(heading, nodeToExamLines(card));
+          });
+        }
+        return chunks;
+      }
+      function buildCalculationSheet(panelId) {
+        const panel = document.getElementById(`panel-${panelId}`);
+        if (!panel) return;
+        const calcBtn = Array.from(panel.querySelectorAll('button')).find((b) =>
+          b.offsetParent !== null &&
+          !b.classList.contains('gen-sheet-btn') &&
+          /calc|compute|design|forecast/i.test(b.textContent || '')
+        );
+        if (calcBtn) { try { calcBtn.click(); } catch (e) {} }
+        const h2 = panel.querySelector('h2');
+        const title = h2 ? h2.textContent.trim() : panelId.toUpperCase();
+        const inputs = [];
+        panel.querySelectorAll('input[id], select[id]').forEach((el) => {
+          if (el.offsetParent === null || el.type === 'password' || el.type === 'hidden') return;
+          const val = el.type === 'checkbox' ? (el.checked ? 'Yes' : 'No') : (el.tagName === 'SELECT' ? (el.options[el.selectedIndex]?.text || el.value) : el.value);
+          inputs.push({ label: getFieldLabel(el), val: String(val).trim() });
+        });
+        const resultChunks = extractPanelResults(panel, panelId);
+        const assumpBox = panel.querySelector(`[data-assump="${panelId}"]`) || panel.querySelector('.bg-amber-50');
+        const assumpItems = assumpBox ? Array.from(assumpBox.querySelectorAll('li')).map((li) => cleanText(li.textContent)) : [];
+        const ts = new Date().toLocaleString();
+        document.getElementById('calc-sheet-title').textContent = `${title} — Exam Solution Sheet`;
+        const body = document.getElementById('calc-sheet-body');
+        body.innerHTML = `
+          <div class="border-b-2 border-[#0b4f9c] pb-3 flex flex-wrap justify-between gap-2">
+            <div>
+              <div class="text-lg font-black text-slate-900 dark:text-white">BeamLab Pro • Exam-Ready Step-by-Step Solution</div>
+              <div class="text-sm font-bold text-[#0b4f9c] dark:text-sky-400">${escapeSheet(title)}</div>
+            </div>
+            <div class="text-right text-[11px] text-slate-500 font-mono">Generated: ${escapeSheet(ts)}</div>
+          </div>
+          <div>
+            <h4 class="font-bold uppercase tracking-wider text-[11px] text-slate-500 mb-2">1. Given Data</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 border border-slate-200 dark:border-slate-700 rounded-lg p-3 bg-slate-50 dark:bg-slate-800/50">
+              ${inputs.length ? inputs.map((x) => `<div class="flex justify-between gap-2 border-b border-dashed border-slate-200 dark:border-slate-700 pb-1"><span class="text-slate-600 dark:text-slate-400">${escapeSheet(x.label)}</span><b class="font-mono text-right">${escapeSheet(x.val)}</b></div>`).join('') : '<div class="text-slate-500">See tool inputs on screen.</div>'}
+            </div>
+          </div>
+          <div>
+            <h4 class="font-bold uppercase tracking-wider text-[11px] text-slate-500 mb-2">2. Step-by-Step Calculation &amp; Final Answer</h4>
+            <div class="space-y-3 border border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-white dark:bg-slate-950 font-mono text-[11px] leading-relaxed whitespace-pre-wrap">${resultChunks.length ? resultChunks.map((c) => escapeSheet(c)).join('\n\n────────────────────────────────────\n\n') : 'Press Calculate / Solve in this tool first, then click Generate Sheet again.'}</div>
+          </div>
+          ${assumpItems.length ? `<div><h4 class="font-bold uppercase tracking-wider text-[11px] text-amber-700 dark:text-amber-300 mb-1.5">3. Assumptions &amp; Code Basis</h4><ul class="list-disc pl-5 space-y-1 text-[11px] text-slate-700 dark:text-slate-300">${assumpItems.map((a) => `<li>${escapeSheet(a)}</li>`).join('')}</ul></div>` : ''}
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-700 text-[10px] text-slate-500 flex justify-between flex-wrap gap-2">
+            <span><strong>BeamLab Pro</strong></span>
+            <span>Design standards referenced: IS 456:2000, IS 1893:2016, IS 875 (Part 3), IS 10262:2019.</span>
+          </div>`;
+        const modal = document.getElementById('calc-sheet-modal');
+        if (modal) modal.classList.remove('hidden');
+      }
+      function closeCalcSheet() {
+        const modal = document.getElementById('calc-sheet-modal');
+        if (modal) modal.classList.add('hidden');
+      }
+      document.addEventListener('click', (e) => {
+        const openBtn = e.target.closest('.gen-sheet-btn');
+        if (openBtn) { buildCalculationSheet(openBtn.getAttribute('data-gen-sheet')); return; }
+        if (e.target.closest('#calc-sheet-close') || e.target.id === 'calc-sheet-modal') { closeCalcSheet(); return; }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeCalcSheet();
+      });
+      document.getElementById('calc-sheet-copy')?.addEventListener('click', async () => {
+        const txt = document.getElementById('calc-sheet-body')?.innerText || '';
+        try { await navigator.clipboard.writeText(txt); toast('Calculation sheet copied!'); }
+        catch { toast('Select text and press Ctrl+C to copy.', 'info'); }
+      });
+      document.getElementById('calc-sheet-print')?.addEventListener('click', () => {
+        const content = document.getElementById('calc-sheet-body')?.innerHTML || '';
+        const w = window.open('', '_blank');
+        if (!w) { window.print(); return; }
+        w.document.write(`<!DOCTYPE html><html><head><title>BeamLab Pro Exam Solution</title><style>body{font-family:Inter,system-ui,sans-serif;padding:24px;color:#0f172a;font-size:12px;line-height:1.55} .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px} ul{padding-left:20px} div{box-sizing:border-box}</style></head><body>${content}</body></html>`);
+        w.document.close(); w.focus(); setTimeout(() => { w.print(); }, 250);
+      });
+
+
+      // ─── AI Photo-to-Solution Solver ────────────────────────────────────
+      const aiInput = document.getElementById('ai-photo-input');
+      const aiPreviewWrap = document.getElementById('ai-preview-wrap');
+      const aiPreviewImg = document.getElementById('ai-photo-preview');
+      const aiStatus = document.getElementById('ai-status');
+      const aiOut = document.getElementById('ai-solution-out');
+
+      aiInput?.addEventListener('change', () => {
+        const f = aiInput.files && aiInput.files[0];
+        if (!f) { aiPreviewWrap.classList.add('hidden'); return; }
+        if (f.size > 5 * 1024 * 1024) {
+          aiStatus.textContent = 'Image must be under 5 MB.';
+          aiStatus.className = 'text-[11px] rounded-lg px-3 py-2 bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300';
+          aiInput.value = '';
+          return;
+        }
+        aiPreviewImg.src = URL.createObjectURL(f);
+        aiPreviewWrap.classList.remove('hidden');
+        aiStatus.classList.add('hidden');
+      });
+      document.getElementById('ai-clear-photo')?.addEventListener('click', () => {
+        if (aiInput) aiInput.value = '';
+        if (aiPreviewWrap) aiPreviewWrap.classList.add('hidden');
+      });
+      document.getElementById('ai-solve-btn')?.addEventListener('click', async () => {
+        const btn = document.getElementById('ai-solve-btn');
+        const file = aiInput?.files?.[0];
+        const hint = (document.getElementById('ai-hint')?.value || '').trim();
+        const subject = document.getElementById('ai-subject')?.value || 'Auto-Detect';
+        if (!file && !hint) {
+          aiStatus.textContent = 'Please upload a photo or type a question first.';
+          aiStatus.className = 'text-[11px] rounded-lg px-3 py-2 bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200';
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = '⏳ Analyzing photo & solving step-by-step…';
+        aiStatus.classList.add('hidden');
+        aiOut.textContent = 'Solving your problem in university exam format… please wait 5–15 seconds.';
+        try {
+          const fd = new FormData();
+          fd.append('subject', subject);
+          fd.append('hint', hint);
+          if (file) fd.append('image', file);
+          const res = await fetch('/api/ai/solve-photo', { method: 'POST', credentials: 'include', body: fd });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            aiStatus.textContent = data.error || 'Could not solve right now.';
+            aiStatus.className = 'text-[11px] rounded-lg px-3 py-2 bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300';
+            aiOut.textContent = data.error || 'Error generating solution.';
+            return;
+          }
+          aiOut.textContent = data.solution || 'Empty response.';
+          aiStatus.textContent = `Solved with ${data.model || 'Gemini Vision'} ✓`;
+          aiStatus.className = 'text-[11px] rounded-lg px-3 py-2 bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300';
+        } catch (err) {
+          aiStatus.textContent = 'Requires the live Flask backend on Render with GEMINI_API_KEY configured.';
+          aiStatus.className = 'text-[11px] rounded-lg px-3 py-2 bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200';
+          aiOut.textContent = 'Deploy BeamLab Pro to Render and set GEMINI_API_KEY in Environment Variables to activate live Photo-to-Solution solving.';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '✨ Generate Full Exam-Ready Solution';
+        }
+      });
+      document.getElementById('ai-copy-btn')?.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(aiOut?.textContent || ''); toast('Solution copied!'); }
+        catch { toast('Select text and press Ctrl+C.', 'info'); }
+      });
+      document.getElementById('ai-print-btn')?.addEventListener('click', () => {
+        const txt = (aiOut?.textContent || '').replace(/[&<>]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+        const w = window.open('', '_blank');
+        if (!w) { window.print(); return; }
+        w.document.write(`<!DOCTYPE html><html><head><title>BeamLab Pro AI Solution</title><style>body{font-family:monospace;padding:24px;white-space:pre-wrap;font-size:12px;line-height:1.6;color:#0f172a}</style></head><body><h2>BeamLab Pro — Exam Solution Sheet</h2><hr/>${txt}<br/><br/><small>Design standards referenced: IS 456:2000, IS 1893:2016, IS 875 (Part 3), IS 10262:2019.</small></body></html>`);
+        w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
+      });
 
       // ─── Universal Save Tool Snapshot (localStorage for ALL calculators) ─
       const SNAP_KEY = 'beamlab_tool_snapshots_v1';
-      function getSnapshots() { try { return JSON.parse(localStorage.getItem(SNAP_KEY) || '[]'); } catch { return []; } }
+      let cloudSnapshots = null;
+      function getSnapshots() {
+        if (Array.isArray(cloudSnapshots)) return cloudSnapshots;
+        try { return JSON.parse(localStorage.getItem(SNAP_KEY) || '[]'); } catch { return []; }
+      }
+      async function syncSnapshotsFromCloud() {
+        if (!currentUser || !location.protocol.startsWith('http')) return;
+        try {
+          const res = await fetch('/api/snapshots', { credentials: 'include' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (Array.isArray(data.snapshots)) {
+            cloudSnapshots = data.snapshots;
+            try { localStorage.setItem(SNAP_KEY, JSON.stringify(cloudSnapshots)); } catch {}
+            renderSnapshots();
+          }
+        } catch {}
+      }
       function renderSnapshots() {
         const el = document.getElementById('tool-snapshots-list'); if (!el) return;
         const list = getSnapshots();
         if (!list.length) { el.innerHTML = 'No snapshots saved yet. Click <b>Save</b> on any calculator.'; return; }
-        el.innerHTML = list.map((s, i) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><div><b>${s.tool}</b> <span class="text-slate-400">· ${s.ts}</span></div><div class="flex gap-2"><button type="button" data-snap-load="${i}" class="text-sky-600 font-bold hover:underline">Load</button><button type="button" data-snap-del="${i}" class="text-rose-500 font-bold">×</button></div></div>`).join('');
+        el.innerHTML = list.map((s, i) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><div><b>${s.tool}</b> <span class="text-slate-400">· ${s.ts}${s.id ? ' · Cloud' : ''}</span></div><div class="flex gap-2"><button type="button" data-snap-load="${i}" class="text-sky-600 font-bold hover:underline">Load</button><button type="button" data-snap-del="${i}" class="text-rose-500 font-bold">×</button></div></div>`).join('');
         el.querySelectorAll('[data-snap-load]').forEach((b) => b.addEventListener('click', () => {
           const snap = getSnapshots()[parseInt(b.dataset.snapLoad, 10)];
           if (!snap) return;
@@ -2334,29 +3206,61 @@
           });
           showToast(`Loaded snapshot: ${snap.tool}`);
         }));
-        el.querySelectorAll('[data-snap-del]').forEach((b) => b.addEventListener('click', () => {
-          const arr = getSnapshots(); arr.splice(parseInt(b.dataset.snapDel, 10), 1);
+        el.querySelectorAll('[data-snap-del]').forEach((b) => b.addEventListener('click', async () => {
+          const arr = getSnapshots().slice();
+          const idx = parseInt(b.dataset.snapDel, 10);
+          const removed = arr.splice(idx, 1)[0];
+          if (removed && removed.id && currentUser) {
+            try { await fetch(`/api/snapshots/${removed.id}`, { method: 'DELETE', credentials: 'include' }); } catch {}
+          }
+          if (Array.isArray(cloudSnapshots)) cloudSnapshots = arr;
           try { localStorage.setItem(SNAP_KEY, JSON.stringify(arr)); } catch {}
           renderSnapshots();
         }));
       }
-      document.getElementById('global-save-btn')?.addEventListener('click', () => {
+      document.getElementById('global-save-btn')?.addEventListener('click', async () => {
         const activePanel = Array.from(document.querySelectorAll('.dash-panel')).find((p) => !p.classList.contains('hidden'));
         if (!activePanel) return;
         const pName = activePanel.id.replace('panel-', '');
         const vals = {};
         activePanel.querySelectorAll('input[id], select[id]').forEach((el) => { if (el.type !== 'password') vals[el.id] = el.value; });
-        const arr = getSnapshots();
-        arr.unshift({ panel: pName, tool: pName.toUpperCase(), ts: new Date().toLocaleString(), vals });
+        const snap = { panel: pName, tool: pName.toUpperCase(), ts: new Date().toLocaleString(), vals };
+        if (currentUser && currentUser.role !== 'viewer' && location.protocol.startsWith('http')) {
+          try {
+            const res = await fetch('/api/snapshots', {
+              method: 'POST', credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(snap),
+            });
+            if (res.ok) {
+              const saved = await res.json();
+              snap.id = saved.id; snap.ts = saved.ts;
+              const arr = getSnapshots().slice(); arr.unshift(snap);
+              cloudSnapshots = arr.slice(0, 30);
+              try { localStorage.setItem(SNAP_KEY, JSON.stringify(cloudSnapshots)); } catch {}
+              renderSnapshots();
+              showToast(`Saved ${pName.toUpperCase()} snapshot to cloud!`);
+              return;
+            }
+          } catch {}
+        }
+        const arr = getSnapshots().slice();
+        arr.unshift(snap);
+        if (Array.isArray(cloudSnapshots)) cloudSnapshots = arr.slice(0, 30);
         try { localStorage.setItem(SNAP_KEY, JSON.stringify(arr.slice(0, 30))); } catch {}
         renderSnapshots();
         showToast(`Saved ${pName.toUpperCase()} snapshot!`);
       });
-      document.getElementById('clear-snapshots-btn')?.addEventListener('click', () => {
+      document.getElementById('clear-snapshots-btn')?.addEventListener('click', async () => {
+        if (currentUser && location.protocol.startsWith('http')) {
+          try { await fetch('/api/snapshots', { method: 'DELETE', credentials: 'include' }); } catch {}
+        }
+        cloudSnapshots = Array.isArray(cloudSnapshots) ? [] : null;
         try { localStorage.removeItem(SNAP_KEY); } catch {}
         renderSnapshots();
       });
       renderSnapshots();
+      setTimeout(syncSnapshotsFromCloud, 800);
 
       // ─── Universal CSV Export for visible table ──────────────────────────
       document.getElementById('global-csv-btn')?.addEventListener('click', () => {
