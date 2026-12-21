@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
-  <meta name="google-site-verification" content="uZLlURPoljUSW6_FdwBZeylAMAO1OSn8hIU9D2HnQxw" />
+  <!-- Keep your Google Search Console <meta name="google-site-verification" ... /> tag here when updating index.html -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b4f9c" />
@@ -946,6 +946,8 @@
           <button id="dash-deploy-btn" type="button" class="hidden md:inline-flex px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold">Host Online</button>
         <button id="dash-theme-btn" type="button" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌓</button>
         <span id="user-badge" class="w-7 h-7 rounded-full bg-[#0b4f9c] text-white text-xs font-bold flex items-center justify-center">U</span>
+        <button id="iscode-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 text-xs font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100 transition" title="IS / IRC Code Quick Tables">IS Codes</button>
+        <button id="share-calc-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition" title="Copy shareable link with current inputs">Share Link</button>
         <button id="feedback-open-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Report wrong answer or request a tool">Report / Request</button>
         <button id="logout-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">Logout</button>
       </div>
@@ -2768,7 +2770,42 @@ Output includes:
               <li>Always double-check critical numerical steps against the dedicated BeamLab Pro calculators on the left sidebar.</li>
             </ul>
           </div>
-        </main>
+        
+          <div class="card rounded-2xl p-5 mt-5 border border-indigo-200/70 dark:border-indigo-900/50 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white">AI Viva &amp; MCQ Practice Mode</h3>
+                <p class="text-xs text-slate-500">Generate 5 university oral viva Q&amp;As or 10 GATE/semester MCQs powered by Gemini.</p>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">Exam Prep</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <select id="viva-subject" class="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
+                <option>RCC Design (IS 456:2000)</option>
+                <option>Steel Structures (IS 800:2007)</option>
+                <option>Concrete Technology (IS 10262)</option>
+                <option>Geotechnical Engineering (IS 6403)</option>
+                <option>Surveying &amp; Levelling</option>
+                <option>Highway Engineering (IRC:73)</option>
+                <option>Hydraulics &amp; Open Channel Flow</option>
+                <option>Environmental Engineering</option>
+                <option>Estimation, Costing &amp; BOQ</option>
+              </select>
+              <select id="viva-mode" class="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
+                <option value="viva">5 Oral Viva Q&amp;As</option>
+                <option value="mcq">10 Exam / GATE MCQs</option>
+              </select>
+              <select id="viva-level" class="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
+                <option>B.Tech Semester</option>
+                <option>Diploma / Polytechnic</option>
+                <option>GATE Civil</option>
+              </select>
+              <button id="viva-gen-btn" type="button" class="px-4 py-2 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition">Generate Questions</button>
+            </div>
+            <div id="viva-status" class="hidden text-xs rounded-lg px-3 py-2"></div>
+            <div id="viva-out" class="hidden whitespace-pre-wrap rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 p-4 text-[13px] font-sans leading-7 text-slate-800 dark:text-slate-100 max-h-[460px] overflow-y-auto"></div>
+          </div>
+</main>
 
         <main id="panel-profile" class="hidden dash-panel p-5 max-w-5xl mx-auto space-y-5">
           <!-- Profile Header Banner -->
@@ -2892,6 +2929,8 @@ Output includes:
           <h3 id="calc-sheet-title" class="font-extrabold text-sm text-slate-900 dark:text-white">Step-by-Step Calculation Sheet</h3>
         </div>
         <div class="flex items-center gap-2">
+          <button id="calc-sheet-hinglish" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 hover:bg-amber-200 text-xs font-bold" title="Explain headings & concepts in simple Hinglish">Simple Hinglish</button>
+          <button id="calc-sheet-xls" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 hover:bg-emerald-200 text-xs font-bold" title="Download formatted Excel file">Excel</button>
           <button id="calc-sheet-copy" type="button" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold">Copy Text</button>
           <button id="calc-sheet-print" type="button" class="px-3 py-1.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold">Print / PDF</button>
           <button id="calc-sheet-close" type="button" onclick="var m=document.getElementById('calc-sheet-modal');if(m)m.classList.add('hidden');" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer" aria-label="Close">✕</button>
@@ -2937,6 +2976,39 @@ Output includes:
           <button id="fb-submit-btn" type="button" class="px-4 py-2 text-xs font-bold rounded-lg bg-sky-600 hover:bg-sky-700 text-white">Submit Feedback</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- IS Code Quick Lookup Drawer -->
+  <div id="iscode-drawer" class="hidden fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-sm">
+    <div class="w-full max-w-md h-full bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-700 flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">IS &amp; IRC Code Quick Reference</h3>
+          <p class="text-[11px] text-slate-500">Offline lookup tables for exams &amp; site checks</p>
+        </div>
+        <button id="iscode-close" type="button" class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold text-sm" aria-label="Close">✕</button>
+      </div>
+      <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5">
+        <button type="button" data-isc="t19" class="isc-tab px-2.5 py-1 rounded-md text-[11px] font-bold bg-sky-600 text-white">IS 456 τc/τc,max</button>
+        <button type="button" data-isc="t26" class="isc-tab px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Table 26 (2-Way)</button>
+        <button type="button" data-isc="is1893" class="isc-tab px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">IS 1893 Zones</button>
+        <button type="button" data-isc="is800" class="isc-tab px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">IS 800 γ Factors</button>
+        <button type="button" data-isc="irc73" class="isc-tab px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">IRC:73 SSD</button>
+      </div>
+      <div id="iscode-body" class="p-4 overflow-y-auto text-xs space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Mobile PWA Install Prompt Banner -->
+  <div id="pwa-install-banner" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-40 rounded-2xl bg-[#0b3d6e] text-white shadow-2xl border border-sky-400/30 p-3.5 flex items-center justify-between gap-3">
+    <div class="text-xs leading-snug">
+      <div class="font-extrabold">Install BeamLab Pro App</div>
+      <div class="text-sky-200 text-[11px]">Add to Home Screen for fast offline access</div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="pwa-install-btn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">Install</button>
+      <button id="pwa-dismiss-btn" type="button" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold" aria-label="Dismiss">✕</button>
     </div>
   </div>
 </body>
