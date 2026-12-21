@@ -1901,9 +1901,6 @@ def admin_overview():
 
 
 # ─── Route: AI Photo-to-Solution Solver (Gemini Vision via stdlib) ──────────
-@app.route("/api/ai/solve-photo", methods=["POST"])
-@rate_limit(max_calls=8, window_sec=300)
-
 def _clean_ai_math(text):
     """Convert any stray LaTeX returned by Gemini into clean, readable Unicode math."""
     import re
@@ -1946,6 +1943,8 @@ def _clean_ai_math(text):
     return "\n".join(lines).strip()
 
 
+@app.route("/api/ai/solve-photo", methods=["POST"])
+@rate_limit(max_calls=8, window_sec=300)
 def ai_solve_photo():
     import base64
     import urllib.request
@@ -2033,13 +2032,10 @@ def ai_solve_photo():
 
 
 @app.route("/api/ai/viva", methods=["POST"])
+@rate_limit(max_calls=8, window_sec=300)
 def ai_viva_quiz():
     import urllib.request
     import urllib.error
-
-    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "unknown").split(",")[0].strip()
-    if not check_rate_limit(f"viva:{ip}", limit=8, window_seconds=300):
-        return jsonify({"error": "Rate limit reached (8 requests / 5 min). Please wait a moment."}), 429
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -2088,10 +2084,8 @@ def ai_viva_quiz():
 
 
 @app.route("/api/feedback", methods=["POST"])
+@rate_limit(max_calls=10, window_sec=300)
 def submit_feedback():
-    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "unknown").split(",")[0].strip()
-    if not check_rate_limit(f"fb:{ip}", limit=10, window_seconds=300):
-        return jsonify({"error": "Too many feedback submissions. Please try again in a few minutes."}), 429
     data = request.get_json(silent=True) or {}
     message = (data.get("message") or "").strip()[:1500]
     tool_name = (data.get("tool") or "").strip()[:80]
