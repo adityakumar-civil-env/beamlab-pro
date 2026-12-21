@@ -102,3 +102,16 @@ def test_seo_tool_pages_and_sitemap(client):
     assert sm.status_code == 200 and b"/beam-calculator" in sm.data
     rb = client.get("/robots.txt")
     assert rb.status_code == 200 and b"sitemap.xml" in rb.data
+def test_privacy_and_terms_pages(client):
+    assert client.get("/privacy").status_code == 200
+    assert client.get("/terms").status_code == 200
+
+
+def test_newsletter_subscribe(client):
+    bad = client.post("/api/subscribe", json={"email": "not-an-email"})
+    assert bad.status_code == 400
+    ok = client.post("/api/subscribe", json={"name": "Test", "email": "reader@example.com"})
+    assert ok.status_code == 201
+    dup = client.post("/api/subscribe", json={"name": "Test", "email": "reader@example.com"})
+    assert dup.status_code == 200
+    assert dup.get_json()["status"] == "exists"
