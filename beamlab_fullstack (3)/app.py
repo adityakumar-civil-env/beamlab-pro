@@ -269,6 +269,18 @@ def init_db():
         )
         db.execute(
             f"""
+            CREATE TABLE IF NOT EXISTS feedback (
+                id {id_col},
+                tool_name TEXT DEFAULT '',
+                category TEXT DEFAULT 'Bug / Wrong Answer',
+                message TEXT NOT NULL,
+                email TEXT DEFAULT '',
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+        db.execute(
+            f"""
             CREATE TABLE IF NOT EXISTS tool_snapshots (
                 id {id_col},
                 user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -915,6 +927,153 @@ SEO_CONTENT = {
             ("excavation-earthwork-calculator", "Excavation & Earthwork Volume"),
         ],
     },
+    "two-way-slab-calculator": {
+        "h1": "Two-Way Slab Design Calculator (IS 456:2000 Table 26)",
+        "code": "IS 456:2000 (Annex D, Table 26)",
+        "intro": "Calculate short-span (M_x) and long-span (M_y) bending moments, effective depth, steel spacing, and torsion mesh for two-way RCC slabs using IS 456:2000 Table 26 coefficients across all 9 edge support conditions.",
+        "formulas": [
+            "Two-Way Condition: l_y / l_x < 2.0",
+            "Short-Span Moment: M_x = α_x · w_u · l_x²",
+            "Long-Span Moment: M_y = α_y · w_u · l_x²",
+            "Torsion Reinforcement (corners): 0.75 × A_st,x over length l_x / 5",
+        ],
+        "example_title": "Worked Example: 4 m × 5 m Simply Supported Two-Way Slab (w_u = 10 kN/m²)",
+        "example_steps": [
+            "Given: l_x = 4.0 m, l_y = 5.0 m, factored load w_u = 10 kN/m², corners held down (IS 456 Table 26 Case 1).",
+            "Step 1 — Aspect Ratio: l_y / l_x = 5.0 / 4.0 = 1.25 (< 2.0 → Two-Way Slab).",
+            "Step 2 — Moment Coefficients: For l_y/l_x = 1.25, α_x = 0.072 and α_y = 0.056.",
+            "Step 3 — Design Moments: M_x = 0.072 × 10 × 4² = 11.52 kN·m/m; M_y = 0.056 × 10 × 4² = 8.96 kN·m/m.",
+            "Step 4 — Check Depth & Steel: Size effective depth d for M_x, then provide main steel along l_x (bottom layer) and l_y (upper layer).",
+        ],
+        "faqs": [
+            ("When should a slab be designed as a two-way slab?", "Whenever the longer-to-shorter span ratio (l_y / l_x) is less than 2.0, loads transfer in both directions."),
+            ("Why is l_x² used for both M_x and M_y in IS 456 Table 26?", "IS 456 normalizes both coefficients α_x and α_y against the shorter span l_x so moments can be read directly from one table."),
+            ("What is torsion mesh in two-way slabs?", "When corners are prevented from lifting, diagonal corner reinforcement (size l_x/5 × l_x/5) is provided at 0.75 times the max mid-span steel."),
+            ("How many edge conditions are covered in Table 26?", "IS 456 Table 26 defines 9 standard panel cases ranging from interior panels to four edges discontinuous."),
+        ],
+        "related": [
+            ("one-way-slab-calculator", "One-Way Slab Design (IS 456)"),
+            ("beam-calculator", "Beam SFD, BMD & Deflection"),
+            ("staircase-calculator", "Dog-Legged Staircase Design"),
+        ],
+    },
+    "footing-calculator": {
+        "h1": "Isolated Footing Size Calculator (IS 456:2000 Cl. 34)",
+        "code": "IS 456:2000 (Cl. 34.1, 34.2)",
+        "intro": "Determine required base area, square footing dimensions (B × B), net upward soil pressure q_u, factored bending moment, footing depth, and concrete volume from column axial load and safe bearing capacity (SBC).",
+        "formulas": [
+            "Total Load on Soil: P_total = Service Load P + Self-Weight (~10% of P)",
+            "Required Footing Area: A_req = P_total / SBC",
+            "Square Footing Side: B = √A_req (round up to 0.1 m)",
+            "Net Upward Factored Pressure: q_u = (1.5 · P) / (B × B)",
+        ],
+        "example_title": "Worked Example: Square Isolated Footing (P = 1000 kN, SBC = 150 kN/m²)",
+        "example_steps": [
+            "Given: Service column load P = 1000 kN, Soil Safe Bearing Capacity (SBC) = 150 kN/m², self-weight allowance = 10%.",
+            "Step 1 — Total Load: P_total = 1000 × 1.10 = 1100 kN.",
+            "Step 2 — Required Area: A_req = 1100 / 150 = 7.33 m².",
+            "Step 3 — Footing Size: B = √7.33 = 2.71 m → adopt 2.8 m × 2.8 m square footing (provided area = 7.84 m²).",
+        ],
+        "faqs": [
+            ("Why do we add 10% to column load when sizing footings?", "The 10% allowance accounts for the self-weight of the concrete footing and the soil backfill sitting above it."),
+            ("Is footing area sized using service load or factored load?", "Area is always checked against soil SBC using unfactored (service) loads. Factored load (1.5×) is used for bending, one-way shear, and punching shear design."),
+            ("What is the minimum clear cover for RCC footings?", "As per IS 456:2000 Cl. 26.4.2.2, minimum nominal cover for footings in contact with soil is 50 mm."),
+            ("Where do I calculate rectangular isolated footings?", "Open the RCC Design Studio tab for rectangular footings with unequal column projections."),
+        ],
+        "related": [
+            ("rcc-column-calculator", "RCC Column Design (Cl. 39.3)"),
+            ("geotech-lab", "Terzaghi Bearing Capacity (IS 6403)"),
+            ("excavation-earthwork-calculator", "Excavation & Earthwork Volume"),
+        ],
+    },
+    "bbs-steel-weight-calculator": {
+        "h1": "BBS & Steel Bar Weight Calculator (D²L / 162 Formula)",
+        "code": "IS 2502 & SP 34 (Bar Bending Schedule)",
+        "intro": "Compute exact reinforcement steel unit weight (kg/m), individual bar weight, Bar Bending Schedule (BBS) totals by diameter (8–32 mm), and estimated steel cost in INR using the standard D²L / 162 formula.",
+        "formulas": [
+            "Unit Weight of Steel Bar (kg/m): w = D² / 162 (where D is diameter in mm)",
+            "Weight of One Bar: W = (D² × L) / 162 (L in metres)",
+            "Standard Steel Density: 7850 kg/m³",
+            "Total BBS Cost: Total Weight (kg) × Rate (₹/kg)",
+        ],
+        "example_title": "Worked Example: Weight of Ten 12 mm φ Bars (Length 6 m each)",
+        "example_steps": [
+            "Given: Bar diameter D = 12 mm, cutting length L = 6.0 m, quantity = 10 bars.",
+            "Step 1 — Unit Weight per Metre: w = 12² / 162 = 144 / 162 = 0.889 kg/m.",
+            "Step 2 — Weight of 1 Bar: 0.889 × 6.0 = 5.33 kg.",
+            "Step 3 — Total Weight (10 Bars): 5.33 × 10 = 53.33 kg.",
+        ],
+        "faqs": [
+            ("Why is 162 used in the steel weight formula D²/162?", "From (π/4 × D² / 10⁶) × 7850 kg/m³ = D² / 162.198, rounded practically to D²/162 kg/m."),
+            ("What is the unit weight of 8 mm, 10 mm, 12 mm, and 16 mm bars?", "8 mm = 0.395 kg/m, 10 mm = 0.617 kg/m, 12 mm = 0.889 kg/m, and 16 mm = 1.580 kg/m."),
+            ("Can I export my Bar Bending Schedule to CSV?", "Yes, add multiple bar entries and export or print a clean BBS summary sheet directly from the tool."),
+            ("What is the standard length of a TMT bar in India?", "Standard factory-supplied TMT bars are 12 metres long (approximately 40 feet)."),
+        ],
+        "related": [
+            ("beam-calculator", "Beam SFD, BMD & Steel Ast"),
+            ("estimation-boq", "Building Estimate & BOQ"),
+            ("concrete-mix-calculator", "Concrete Mix Estimator (M15–M25)"),
+        ],
+    },
+    "surveying-studio": {
+        "h1": "Surveying & Levelling Book Calculator (Rise-Fall & HI Method)",
+        "code": "Standard Surveying Practice (B.Tech Civil)",
+        "intro": "Build editable Height of Instrument (HI) and Rise-and-Fall level book tables with automatic arithmetic checks (ΣBS − ΣFS = ΣRise − ΣFall = Last RL − First RL), plus simple circular curve geometry with SVG diagram.",
+        "formulas": [
+            "HI Method: HI = RL + BS,  New RL = HI − IS (or FS)",
+            "Rise / Fall = Previous Staff Reading − Current Staff Reading (+ Rise, − Fall)",
+            "Arithmetic Check: ΣBS − ΣFS = ΣRise − ΣFall = Last RL − First RL",
+            "Circular Curve Tangent Length: T = R · tan(Δ / 2)",
+        ],
+        "example_title": "Worked Example: Rise-Fall Level Book Check (BM = 100.000 m)",
+        "example_steps": [
+            "Given: BM RL = 100.000 m, BS = 1.500 m, IS = 1.200 m, FS = 1.800 m.",
+            "Step 1 — HI = 100.000 + 1.500 = 101.500 m.",
+            "Step 2 — Station 1: 1.500 − 1.200 = +0.300 m (Rise) → RL₁ = 100.000 + 0.300 = 100.300 m.",
+            "Step 3 — Station 2: 1.200 − 1.800 = −0.600 m (Fall) → RL₂ = 100.300 − 0.600 = 99.700 m.",
+            "Step 4 — Check: ΣBS − ΣFS = 1.500 − 1.800 = −0.300 m = Last RL − First RL (99.700 − 100.000) ✓.",
+        ],
+        "faqs": [
+            ("Which is better for exams: HI method or Rise-and-Fall method?", "Rise-and-Fall checks every intermediate sight (IS) reduction, so universities prefer it for precision levelling; HI is faster for profile levelling."),
+            ("Does the arithmetic check guarantee zero field errors?", "No—it verifies calculation arithmetic only. Field reading or booking errors cannot be caught by the arithmetic check."),
+            ("What does a positive difference (Prev − Curr) mean?", "A smaller staff reading on the next point means the ground is higher — that is a Rise (+)."),
+            ("Does this tool also calculate simple circular curves?", "Yes, switch to the Circular Curve sub-tab to compute tangent length T, curve length L, long chord, mid-ordinate, and apex distance."),
+        ],
+        "related": [
+            ("highway-studio", "Highway Design (IRC:73 SSD/OSD)"),
+            ("excavation-earthwork-calculator", "Excavation & Earthwork Volume"),
+            ("geotech-lab", "Terzaghi Bearing Capacity (IS 6403)"),
+        ],
+    },
+    "geotech-lab": {
+        "h1": "Soil Mechanics & Terzaghi Bearing Capacity Calculator (IS 6403)",
+        "code": "IS 6403:1981 (Terzaghi Method)",
+        "intro": "Calculate ultimate (q_u), net ultimate (q_nu), and safe bearing capacity (q_s) for strip, square, and circular footings under general or local shear failure with water table correction (R_w1, R_w2), plus 3-phase soil diagram and permeability (k).",
+        "formulas": [
+            "Strip Footing: q_u = c·N_c + γ·D_f·N_q + 0.5·γ·B·N_γ",
+            "Net Ultimate Bearing Capacity: q_nu = q_u − γ·D_f",
+            "Safe Bearing Capacity: q_s = (q_nu / FOS) + γ·D_f",
+            "Constant Head Permeability: k = (Q · L) / (A · h · t)",
+        ],
+        "example_title": "Worked Example: Strip Footing Bearing Capacity (c = 20 kPa, φ = 20°, FOS = 3)",
+        "example_steps": [
+            "Given: Strip footing B = 2.0 m, D_f = 1.5 m, γ = 18 kN/m³, c = 20 kPa, φ = 20° (N_c = 17.69, N_q = 7.44, N_γ = 3.64).",
+            "Step 1 — Ultimate Capacity: q_u = (20×17.69) + (18×1.5×7.44) + (0.5×18×2×3.64) = 353.8 + 200.88 + 65.52 = 620.20 kPa.",
+            "Step 2 — Net Ultimate Capacity: q_nu = 620.20 − (18×1.5) = 593.20 kPa.",
+            "Step 3 — Safe Bearing Capacity (FOS = 3): q_s = (593.20 / 3) + 27 = 224.73 kPa.",
+        ],
+        "faqs": [
+            ("How does water table affect Terzaghi bearing capacity?", "When the water table rises to footing base or above, effective unit weight γ' replaces γ, reducing the overburden and width terms via R_w1 and R_w2 (up to 50% reduction)."),
+            ("What is the difference between general and local shear failure?", "Dense soils fail abruptly (general shear). Loose soils (φ < 29°) compress first (local shear), where c_m = (2/3)c and tan φ_m = (2/3)tan φ are used."),
+            ("What FOS is typically used for safe bearing capacity?", "A Factor of Safety (FOS) of 2.5 to 3.0 is commonly used in Indian geotechnical practice per IS 6403."),
+            ("Can I compute void ratio, porosity, and degree of saturation too?", "Yes, switch to the 3-Phase Soil Diagram tab inside the Geotech studio."),
+        ],
+        "related": [
+            ("footing-calculator", "Isolated Footing Size (IS 456)"),
+            ("surveying-studio", "Surveying & Levelling Book"),
+            ("hydraulics-studio", "Open Channel Flow (Manning)"),
+        ],
+    },
 }
 
 BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://beamlab-pro.onrender.com").rstrip("/")
@@ -925,6 +1084,34 @@ def _render_portal(slug=None):
         panel, title, desc = SEO_TOOLS[slug]
         canonical = f"{BASE_URL}/{slug}"
         seo_data = SEO_CONTENT.get(slug)
+        if not seo_data:
+            short_name = title.split("|")[0].strip()
+            seo_data = {
+                "h1": short_name,
+                "code": "BeamLab Pro • IS / IRC Engineering Suite",
+                "intro": desc,
+                "formulas": [
+                    "Input values in consistent SI units shown beside each field.",
+                    "Click Calculate / Solve to populate live outputs, charts, or design checks.",
+                    "Click Generate Full Step-by-Step Calculation Sheet for exam-ready formatting.",
+                ],
+                "example_title": f"How to use {short_name}",
+                "example_steps": [
+                    "Enter your given problem data directly into the calculator fields above (no login required).",
+                    "Review the Key Assumptions & Code Basis callout box to verify standard values.",
+                    "Click Solve and export a clean step-by-step calculation sheet or PDF for assignments.",
+                ],
+                "faqs": [
+                    (f"Is {short_name} free to use?", "Yes, it is 100% free with no ads and works on both desktop and mobile."),
+                    ("Do I need to create an account?", "No account is needed to calculate or print step-by-step sheets. Login is only required for Cloud Save and AI Photo Solver."),
+                    ("Can I save or print the calculation steps?", "Yes. Click Generate Full Step-by-Step Calculation Sheet at the bottom of the tool to copy text or print/save as PDF."),
+                ],
+                "related": [
+                    ("beam-calculator", "Beam SFD, BMD & Deflection"),
+                    ("concrete-mix-calculator", "Concrete Mix Estimator (M15–M25)"),
+                    ("ai-photo-solver", "AI Photo to Exam Solution"),
+                ],
+            }
     else:
         panel = ""
         title = "BeamLab Pro — 27 Free Civil Engineering Calculators & AI Solver (IS 456 / IS 800 / IRC:73)"
@@ -1763,6 +1950,36 @@ def ai_solve_photo():
         return jsonify({"error": f"AI service returned HTTP {e.code}. Check GEMINI_API_KEY / quota in Render."}), 502
     except Exception:
         return jsonify({"error": "Network timeout while contacting AI solver. Please try again."}), 502
+
+
+
+@app.route("/api/feedback", methods=["POST"])
+def submit_feedback():
+    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "unknown").split(",")[0].strip()
+    if not check_rate_limit(f"fb:{ip}", limit=10, window_seconds=300):
+        return jsonify({"error": "Too many feedback submissions. Please try again in a few minutes."}), 429
+    data = request.get_json(silent=True) or {}
+    message = (data.get("message") or "").strip()[:1500]
+    tool_name = (data.get("tool") or "").strip()[:80]
+    category = (data.get("category") or "Bug / Wrong Answer").strip()[:40]
+    email = (data.get("email") or "").strip().lower()[:120]
+    if len(message) < 5:
+        return jsonify({"error": "Please write at least a short description (5+ characters)."}), 400
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M")
+    with get_db() as db:
+        db.execute(
+            "INSERT INTO feedback (tool_name, category, message, email, created_at) VALUES (?, ?, ?, ?, ?)",
+            (tool_name, category, message, email, ts),
+        )
+    return jsonify({"ok": True, "message": "Thank you! Your feedback has been saved."}), 201
+
+
+@app.route("/api/admin/feedback", methods=["GET"])
+@roles_required("admin")
+def admin_list_feedback():
+    with get_db() as db:
+        rows = db.execute("SELECT id, tool_name, category, message, email, created_at FROM feedback ORDER BY id DESC LIMIT 100").fetchall()
+    return jsonify({"feedback": [dict(r) for r in rows]})
 
 
 @app.route("/manifest.json")
