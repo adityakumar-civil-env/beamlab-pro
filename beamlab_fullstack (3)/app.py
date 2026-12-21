@@ -1801,8 +1801,37 @@ def clear_snapshots():
 @app.route("/admin")
 def admin_dashboard_page():
     user = current_user()
-    if not user or user.get("role") != "admin":
-        return render_template("404.html"), 403
+    # Auto-promote matching ADMIN_EMAIL if user registered before env var was added
+    if user and ADMIN_EMAIL and (user.get("email") or "").strip().lower() == ADMIN_EMAIL.strip().lower() and user.get("role") != "admin":
+        with get_db() as db:
+            db.execute("UPDATE users SET role = 'admin' WHERE id = ?", (user["id"],))
+        user["role"] = "admin"
+    if not user:
+        return (
+            """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Admin Sign In — BeamLab Pro</title>
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b1220;color:#e2e8f0;font-family:Inter,system-ui,sans-serif;padding:20px}
+            .card{max-width:440px;width:100%;background:#111c30;border:1px solid #1e293b;border-radius:16px;padding:32px;text-align:center}
+            a{display:inline-block;margin-top:16px;padding:10px 20px;border-radius:10px;background:#0284c7;color:#fff;text-decoration:none;font-weight:700;font-size:14px}</style></head>
+            <body><div class="card"><h1 style="margin:0 0 8px;color:#38bdf8;font-size:22px">Admin Login Required</h1>
+            <p style="font-size:14px;color:#94a3b8;line-height:1.6">Sign in to BeamLab Pro with your admin account first, then open <b>/admin</b> again.</p>
+            <a href="/">Go to Login →</a></div></body></html>""",
+            401,
+        )
+    if user.get("role") != "admin":
+        return (
+            f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>Admin Access Restricted — BeamLab Pro</title>
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <style>body{{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b1220;color:#e2e8f0;font-family:Inter,system-ui,sans-serif;padding:20px}}
+            .card{{max-width:480px;width:100%;background:#111c30;border:1px solid #1e293b;border-radius:16px;padding:32px;text-align:center}}
+            code{{background:#0f172a;padding:2px 6px;border-radius:6px;color:#38bdf8}}
+            a{{display:inline-block;margin-top:16px;padding:10px 20px;border-radius:10px;background:#0284c7;color:#fff;text-decoration:none;font-weight:700;font-size:14px}}</style></head>
+            <body><div class="card"><h1 style="margin:0 0 8px;color:#f59e0b;font-size:22px">Admin Access Restricted</h1>
+            <p style="font-size:14px;color:#94a3b8;line-height:1.6">Signed in as <b>{user.get('email','')}</b> (role: <code>{user.get('role','')}</code>).<br><br>
+            Set <code>ADMIN_EMAIL={user.get('email','')}</code> in Render Environment Variables and redeploy—then refresh <b>/admin</b>.</p>
+            <a href="/">Back to Workbench</a></div></body></html>""",
+            403,
+        )
     return render_template("admin.html")
 
 
@@ -1874,6 +1903,49 @@ def admin_overview():
 # ─── Route: AI Photo-to-Solution Solver (Gemini Vision via stdlib) ──────────
 @app.route("/api/ai/solve-photo", methods=["POST"])
 @rate_limit(max_calls=8, window_sec=300)
+
+def _clean_ai_math(text):
+    """Convert any stray LaTeX returned by Gemini into clean, readable Unicode math."""
+    import re
+    t = (text or "").replace("$$", "").replace("$", "").replace("\r\n", "\n")
+    t = re.sub(r"\*\*(.+?)\*\*", r"\1", t)
+    t = re.sub(r"^#{1,4}\s*", "", t, flags=re.M)
+    t = re.sub(r"\\(?:left|right|Big|big|displaystyle)\s*", "", t)
+    t = re.sub(r"\\(?:text|mathrm|mathbf|textit)\{([^{}]*)\}", r"\1", t)
+    # Simplify subscripts FIRST so nested {u,lim} doesn't block \frac matching
+    for _ in range(3):
+        nt = re.sub(r"_\{([^{}]*)\}", r"_\1", t)
+        if nt == t:
+            break
+        t = nt
+    for _ in range(4):
+        nt = re.sub(r"\\d?frac\{([^{}]*)\}\{([^{}]*)\}", r"(\1) / (\2)", t)
+        if nt == t:
+            break
+        t = nt
+    for _ in range(2):
+        nt = re.sub(r"\\sqrt\{([^{}]*)\}", r"√(\1)", t)
+        if nt == t:
+            break
+        t = nt
+    repl = [
+        ("\\times", "×"), ("\\cdot", "·"), ("\\div", "÷"),
+        ("\\pm", "±"), ("\\le", "≤"), ("\\leq", "≤"),
+        ("\\ge", "≥"), ("\\geq", "≥"), ("\\approx", "≈"),
+        ("\\neq", "≠"), ("\\pi", "π"), ("\\phi", "φ"),
+        ("\\tau", "τ"), ("\\sigma", "σ"), ("\\alpha", "α"),
+        ("\\beta", "β"), ("\\gamma", "γ"), ("\\delta", "δ"),
+        ("\\Delta", "Δ"), ("\\Sigma", "Σ"), ("\\lambda", "λ"),
+        ("\\mu", "μ"), ("\\Rightarrow", "→"), ("\\rightarrow", "→"),
+        ("\\to", "→"), ("^{2}", "²"), ("^{3}", "³"), ("^2", "²"), ("^3", "³"),
+    ]
+    for a, b in repl:
+        t = t.replace(a, b)
+    t = re.sub(r"\n{3,}", "\n\n", t)
+    lines = [re.sub(r"\s{2,}", " ", ln).strip() for ln in t.split("\n")]
+    return "\n".join(lines).strip()
+
+
 def ai_solve_photo():
     import base64
     import urllib.request
@@ -1899,13 +1971,19 @@ def ai_solve_photo():
         f"Subject/Code focus: {subject}. "
         "Solve the problem in the attached image/text with 100% mathematical accuracy using Indian Standards "
         "(IS 456:2000, IS 800:2007, IS 1893:2016, IS 875, IS 10262:2019, IS 6403, IRC:73) wherever applicable. "
-        "Format strictly with clear plain-text headings (no raw markdown hash clutter):\n"
-        "1. GIVEN DATA (with symbols & units)\n"
+        "CRITICAL FORMATTING RULES (STRICT):\n"
+        "- NEVER use LaTeX or dollar signs! Do NOT write $, $$, \\frac, \\times, \\left, \\right, \\sqrt, \\text, \\cdot, or curly braces {}.\n"
+        "- Do NOT use markdown #, **, or code fences.\n"
+        "- Write clean, easy-to-read textbook math using plain Unicode symbols: ×, ÷, √, ≤, ≥, ≈, ², ³, π, φ, τ, σ, Δ, α, →.\n"
+        "- Write fractions clearly like:  xu,lim / d = 700 / (1100 + 0.87 × fy)  and  Mu,lim = 0.36 × fck × b × xu,lim × (d − 0.42 × xu,lim).\n"
+        "- Put every calculation step and substitution on its own separate line.\n\n"
+        "Use EXACTLY these 6 numbered sections:\n"
+        "1. GIVEN DATA (symbols & units)\n"
         "2. ASSUMPTIONS & CODE BASIS\n"
         "3. FORMULAE USED\n"
-        "4. STEP-BY-STEP SOLUTION (show every substitution & intermediate value on its own line)\n"
+        "4. STEP-BY-STEP SOLUTION (every substitution & intermediate value on its own line)\n"
         "5. DESIGN CHECKS (Pass/Fail where applicable)\n"
-        "6. FINAL ANSWER (concise boxed summary)\n"
+        "6. FINAL ANSWER (short clear summary)\n"
         "If any number in the photo is blurry or missing, clearly state the reasonable assumed value."
     )
     if hint:
@@ -1945,12 +2023,68 @@ def ai_solve_photo():
                 text += p.get("text", "")
         if not text.strip():
             return jsonify({"error": "Could not extract a solution. Try a clearer, well-lit photo."}), 502
-        return jsonify({"solution": text.strip(), "model": model})
+        return jsonify({"solution": _clean_ai_math(text), "model": model})
     except urllib.error.HTTPError as e:
         return jsonify({"error": f"AI service returned HTTP {e.code}. Check GEMINI_API_KEY / quota in Render."}), 502
     except Exception:
         return jsonify({"error": "Network timeout while contacting AI solver. Please try again."}), 502
 
+
+
+
+@app.route("/api/ai/viva", methods=["POST"])
+def ai_viva_quiz():
+    import urllib.request
+    import urllib.error
+
+    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "unknown").split(",")[0].strip()
+    if not check_rate_limit(f"viva:{ip}", limit=8, window_seconds=300):
+        return jsonify({"error": "Rate limit reached (8 requests / 5 min). Please wait a moment."}), 429
+
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return jsonify({"error": "GEMINI_API_KEY not configured on server."}), 503
+
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
+    data = request.get_json(silent=True) or {}
+    subject = (data.get("subject") or "RCC Design (IS 456:2000)").strip()[:80]
+    mode = (data.get("mode") or "viva").strip().lower()
+    level = (data.get("level") or "B.Tech Semester").strip()[:40]
+
+    if mode == "mcq":
+        task = (
+            f"Generate 10 high-yield multiple-choice questions (MCQs) on {subject} for {level} / GATE Civil students "
+            "referencing Indian Standards (IS 456, IS 800, IS 1893, IS 10262, IS 6403, IRC:73) where relevant. "
+            "For each question list options A), B), C), D), then Answer: X, then a 1-line Explanation."
+        )
+    else:
+        task = (
+            f"Generate 5 crisp university oral viva questions and exam-ready answers on {subject} for {level} Civil students "
+            "referencing relevant IS/IRC code clauses."
+        )
+
+    prompt = (
+        task + "\n\nSTRICT FORMATTING: Plain readable text only. NO LaTeX ($, \\frac, \\times), NO markdown (** or #). "
+        "Use clean Unicode symbols (×, ÷, √, ≤, ≥, ², ³, φ, τ, σ) and keep each item clearly numbered and spaced."
+    )
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    payload = json.dumps({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.35, "maxOutputTokens": 2048},
+    }).encode("utf-8")
+    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=35) as resp:
+            out = json.loads(resp.read().decode("utf-8"))
+        cands = out.get("candidates") or []
+        text = "".join(p.get("text", "") for p in ((cands[0].get("content") or {}).get("parts") or [])) if cands else ""
+        if not text.strip():
+            return jsonify({"error": "Empty AI response. Please try again."}), 502
+        return jsonify({"content": _clean_ai_math(text), "model": model})
+    except urllib.error.HTTPError as e:
+        return jsonify({"error": f"AI service returned HTTP {e.code}."}), 502
+    except Exception:
+        return jsonify({"error": "Network timeout while contacting AI quiz generator."}), 502
 
 
 @app.route("/api/feedback", methods=["POST"])
