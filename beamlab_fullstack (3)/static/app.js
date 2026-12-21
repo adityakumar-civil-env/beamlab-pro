@@ -184,10 +184,24 @@
       function enterDashboard(u) {
         currentUser = u; safeSet(SESSION_KEY, u.email);
         landingView.classList.add('hidden'); authView.classList.add('hidden'); dashView.classList.remove('hidden');
-        document.getElementById('user-badge').textContent = (u.name || 'U').charAt(0).toUpperCase();
-        syncHistoryFromBackend(); renderLoadInputs(); runAnalysis(); calcSlab(); calcTwoWaySlab(); calcStaircase(); calcFooting(); calcColumn(); renderBBS(); calcBrickwork(); calcFinishing(); calcExcavation(); calcSeismic(); calcAdvanced(); calcConcreteMix(); populateUnits(); switchPanel((window.INITIAL_TOOL && document.getElementById('panel-' + window.INITIAL_TOOL)) ? window.INITIAL_TOOL : 'analyzer');
+        const isGuest = !!u.isGuest;
+        document.getElementById('user-badge').textContent = isGuest ? 'G' : (u.name || 'U').charAt(0).toUpperCase();
+        const lb = document.getElementById('logout-btn');
+        if (lb) {
+          lb.textContent = isGuest ? 'Sign In' : 'Logout';
+          lb.className = isGuest
+            ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white hover:bg-sky-700'
+            : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40';
+        }
+        if (!isGuest) syncHistoryFromBackend();
+        renderLoadInputs(); runAnalysis(); calcSlab(); calcTwoWaySlab(); calcStaircase(); calcFooting(); calcColumn(); renderBBS(); calcBrickwork(); calcFinishing(); calcExcavation(); calcSeismic(); calcAdvanced(); calcConcreteMix(); populateUnits();
+        switchPanel((window.INITIAL_TOOL && document.getElementById('panel-' + window.INITIAL_TOOL)) ? window.INITIAL_TOOL : 'analyzer');
       }
       document.getElementById('logout-btn').addEventListener('click', async () => {
+        if (currentUser && currentUser.isGuest) {
+          dashView.classList.add('hidden'); landingView.classList.add('hidden'); authView.classList.remove('hidden');
+          return;
+        }
         try { if (apiMode) await fetch('/api/logout', { method: 'POST' }); } catch {}
         currentUser = null; cachedHistory = []; try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
         dashView.classList.add('hidden'); landingView.classList.remove('hidden'); showToast('Logged out.', 'info');
@@ -759,33 +773,66 @@
 
       async function renderProfile() {
         if (!currentUser) return;
-        let h = cachedHistory;
-        if (apiMode) {
+        const fillProfileUI = (u, total, passed, failed, recentArr) => {
+          const name = u.name || 'Engineer';
+          const role = u.role || 'student';
+          const org = u.org || 'Independent / College';
+          const email = u.email || 'Guest mode (sign in to sync)';
+          const rate = total > 0 ? Math.round((passed / total) * 100) + '%' : '—';
+          document.getElementById('stat-total').textContent = total;
+          document.getElementById('stat-pass').textContent = passed;
+          document.getElementById('stat-fail').textContent = failed;
+          const rateEl = document.getElementById('stat-rate');
+          if (rateEl) rateEl.textContent = rate;
+          const av = document.getElementById('prof-avatar');
+          if (av) av.textContent = name.charAt(0).toUpperCase();
+          const hn = document.getElementById('prof-head-name'); if (hn) hn.textContent = name;
+          const hr = document.getElementById('prof-head-role'); if (hr) hr.textContent = role;
+          const he = document.getElementById('prof-head-email'); if (he) he.textContent = email;
+          const ho = document.getElementById('prof-head-org'); if (ho) ho.textContent = org;
+          document.getElementById('prof-name').value = u.name || '';
+          document.getElementById('prof-role').value = u.role || '';
+          document.getElementById('prof-org').value = u.org || '';
+          document.getElementById('prof-email').value = u.email || '';
+          const recEl = document.getElementById('prof-recent-list');
+          if (recEl) {
+            const list = (recentArr || []).slice(0, 5);
+            if (!list.length) {
+              recEl.innerHTML = '<p class="py-2 text-slate-500">No saved designs yet. Run any calculator and click <strong>Save</strong> to track your work here.</p>';
+            } else {
+              recEl.innerHTML = list.map((it) => {
+                const st = (it.status || '').toUpperCase();
+                const badge = st === 'PASS' ? 'bg-emerald-100 text-emerald-700' : (st === 'FAIL' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600');
+                const tname = (it.title || it.tool || 'Calculation').toString().replace(/</g, '&lt;');
+                const dt = (it.date || it.created_at || '').toString().slice(0, 10);
+                return `<div class="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2 bg-slate-50/70 dark:bg-slate-800/40"><div class="truncate"><div class="font-semibold text-slate-800 dark:text-slate-100 truncate">${tname}</div><div class="text-[10px] text-slate-400">${dt}</div></div>${st ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge}">${st}</span>` : ''}</div>`;
+              }).join('');
+            }
+          }
+        };
+        let h = cachedHistory || [];
+        if (apiMode && !currentUser.isGuest) {
           try {
             const mr = await fetch('/api/me');
             if (mr.ok) {
               const md = await mr.json();
               currentUser = { ...currentUser, ...md.user };
-              document.getElementById('stat-total').textContent = md.stats.total;
-              document.getElementById('stat-pass').textContent = md.stats.passed;
-              document.getElementById('stat-fail').textContent = md.stats.failed;
-              document.getElementById('prof-name').value = currentUser.name || '';
-              document.getElementById('prof-role').value = currentUser.role || '';
-              document.getElementById('prof-org').value = currentUser.org || '';
-              document.getElementById('prof-email').value = currentUser.email || '';
+              fillProfileUI(currentUser, md.stats.total, md.stats.passed, md.stats.failed, h);
               return;
             }
           } catch {}
         }
-        h = getHistory(currentUser.email);
-        document.getElementById('stat-total').textContent = h.length;
-        document.getElementById('stat-pass').textContent = h.filter((x) => x.status === 'PASS').length;
-        document.getElementById('stat-fail').textContent = h.filter((x) => x.status === 'FAIL').length;
-        document.getElementById('prof-name').value = currentUser.name || '';
-        document.getElementById('prof-role').value = currentUser.role || '';
-        document.getElementById('prof-org').value = currentUser.org || '';
-        document.getElementById('prof-email').value = currentUser.email || '';
+        h = currentUser.email ? getHistory(currentUser.email) : [];
+        fillProfileUI(currentUser, h.length, h.filter((x) => x.status === 'PASS').length, h.filter((x) => x.status === 'FAIL').length, h);
       }
+      document.getElementById('prof-export-json')?.addEventListener('click', () => {
+        const payload = { profile: currentUser, history: cachedHistory || getHistory(currentUser?.email || ''), exportedAt: new Date().toISOString() };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'beamlab-pro-account-backup.json';
+        a.click();
+      });
       document.getElementById('profile-form').addEventListener('submit', async (e) => {
         e.preventDefault(); if (!currentUser) return;
         const name = document.getElementById('prof-name').value.trim(), org = document.getElementById('prof-org').value.trim();
@@ -3091,7 +3138,7 @@
         const content = document.getElementById('calc-sheet-body')?.innerHTML || '';
         const w = window.open('', '_blank');
         if (!w) { window.print(); return; }
-        w.document.write(`<!DOCTYPE html><html><head><title>BeamLab Pro Exam Solution</title><style>body{font-family:Inter,system-ui,sans-serif;padding:24px;color:#0f172a;font-size:12px;line-height:1.55} .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px} ul{padding-left:20px} div{box-sizing:border-box}</style></head><body>${content}</body></html>`);
+        w.document.write(`<!DOCTYPE html><html><head><title>BeamLab Pro Exam Solution</title><style>body{font-family:Inter,system-ui,sans-serif;padding:24px;color:#0f172a;font-size:12px;line-height:1.55} .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px} ul{padding-left:20px} div{box-sizing:border-box}</style></head><body>${content}<div style="margin-top:20px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:10px;color:#475569;display:flex;justify-content:space-between;"><span>Generated free on <strong>BeamLab Pro</strong></span><span>https://beamlab-pro.onrender.com</span></div></body></html>`);
         w.document.close(); w.focus(); setTimeout(() => { w.print(); }, 250);
       });
 
@@ -3168,7 +3215,7 @@
         const txt = (aiOut?.textContent || '').replace(/[&<>]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
         const w = window.open('', '_blank');
         if (!w) { window.print(); return; }
-        w.document.write(`<!DOCTYPE html><html><head><title>BeamLab Pro AI Solution</title><style>body{font-family:monospace;padding:24px;white-space:pre-wrap;font-size:12px;line-height:1.6;color:#0f172a}</style></head><body><h2>BeamLab Pro — Exam Solution Sheet</h2><hr/>${txt}<br/><br/><small>Design standards referenced: IS 456:2000, IS 1893:2016, IS 875 (Part 3), IS 10262:2019.</small></body></html>`);
+        w.document.write(`<!DOCTYPE html><html><head><title>BeamLab Pro AI Solution</title><style>body{font-family:monospace;padding:24px;white-space:pre-wrap;font-size:12px;line-height:1.6;color:#0f172a}</style></head><body><h2>BeamLab Pro — Exam Solution Sheet</h2><hr/>${txt}<br/><br/><small>Design standards referenced: IS 456:2000, IS 1893:2016, IS 875 (Part 3), IS 10262:2019. • Generated free on BeamLab Pro (https://beamlab-pro.onrender.com)</small></body></html>`);
         w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
       });
 
@@ -3301,6 +3348,56 @@
         }
       });
 
+      
+      // ─── Report Wrong Answer / Request Tool Feedback ────────────────────
+      (() => {
+        const modal = document.getElementById('feedback-modal');
+        const statusEl = document.getElementById('fb-status');
+        const openModal = () => {
+          const activeBtn = document.querySelector('.nav-btn.active');
+          const toolInp = document.getElementById('fb-tool');
+          if (toolInp && !toolInp.value && activeBtn) toolInp.value = activeBtn.textContent.trim();
+          if (statusEl) statusEl.classList.add('hidden');
+          modal?.classList.remove('hidden');
+        };
+        const closeModal = () => modal?.classList.add('hidden');
+        document.getElementById('feedback-open-btn')?.addEventListener('click', openModal);
+        document.getElementById('feedback-close-btn')?.addEventListener('click', closeModal);
+        document.getElementById('fb-cancel-btn')?.addEventListener('click', closeModal);
+        modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+        document.getElementById('fb-submit-btn')?.addEventListener('click', async () => {
+          const msg = (document.getElementById('fb-message')?.value || '').trim();
+          const tool = (document.getElementById('fb-tool')?.value || '').trim();
+          const category = document.getElementById('fb-category')?.value || 'Bug / Wrong Answer';
+          const email = (document.getElementById('fb-email')?.value || '').trim();
+          if (msg.length < 5) {
+            statusEl.textContent = 'Please enter at least 5 characters.';
+            statusEl.className = 'text-xs rounded-lg px-3 py-2 bg-rose-100 text-rose-700';
+            return;
+          }
+          try {
+            const res = await fetch('/api/feedback', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ tool, category, message: msg, email }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Could not submit');
+            statusEl.textContent = 'Thank you! Feedback saved successfully.';
+            statusEl.className = 'text-xs rounded-lg px-3 py-2 bg-emerald-100 text-emerald-700';
+            document.getElementById('fb-message').value = '';
+            setTimeout(closeModal, 1200);
+          } catch {
+            const sub = encodeURIComponent(`[BeamLab Pro ${category}] ${tool}`);
+            const body = encodeURIComponent(msg + (email ? `
+
+Reply to: ${email}` : ''));
+            statusEl.innerHTML = `Saved locally failed. <a class="underline font-bold" href="mailto:beamlabpro.supports@gmail.com?subject=${sub}&body=${body}">Send via Email →</a>`;
+            statusEl.className = 'text-xs rounded-lg px-3 py-2 bg-amber-100 text-amber-800';
+          }
+        });
+      })();
+
       // Initialize new modules
       calcWSM(); calcTBeam(); calcLd(); calcRectFooting(); calcContinuous();
       initSieveTable(); calcAggTests(); calcWorkability(); calcNDT();
@@ -3316,9 +3413,15 @@
               if (md.user) { enterDashboard(md.user); return; }
             }
           } catch {}
+          if (window.INITIAL_TOOL && document.getElementById('panel-' + window.INITIAL_TOOL)) {
+            enterDashboard({ name: 'Guest', email: '', role: 'guest', isGuest: true });
+          }
           return;
         }
         const saved = safeGet(SESSION_KEY, null);
         if (saved && getUsers()[saved]) enterDashboard(getUsers()[saved]);
+        else if (window.INITIAL_TOOL && document.getElementById('panel-' + window.INITIAL_TOOL)) {
+          enterDashboard({ name: 'Guest', email: '', role: 'guest', isGuest: true });
+        }
       })();
     })();
