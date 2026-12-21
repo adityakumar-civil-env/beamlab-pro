@@ -3030,31 +3030,6 @@
             `Step 5 — Lateral Ties (Cl. 26.5.3.2)\n   Tie dia = max(φ/4, 6 mm) = ${tieDia} mm φ\n   Spacing = min(least dim, 16φ, 300 mm) = ${tieSp} mm c/c.`,
           ].join('\n\n');
         }
-        if (panelId === 'rccadv') {
-          const shVis = document.getElementById('rccadv-shear');
-          if (shVis && shVis.offsetParent !== null) {
-            const Vu = +(document.getElementById('sh-vu')?.value || 140);
-            const b = +(document.getElementById('sh-b')?.value || 250);
-            const d = +(document.getElementById('sh-d')?.value || 450);
-            const pt = +(document.getElementById('sh-pt')?.value || 0.85);
-            const dia = +(document.getElementById('sh-dia')?.value || 8);
-            const fck = +(document.getElementById('sh-fck')?.value || 25);
-            const tv = (Vu * 1000) / (b * d);
-            const beta = Math.max(1, (0.8 * fck) / (6.89 * pt));
-            const tc = (0.85 * Math.sqrt(0.8 * fck) * (Math.sqrt(1 + 5 * beta) - 1)) / (6 * beta);
-            const Vus = Math.max(0, Vu - (tc * b * d) / 1000);
-            const Asv = 2 * Math.PI * dia * dia / 4;
-            const sv = Vus > 0 ? (0.87 * 415 * Asv * d) / (Vus * 1000) : Math.min(0.75 * d, 300);
-            const svMax = Math.min(0.75 * d, 300);
-            const svUse = Math.min(sv, svMax);
-            return [
-              `Step 1 — Nominal Shear Stress (IS 456 Cl. 40.1)\n   τ_v = V_u / (b × d) = (${Vu} × 10³) / (${b} × ${d}) = ${tv.toFixed(3)} N/mm²`,
-              `Step 2 — Design Shear Strength of Concrete (IS 456 Table 19)\n   For M${fck} and pt = ${pt}%: β = 0.8·fck / (6.89·pt) = ${beta.toFixed(2)}\n   τ_c = ${tc.toFixed(3)} N/mm²`,
-              `Step 3 — Shear to be Carried by Stirrups (Cl. 40.4)\n   V_us = V_u − τ_c·b·d = ${Vu} − ${(tc*b*d/1000).toFixed(2)} = ${Vus.toFixed(2)} kN`,
-              `Step 4 — 2-Legged ${dia} mm φ Stirrup Spacing (Fe415 stirrups)\n   A_sv = 2 × (π × ${dia}² / 4) = ${Asv.toFixed(1)} mm²\n   S_v = (0.87 × 415 × A_sv × d) / V_us = ${sv.toFixed(1)} mm\n   Max allowed spacing = min(0.75d, 300) = ${svMax.toFixed(0)} mm\n   → Provide 2-legged ${dia} mm φ stirrups @ ${Math.floor(svUse/10)*10} mm c/c.`,
-            ].join('\n\n');
-          }
-        }
         return '';
       }
       function extractPanelResults(panel, panelId) {
@@ -3062,21 +3037,17 @@
         const seen = new Set();
         const addChunk = (label, text) => {
           const t = cleanText(text);
-          if (!t || t.length < 2 || seen.has(t)) return;
+          if (!t || t.length < 3 || seen.has(t)) return;
           seen.add(t);
           chunks.push(label ? `▸ ${label}\n${t}` : t);
         };
         const worked = buildExamWorkedSteps(panelId);
-        if (worked) addChunk('Exam-Style Worked Derivation', worked);
+        if (worked) addChunk('Exam-Style Worked Solution', worked);
 
-        // 1) Explicit output / steps / result boxes
         panel.querySelectorAll('[id$="-out"], [id$="-steps"], [id$="-check-out"], [id*="result"], [id*="summary"]').forEach((box) => {
-          if (box.offsetParent === null || box.closest('[data-assump]') || box.closest('.gen-sheet-btn')) return;
-          const txt = nodeToExamLines(box);
-          if (txt && txt.length >= 3) addChunk('', txt);
+          if (box.offsetParent === null || box.closest('[data-assump]')) return;
+          addChunk('', nodeToExamLines(box));
         });
-
-        // 2) Visible tables (BOQ, BBS, Level Book, Rate Analysis, Steel, etc.)
         panel.querySelectorAll('table').forEach((tbl) => {
           if (tbl.offsetParent === null) return;
           const rows = Array.from(tbl.querySelectorAll('tr')).map((tr) =>
@@ -3085,54 +3056,14 @@
               return cleanText(inp ? inp.value : c.textContent);
             }).filter(Boolean).join(' | ')
           ).filter(Boolean);
-          if (rows.length > 1) addChunk('Calculation Table', rows.join('\n'));
+          if (rows.length) addChunk('Calculation Table', rows.join('\n'));
         });
-
-        // 3) Universal live KPI / computed-value harvester (catches rccadv, steel, brickwork, staircase, footing, excavation, finishing, seismic, analyzer, etc.)
-        const kpiLines = [];
-        const kpiSeen = new Set();
-        panel.querySelectorAll('[id]').forEach((el) => {
-          if (el.offsetParent === null) return;
-          const tag = el.tagName;
-          if (['INPUT','SELECT','TEXTAREA','BUTTON','LABEL','TABLE','TBODY','THEAD','TR','SVG','PATH','CANVAS','MAIN','SECTION','FORM','H2','H3','H4'].includes(tag)) return;
-          if (el.closest('[data-assump]') || el.closest('table') || el.closest('.gen-sheet-btn')) return;
-          if (el.querySelector('input, select, textarea, button, table, svg')) return;
-          // Skip elements already captured inside an explicit -out/result box
-          if (el.closest('[id$="-out"], [id$="-steps"], [id$="-check-out"], [id*="result"], [id*="summary"]')) return;
-          const val = cleanText(el.textContent || '');
-          if (!val || val.length > 160) return;
-          if (!/([0-9]|OK|PASS|FAIL|SAFE|CHECK|YES|NO|CRITICAL|SUBCRITICAL|SUPERCRITICAL|SINGLY|DOUBLY|SHORT|SLENDER)/i.test(val)) return;
-          // Find human-readable label from same tile/row
-          let lbl = '';
-          const parent = el.parentElement;
-          if (parent) {
-            const sibs = Array.from(parent.children).filter((c) => c !== el && !c.querySelector('input, select, button'));
-            const prev = el.previousElementSibling;
-            if (prev && !prev.querySelector('input, select, button')) {
-              lbl = cleanText(prev.textContent || '');
-            } else if (sibs.length) {
-              lbl = cleanText(sibs[0].textContent || '');
-            }
-            if ((!lbl || lbl.length > 60) && parent.parentElement) {
-              const gprev = parent.previousElementSibling;
-              if (gprev && !gprev.querySelector('input, select, button')) lbl = cleanText(gprev.textContent || '');
-            }
-          }
-          if (!lbl || lbl === val || lbl.length > 70) lbl = el.id.replace(/^(lsm|sh|wsm|tb|ld|rf|cs|bw|st|ex|fn|ft|eq|kpi|sv|ag|wk|es|sp|ra|cn|ec|tn|col|sl|tw|gt|hy|hw|ev)-/i, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-          const line = `${lbl}: ${val}`;
-          if (!kpiSeen.has(line)) { kpiSeen.add(line); kpiLines.push(line); }
-        });
-        if (kpiLines.length) addChunk('Computed Results & Design Checks', kpiLines.join('\n'));
-
-        // 4) Final fallback for any card with readable non-input prose
-        if (!chunks.length) {
+        if (chunks.length <= (worked ? 1 : 0)) {
           panel.querySelectorAll('.card').forEach((card) => {
             if (card.offsetParent === null || card.closest('[data-assump]')) return;
-            const clone = card.cloneNode(true);
-            clone.querySelectorAll('input, select, textarea, button, svg, [data-assump]').forEach((n) => n.remove());
-            const heading = clone.querySelector('h3, h4')?.textContent?.trim() || '';
-            const txt = nodeToExamLines(clone);
-            if (txt && txt.length >= 10) addChunk(heading, txt);
+            if (card.querySelectorAll('input, select').length >= 3) return;
+            const heading = card.querySelector('h3, h4')?.textContent?.trim() || '';
+            addChunk(heading, nodeToExamLines(card));
           });
         }
         return chunks;
@@ -3146,36 +3077,6 @@
           /calc|compute|design|forecast/i.test(b.textContent || '')
         );
         if (calcBtn) { try { calcBtn.click(); } catch (e) {} }
-        // Trigger auto-calc functions silently so live KPIs are always fresh before sheet extraction
-        try {
-          if (panelId === 'analyzer' && typeof runAnalysis === 'function') runAnalysis();
-          if (panelId === 'slab' && typeof calcSlab === 'function') calcSlab();
-          if (panelId === 'twowayslab' && typeof calcTwoWaySlab === 'function') calcTwoWaySlab();
-          if (panelId === 'staircase' && typeof calcStaircase === 'function') calcStaircase();
-          if (panelId === 'footing' && typeof calcFooting === 'function') calcFooting();
-          if (panelId === 'column' && typeof calcColumn === 'function') calcColumn();
-          if (panelId === 'concrete' && typeof calcConcreteMix === 'function') calcConcreteMix();
-          if (panelId === 'brickwork' && typeof calcBrickwork === 'function') calcBrickwork();
-          if (panelId === 'finishing' && typeof calcFinishing === 'function') calcFinishing();
-          if (panelId === 'excavation' && typeof calcExcavation === 'function') calcExcavation();
-          if (panelId === 'seismic' && typeof calcSeismic === 'function') calcSeismic();
-          if (panelId === 'advanced' && typeof calcAdvanced === 'function') calcAdvanced();
-          if (panelId === 'estimation' && typeof calcEstimation === 'function') calcEstimation();
-          if (panelId === 'rates' && typeof calcRateAnalysis === 'function') calcRateAnalysis();
-          if (panelId === 'rccadv') {
-            if (typeof calcLSM === 'function') calcLSM();
-            if (typeof calcShear === 'function') calcShear();
-            if (typeof calcWSM === 'function') calcWSM();
-            if (typeof calcTBeam === 'function') calcTBeam();
-            if (typeof calcLd === 'function') calcLd();
-            if (typeof calcRectFooting === 'function') calcRectFooting();
-            if (typeof calcContinuous === 'function') calcContinuous();
-          }
-          if (panelId === 'steel') {
-            if (typeof calcSteelConn === 'function') calcSteelConn();
-            if (typeof calcTension === 'function') calcTension();
-          }
-        } catch (e) {}
         const h2 = panel.querySelector('h2');
         const title = h2 ? h2.textContent.trim() : panelId.toUpperCase();
         const inputs = [];
@@ -3206,7 +3107,7 @@
           </div>
           <div>
             <h4 class="font-bold uppercase tracking-wider text-[11px] text-slate-500 mb-2">2. Step-by-Step Calculation &amp; Final Answer</h4>
-            <div class="space-y-3 border border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-white dark:bg-slate-950 font-sans tabular-nums text-[12.5px] leading-6 whitespace-pre-wrap">${resultChunks.length ? resultChunks.map((c) => escapeSheet(c)).join('\n\n────────────────────────────────────\n\n') : 'Enter your values in this tool above and click Generate Sheet again.'}</div>
+            <div class="space-y-3 border border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-white dark:bg-slate-950 font-mono text-[11px] leading-relaxed whitespace-pre-wrap">${resultChunks.length ? resultChunks.map((c) => escapeSheet(c)).join('\n\n────────────────────────────────────\n\n') : 'Press Calculate / Solve in this tool first, then click Generate Sheet again.'}</div>
           </div>
           ${assumpItems.length ? `<div><h4 class="font-bold uppercase tracking-wider text-[11px] text-amber-700 dark:text-amber-300 mb-1.5">3. Assumptions &amp; Code Basis</h4><ul class="list-disc pl-5 space-y-1 text-[11px] text-slate-700 dark:text-slate-300">${assumpItems.map((a) => `<li>${escapeSheet(a)}</li>`).join('')}</ul></div>` : ''}
           <div class="pt-3 border-t border-slate-200 dark:border-slate-700 text-[10px] text-slate-500 flex justify-between flex-wrap gap-2">
@@ -3293,26 +3194,7 @@
             aiOut.textContent = data.error || 'Error generating solution.';
             return;
           }
-          const cleanSol = (s) => {
-            let t = String(s || '').replace(/\$\$/g, '').replace(/\$/g, '');
-            t = t.replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#{1,4}\s*/gm, '');
-            t = t.replace(/\\(?:left|right|displaystyle)\s*/g, '');
-            t = t.replace(/\\(?:text|mathrm|mathbf)\{([^{}]*)\}/g, '$1');
-            for (let i = 0; i < 3; i++) {
-              const nt = t.replace(/_\{([^{}]*)\}/g, '_$1');
-              if (nt === t) break; t = nt;
-            }
-            for (let i = 0; i < 4; i++) {
-              const nt = t.replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1) / ($2)');
-              if (nt === t) break; t = nt;
-            }
-            t = t.replace(/\\sqrt\{([^{}]*)\}/g, '√($1)');
-            const map = {'\\times':'×','\\cdot':'·','\\div':'÷','\\pm':'±','\\leq':'≤','\\le':'≤','\\geq':'≥','\\ge':'≥','\\approx':'≈','\\neq':'≠','\\pi':'π','\\phi':'φ','\\tau':'τ','\\sigma':'σ','\\alpha':'α','\\beta':'β','\\gamma':'γ','\\Delta':'Δ','\\Sigma':'Σ','\\Rightarrow':'→','\\rightarrow':'→'};
-            for (const [k, v] of Object.entries(map)) t = t.split(k).join(v);
-            t = t.replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/_\{([^{}]*)\}/g, '_$1');
-            return t.replace(/\n{3,}/g, '\n\n').trim();
-          };
-          aiOut.textContent = cleanSol(data.solution) || 'Empty response.';
+          aiOut.textContent = data.solution || 'Empty response.';
           aiStatus.textContent = `Solved with ${data.model || 'Gemini Vision'} ✓`;
           aiStatus.className = 'text-[11px] rounded-lg px-3 py-2 bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300';
         } catch (err) {
@@ -3333,7 +3215,7 @@
         const txt = (aiOut?.textContent || '').replace(/[&<>]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
         const w = window.open('', '_blank');
         if (!w) { window.print(); return; }
-        w.document.write(`<!DOCTYPE html><html><head><title>BeamLab Pro AI Solution</title><style>body{font-family:Inter,Segoe UI,system-ui,sans-serif;padding:28px;white-space:pre-wrap;font-size:13px;line-height:1.75;color:#0f172a;max-width:800px;margin:0 auto}</style></head><body><h2>BeamLab Pro — Exam Solution Sheet</h2><hr/>${txt}<br/><br/><small>Design standards referenced: IS 456:2000, IS 1893:2016, IS 875 (Part 3), IS 10262:2019. • Generated free on BeamLab Pro (https://beamlab-pro.onrender.com)</small></body></html>`);
+        w.document.write(`<!DOCTYPE html><html><head><title>BeamLab Pro AI Solution</title><style>body{font-family:monospace;padding:24px;white-space:pre-wrap;font-size:12px;line-height:1.6;color:#0f172a}</style></head><body><h2>BeamLab Pro — Exam Solution Sheet</h2><hr/>${txt}<br/><br/><small>Design standards referenced: IS 456:2000, IS 1893:2016, IS 875 (Part 3), IS 10262:2019. • Generated free on BeamLab Pro (https://beamlab-pro.onrender.com)</small></body></html>`);
         w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
       });
 
@@ -3513,255 +3395,6 @@ Reply to: ${email}` : ''));
             statusEl.innerHTML = `Saved locally failed. <a class="underline font-bold" href="mailto:beamlabpro.supports@gmail.com?subject=${sub}&body=${body}">Send via Email →</a>`;
             statusEl.className = 'text-xs rounded-lg px-3 py-2 bg-amber-100 text-amber-800';
           }
-        });
-      })();
-
-      
-      // ─── v21 Growth Pack: IS Code Drawer, Practice Numericals, Share URL, Excel Export, Hinglish Helper, AI Viva, PWA Install ───
-      (() => {
-        // 1) IS & IRC Code Quick Lookup Drawer
-        const ISC_DATA = {
-          t19: `<div class="font-bold text-slate-900 dark:text-white">IS 456:2000 Table 19 — Design Shear Strength τc (N/mm²)</div>
-            <table class="w-full border border-slate-200 dark:border-slate-700 text-[11px]"><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-1.5 text-left">pt %</th><th class="p-1.5">M20</th><th class="p-1.5">M25</th><th class="p-1.5">M30</th></tr>
-            <tr><td class="p-1.5 border-t border-slate-200 dark:border-slate-700">0.25</td><td class="p-1.5 border-t text-center">0.36</td><td class="p-1.5 border-t text-center">0.36</td><td class="p-1.5 border-t text-center">0.37</td></tr>
-            <tr><td class="p-1.5 border-t border-slate-200 dark:border-slate-700">0.50</td><td class="p-1.5 border-t text-center">0.48</td><td class="p-1.5 border-t text-center">0.49</td><td class="p-1.5 border-t text-center">0.50</td></tr>
-            <tr><td class="p-1.5 border-t border-slate-200 dark:border-slate-700">0.75</td><td class="p-1.5 border-t text-center">0.56</td><td class="p-1.5 border-t text-center">0.57</td><td class="p-1.5 border-t text-center">0.59</td></tr>
-            <tr><td class="p-1.5 border-t border-slate-200 dark:border-slate-700">1.00</td><td class="p-1.5 border-t text-center">0.62</td><td class="p-1.5 border-t text-center">0.64</td><td class="p-1.5 border-t text-center">0.66</td></tr>
-            <tr><td class="p-1.5 border-t border-slate-200 dark:border-slate-700">1.50</td><td class="p-1.5 border-t text-center">0.72</td><td class="p-1.5 border-t text-center">0.74</td><td class="p-1.5 border-t text-center">0.76</td></tr></table>
-            <div class="font-bold text-slate-900 dark:text-white pt-2">IS 456 Table 20 — Max Shear Stress τc,max (N/mm²)</div>
-            <div class="grid grid-cols-5 gap-1 text-center text-[11px]">
-              <div class="p-1.5 rounded bg-slate-100 dark:bg-slate-800"><b>M20</b><br>2.8</div>
-              <div class="p-1.5 rounded bg-slate-100 dark:bg-slate-800"><b>M25</b><br>3.1</div>
-              <div class="p-1.5 rounded bg-slate-100 dark:bg-slate-800"><b>M30</b><br>3.5</div>
-              <div class="p-1.5 rounded bg-slate-100 dark:bg-slate-800"><b>M35</b><br>3.7</div>
-              <div class="p-1.5 rounded bg-slate-100 dark:bg-slate-800"><b>M40+</b><br>4.0</div>
-            </div>`,
-          t26: `<div class="font-bold text-slate-900 dark:text-white">IS 456 Table 26 — Simply Supported (Corners Held Down)</div>
-            <table class="w-full border border-slate-200 dark:border-slate-700 text-[11px]"><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-1.5 text-left">ly / lx</th><th class="p-1.5">αx</th><th class="p-1.5">αy</th></tr>
-            <tr><td class="p-1.5 border-t">1.00</td><td class="p-1.5 border-t text-center">0.056</td><td class="p-1.5 border-t text-center">0.056</td></tr>
-            <tr><td class="p-1.5 border-t">1.25</td><td class="p-1.5 border-t text-center">0.072</td><td class="p-1.5 border-t text-center">0.056</td></tr>
-            <tr><td class="p-1.5 border-t">1.50</td><td class="p-1.5 border-t text-center">0.085</td><td class="p-1.5 border-t text-center">0.056</td></tr>
-            <tr><td class="p-1.5 border-t">1.75</td><td class="p-1.5 border-t text-center">0.096</td><td class="p-1.5 border-t text-center">0.056</td></tr>
-            <tr><td class="p-1.5 border-t">2.00</td><td class="p-1.5 border-t text-center">0.107</td><td class="p-1.5 border-t text-center">0.056</td></tr></table>
-            <p class="text-[11px] text-slate-500">Mx = αx · wu · lx² &nbsp;|&nbsp; My = αy · wu · lx²</p>`,
-          is1893: `<div class="font-bold text-slate-900 dark:text-white">IS 1893:2016 — Seismic Zone Factor (Z)</div>
-            <table class="w-full border border-slate-200 dark:border-slate-700 text-[11px]"><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-1.5 text-left">Zone</th><th class="p-1.5">Intensity</th><th class="p-1.5">Z</th></tr>
-            <tr><td class="p-1.5 border-t">II</td><td class="p-1.5 border-t text-center">Low</td><td class="p-1.5 border-t text-center font-bold">0.10</td></tr>
-            <tr><td class="p-1.5 border-t">III</td><td class="p-1.5 border-t text-center">Moderate</td><td class="p-1.5 border-t text-center font-bold">0.16</td></tr>
-            <tr><td class="p-1.5 border-t">IV</td><td class="p-1.5 border-t text-center">Severe</td><td class="p-1.5 border-t text-center font-bold">0.24</td></tr>
-            <tr><td class="p-1.5 border-t">V</td><td class="p-1.5 border-t text-center">Very Severe</td><td class="p-1.5 border-t text-center font-bold">0.36</td></tr></table>
-            <p class="text-[11px] text-slate-500">Ah = (Z / 2) × (I / R) × (Sa / g) &nbsp;|&nbsp; VB = Ah × W</p>`,
-          is800: `<div class="font-bold text-slate-900 dark:text-white">IS 800:2007 Table 5 — Partial Safety Factors</div>
-            <table class="w-full border border-slate-200 dark:border-slate-700 text-[11px]"><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-1.5 text-left">Failure Mode</th><th class="p-1.5">Factor</th></tr>
-            <tr><td class="p-1.5 border-t">Yielding / Buckling (γm0)</td><td class="p-1.5 border-t text-center font-bold">1.10</td></tr>
-            <tr><td class="p-1.5 border-t">Ultimate Stress Rupture (γm1)</td><td class="p-1.5 border-t text-center font-bold">1.25</td></tr>
-            <tr><td class="p-1.5 border-t">Bolts — Bearing / Shop (γmb)</td><td class="p-1.5 border-t text-center font-bold">1.25</td></tr>
-            <tr><td class="p-1.5 border-t">Welds — Shop (γmw)</td><td class="p-1.5 border-t text-center font-bold">1.25</td></tr>
-            <tr><td class="p-1.5 border-t">Welds — Field (γmw)</td><td class="p-1.5 border-t text-center font-bold">1.50</td></tr></table>`,
-          irc73: `<div class="font-bold text-slate-900 dark:text-white">IRC:73 — Stopping Sight Distance (Level Road, t = 2.5 s)</div>
-            <table class="w-full border border-slate-200 dark:border-slate-700 text-[11px]"><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-1.5 text-left">Speed (km/h)</th><th class="p-1.5">Friction f</th><th class="p-1.5">SSD (m)</th></tr>
-            <tr><td class="p-1.5 border-t">40</td><td class="p-1.5 border-t text-center">0.38</td><td class="p-1.5 border-t text-center font-bold">45</td></tr>
-            <tr><td class="p-1.5 border-t">50</td><td class="p-1.5 border-t text-center">0.37</td><td class="p-1.5 border-t text-center font-bold">60</td></tr>
-            <tr><td class="p-1.5 border-t">65</td><td class="p-1.5 border-t text-center">0.36</td><td class="p-1.5 border-t text-center font-bold">90</td></tr>
-            <tr><td class="p-1.5 border-t">80</td><td class="p-1.5 border-t text-center">0.35</td><td class="p-1.5 border-t text-center font-bold">120</td></tr>
-            <tr><td class="p-1.5 border-t">100</td><td class="p-1.5 border-t text-center">0.35</td><td class="p-1.5 border-t text-center font-bold">180</td></tr></table>
-            <p class="text-[11px] text-slate-500">SSD = 0.278·V·t + V² / (254·f)</p>`,
-        };
-        const iscDrawer = document.getElementById('iscode-drawer');
-        const iscBody = document.getElementById('iscode-body');
-        const renderISC = (k) => {
-          if (iscBody) iscBody.innerHTML = ISC_DATA[k] || ISC_DATA.t19;
-          document.querySelectorAll('.isc-tab').forEach((b) => {
-            b.className = b.getAttribute('data-isc') === k
-              ? 'isc-tab px-2.5 py-1 rounded-md text-[11px] font-bold bg-sky-600 text-white'
-              : 'isc-tab px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
-          });
-        };
-        document.getElementById('iscode-btn')?.addEventListener('click', () => { renderISC('t19'); iscDrawer?.classList.remove('hidden'); });
-        document.getElementById('iscode-close')?.addEventListener('click', () => iscDrawer?.classList.add('hidden'));
-        iscDrawer?.addEventListener('click', (e) => { if (e.target === iscDrawer) iscDrawer.classList.add('hidden'); });
-        document.querySelectorAll('.isc-tab').forEach((b) => b.addEventListener('click', () => renderISC(b.getAttribute('data-isc'))));
-
-        // 2) Universal Shareable Calculation URL (?tool=<panel>&v=<base64url>)
-        document.getElementById('share-calc-btn')?.addEventListener('click', async () => {
-          const activePanel = Array.from(document.querySelectorAll('.dash-panel')).find((p) => !p.classList.contains('hidden'));
-          if (!activePanel) return;
-          const pid = activePanel.id.replace('panel-', '');
-          const vals = {};
-          activePanel.querySelectorAll('input[id], select[id]').forEach((el) => {
-            if (el.type === 'file' || el.type === 'password') return;
-            vals[el.id] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.value;
-          });
-          try {
-            const enc = btoa(unescape(encodeURIComponent(JSON.stringify(vals)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-            const url = `${window.location.origin}/?tool=${encodeURIComponent(pid)}&v=${enc}`;
-            await navigator.clipboard.writeText(url);
-            showToast('Shareable calculation link copied!');
-          } catch {
-            showToast('Could not copy link. Try again.', 'error');
-          }
-        });
-        // Auto-apply shared URL params on load
-        (() => {
-          try {
-            const sp = new URLSearchParams(window.location.search);
-            const t = sp.get('tool');
-            const v = sp.get('v');
-            if (t && document.getElementById('panel-' + t)) {
-              window.INITIAL_TOOL = t;
-              if (v) {
-                const pad = v.replace(/-/g, '+').replace(/_/g, '/');
-                const obj = JSON.parse(decodeURIComponent(escape(atob(pad))));
-                setTimeout(() => {
-                  Object.entries(obj).forEach(([id, val]) => {
-                    const el = document.getElementById(id);
-                    if (!el) return;
-                    if (el.type === 'checkbox') el.checked = !!val;
-                    else el.value = val;
-                    el.dispatchEvent(new Event('input', { bubbles: true }));
-                    el.dispatchEvent(new Event('change', { bubbles: true }));
-                  });
-                  showToast('Loaded shared calculation inputs!');
-                }, 400);
-              }
-            }
-          } catch {}
-        })();
-
-        // 3) Formatted Excel-ready (.xls) export inside Calculation Sheet Modal
-        document.getElementById('calc-sheet-xls')?.addEventListener('click', () => {
-          const title = (document.getElementById('calc-sheet-title')?.textContent || 'BeamLab Pro Sheet').trim();
-          const bodyHtml = document.getElementById('calc-sheet-body')?.innerHTML || '';
-          const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial,sans-serif;font-size:12px}h4{color:#0b4f9c}table{border-collapse:collapse}td,th{border:1px solid #cbd5e1;padding:4px 8px}</style></head><body><h2>${title}</h2>${bodyHtml}<p><em>Generated free on BeamLab Pro — https://beamlab-pro.onrender.com</em></p></body></html>`;
-          const blob = new Blob([doc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.xls';
-          a.click();
-          showToast('Excel sheet downloaded!');
-        });
-
-        // 4) Simple Hinglish Concept Helper Toggle inside Calculation Sheet Modal
-        let hinglishOn = false;
-        document.getElementById('calc-sheet-hinglish')?.addEventListener('click', () => {
-          const body = document.getElementById('calc-sheet-body');
-          const existing = document.getElementById('hinglish-helper-box');
-          if (hinglishOn && existing) { existing.remove(); hinglishOn = false; return; }
-          hinglishOn = true;
-          const box = document.createElement('div');
-          box.id = 'hinglish-helper-box';
-          box.className = 'rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-700 p-4 text-[12px] leading-relaxed text-amber-950 dark:text-amber-100';
-          box.innerHTML = `<div class="font-extrabold mb-1.5">Simple Hinglish Concept Guide</div>
-            <ul class="list-disc pl-5 space-y-1">
-              <li><b>Given Data:</b> Question mein jo values di hain, sabko SI units (mm, kN, MPa, m) mein rakha hai.</li>
-              <li><b>Factored Load (1.5×):</b> Safety ke liye service load ko IS 456 Limit State Method mein 1.5 se multiply karte hain.</li>
-              <li><b>Design Check (OK / PASS):</b> Agar actual stress/moment limit se kam ho toh section safe hai; warna depth (d) ya steel (Ast) badhao.</li>
-              <li><b>Exam Tip:</b> Final answer ke saath unit aur code clause (jaise IS 456 Cl. 39.3 / Table 19) zaroor likho—full marks milte hain.</li>
-            </ul>`;
-          body?.prepend(box);
-        });
-
-        // 5) "Load Practice Numerical" Bank injected cleanly into 6 major panels
-        const PRACTICES = {
-          slab: [
-            { label: 'Ex 1: 3.5m Office Slab (M25/Fe500)', vals: { 'sl-span': 3.5, 'sl-ll': 3.0, 'sl-ff': 1.0, 'sl-fck': '25', 'sl-fy': '500' } },
-            { label: 'Ex 2: 4.0m Classroom Slab (M20/Fe415)', vals: { 'sl-span': 4.0, 'sl-ll': 4.0, 'sl-ff': 1.0, 'sl-fck': '20', 'sl-fy': '415' } },
-          ],
-          column: [
-            { label: 'Ex 1: 300×400, Pu=1600kN (M25)', vals: { 'col-pu': 1600, 'col-b': 300, 'col-d': 400, 'col-fck': '25', 'col-fy': '500' } },
-            { label: 'Ex 2: 400×400, Pu=2000kN (M25)', vals: { 'col-pu': 2000, 'col-b': 400, 'col-d': 400, 'col-fck': '25', 'col-fy': '415' } },
-          ],
-          footing: [
-            { label: 'Ex 1: P=1000kN, SBC=150 kPa', vals: { 'ft-load': 1000, 'ft-sbc': 150, 'ft-depth': 1.5 } },
-            { label: 'Ex 2: P=1400kN, SBC=200 kPa', vals: { 'ft-load': 1400, 'ft-sbc': 200, 'ft-depth': 1.8 } },
-          ],
-          brickwork: [
-            { label: 'Ex 1: 9" Wall, 15m × 3m', vals: { 'bw-len': 15, 'bw-ht': 3, 'bw-ded': 3.5, 'bw-thk': '0.23' } },
-          ],
-          geotech: [
-            { label: 'Ex 1: c=20, φ=20°, B=2m, Df=1.5m', vals: { 'gt-c': 20, 'gt-phi': 20, 'gt-gamma': 18, 'gt-b': 2.0, 'gt-df': 1.5 } },
-          ],
-          highway: [
-            { label: 'Ex 1: V=80 km/h Level Road (IRC)', vals: { 'hw-v': 80, 'hw-g': 0 } },
-          ],
-        };
-        Object.entries(PRACTICES).forEach(([pid, list]) => {
-          const panel = document.getElementById('panel-' + pid);
-          if (!panel || panel.querySelector('.practice-bar')) return;
-          const bar = document.createElement('div');
-          bar.className = 'practice-bar flex flex-wrap items-center gap-2 mb-3 px-3 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-900/50';
-          bar.innerHTML = `<span class="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">Practice Numericals:</span>`;
-          list.forEach((p) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-800 text-[11px] font-semibold text-indigo-700 dark:text-indigo-200 hover:bg-indigo-100 transition';
-            btn.textContent = p.label;
-            btn.addEventListener('click', () => {
-              Object.entries(p.vals).forEach(([id, val]) => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                el.value = val;
-                el.dispatchEvent(new Event('input', { bubbles: true }));
-                el.dispatchEvent(new Event('change', { bubbles: true }));
-              });
-              showToast('Loaded: ' + p.label);
-            });
-            bar.appendChild(btn);
-          });
-          const h2 = panel.querySelector('h2');
-          if (h2 && h2.parentElement) h2.parentElement.insertAdjacentElement('afterend', bar);
-        });
-
-        // 6) AI Viva & MCQ Practice Mode
-        document.getElementById('viva-gen-btn')?.addEventListener('click', async () => {
-          const btn = document.getElementById('viva-gen-btn');
-          const st = document.getElementById('viva-status');
-          const out = document.getElementById('viva-out');
-          const subject = document.getElementById('viva-subject')?.value || 'RCC Design (IS 456:2000)';
-          const mode = document.getElementById('viva-mode')?.value || 'viva';
-          const level = document.getElementById('viva-level')?.value || 'B.Tech Semester';
-          btn.disabled = true; btn.textContent = 'Generating…';
-          st.classList.add('hidden');
-          out.classList.remove('hidden');
-          out.textContent = 'Generating exam-ready questions with Gemini… please wait 5–12 seconds.';
-          try {
-            const res = await fetch('/api/ai/viva', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ subject, mode, level }),
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.error || 'Could not generate questions.');
-            out.textContent = data.content || 'Empty response.';
-            st.textContent = `Generated with ${data.model || 'Gemini'} ✓`;
-            st.className = 'text-xs rounded-lg px-3 py-2 bg-emerald-100 text-emerald-700';
-          } catch (err) {
-            st.textContent = err.message || 'Could not reach AI quiz generator.';
-            st.className = 'text-xs rounded-lg px-3 py-2 bg-rose-100 text-rose-700';
-            out.textContent = 'Please try again in a few seconds.';
-          } finally {
-            btn.disabled = false; btn.textContent = 'Generate Questions';
-          }
-        });
-
-        // 7) Mobile PWA Install Banner
-        let deferredPrompt = null;
-        const pwaBanner = document.getElementById('pwa-install-banner');
-        window.addEventListener('beforeinstallprompt', (e) => {
-          e.preventDefault();
-          deferredPrompt = e;
-          if (!localStorage.getItem('pwa_dismissed')) pwaBanner?.classList.remove('hidden');
-        });
-        document.getElementById('pwa-install-btn')?.addEventListener('click', async () => {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
-          deferredPrompt = null;
-          pwaBanner?.classList.add('hidden');
-        });
-        document.getElementById('pwa-dismiss-btn')?.addEventListener('click', () => {
-          localStorage.setItem('pwa_dismissed', '1');
-          pwaBanner?.classList.add('hidden');
         });
       })();
 
