@@ -1,6 +1,6 @@
 body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .dot-grid {
-      background-color: #0b4f9c;
+      background-color: #111827;
       background-image: radial-gradient(rgba(255,255,255,0.14) 1.5px, transparent 1.5px);
       background-size: 24px 24px;
     }
@@ -23,7 +23,7 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
       transition: all 0.15s ease;
     }
     .sidebar-btn:hover { background: rgba(56, 189, 248, 0.12); color: #fff; border-color: rgba(56, 189, 248, 0.5); }
-    .sidebar-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; font-weight: 600; }
+    .sidebar-btn.active { background: #f8fafc; color: #0f172a; border-color: #e2e8f0; font-weight: 700; }
     .card {
       background: #fff;
       border: 1px solid #e2e8f0;
@@ -39,17 +39,17 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     }
 html { scroll-behavior: smooth; }
 .hero-blueprint {
-  background:
-    linear-gradient(135deg, rgba(6, 26, 56, 0.96) 0%, rgba(11, 61, 110, 0.92) 60%, rgba(14, 116, 144, 0.88) 100%),
-    repeating-linear-gradient(0deg, rgba(148, 197, 255, 0.08) 0px, rgba(148, 197, 255, 0.08) 1px, transparent 1px, transparent 28px),
-    repeating-linear-gradient(90deg, rgba(148, 197, 255, 0.08) 0px, rgba(148, 197, 255, 0.08) 1px, transparent 1px, transparent 28px);
-  background-color: #071e3d;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 .hero-blueprint-grid {
   background-image:
-    linear-gradient(rgba(186, 230, 253, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(186, 230, 253, 0.07) 1px, transparent 1px);
-  background-size: 32px 32px;
+    linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 .tile-card {
   transition: transform 0.22s ease, box-shadow 0.22s ease;

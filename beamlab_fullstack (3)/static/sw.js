@@ -1,4 +1,4 @@
-const CACHE_NAME = 'beamlab-pro-v35';
+const CACHE_NAME = 'beamlab-pro-v36';
 const STATIC_ASSETS = ['/static/offline.css', '/static/icon.svg', '/manifest.json'];
 
 self.addEventListener('install', (event) => {

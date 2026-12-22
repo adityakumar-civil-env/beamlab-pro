@@ -235,7 +235,7 @@
       document.getElementById('slab-tab-two')?.addEventListener('click', () => setSlabSubtab('two'));
 
             // ─── Freemium Tool Gate (Demo / Guest sees 6 flagship tools, Sign Up unlocks all 27) ─
-      const FREE_PREVIEW_TOOLS = new Set(['analyzer', 'slab', 'concrete', 'bbs', 'aisolver']);
+      const FREE_PREVIEW_TOOLS = new Set(['analyzer', 'slab', 'concrete', 'bbs', 'aisolver', 'dsm', 'dxf', 'labreport', 'pyq']);
       function isLimitedUser() {
         return !currentUser || !!currentUser.isGuest || currentUser.email === 'demo@beamlab.edu';
       }
