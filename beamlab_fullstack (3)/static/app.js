@@ -29,8 +29,10 @@
       document.getElementById('dash-theme-btn').addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
 
       const deployModal = document.getElementById('deploy-modal');
-      ['landing-deploy-btn', 'dash-deploy-btn'].forEach((id) => document.getElementById(id).addEventListener('click', () => deployModal.classList.remove('hidden')));
-      ['close-deploy-modal', 'ok-deploy-modal'].forEach((id) => document.getElementById(id).addEventListener('click', () => deployModal.classList.add('hidden')));
+      if (deployModal) {
+        ['landing-deploy-btn', 'dash-deploy-btn'].forEach((id) => document.getElementById(id)?.addEventListener('click', () => deployModal.classList.remove('hidden')));
+        ['close-deploy-modal', 'ok-deploy-modal'].forEach((id) => document.getElementById(id)?.addEventListener('click', () => deployModal.classList.add('hidden')));
+      }
 
       // Auth View Logic
       const landingView = document.getElementById('landing-view'), authView = document.getElementById('auth-view'), dashView = document.getElementById('dashboard-view');
@@ -182,7 +184,7 @@
       });
 
       function enterDashboard(u) {
-        currentUser = u; safeSet(SESSION_KEY, u.email);
+        currentUser = u; if (u.email && u.email !== 'demo@beamlab.edu' && !u.isGuest) { safeSet(SESSION_KEY, u.email); } else { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
         landingView.classList.add('hidden'); authView.classList.add('hidden'); dashView.classList.remove('hidden');
         const isGuest = !!u.isGuest;
         document.getElementById('user-badge').textContent = isGuest ? 'G' : (u.name || 'U').charAt(0).toUpperCase();
@@ -197,7 +199,9 @@
         }
         if (!isGuest) syncHistoryFromBackend();
         renderLoadInputs(); runAnalysis(); calcSlab(); calcTwoWaySlab(); calcStaircase(); calcFooting(); calcColumn(); renderBBS(); calcBrickwork(); calcFinishing(); calcExcavation(); calcSeismic(); calcAdvanced(); calcConcreteMix(); populateUnits();
-        switchPanel((window.INITIAL_TOOL && document.getElementById('panel-' + window.INITIAL_TOOL)) ? window.INITIAL_TOOL : 'analyzer');
+        updateSidebarLocks();
+        const _initTarget = (window.INITIAL_TOOL && document.getElementById('panel-' + window.INITIAL_TOOL)) ? window.INITIAL_TOOL : 'analyzer';
+        switchPanel(_initTarget);
       }
       document.getElementById('logout-btn').addEventListener('click', async () => {
         if (currentUser && currentUser.isGuest) {
@@ -230,7 +234,103 @@
       document.getElementById('slab-tab-one')?.addEventListener('click', () => setSlabSubtab('one'));
       document.getElementById('slab-tab-two')?.addEventListener('click', () => setSlabSubtab('two'));
 
-      function switchPanel(name) {
+            // ─── Freemium Tool Gate (Demo / Guest sees 6 flagship tools, Sign Up unlocks all 27) ─
+      const FREE_PREVIEW_TOOLS = new Set(['analyzer', 'slab', 'concrete', 'bbs', 'aisolver']);
+      function isLimitedUser() {
+        return !currentUser || !!currentUser.isGuest || currentUser.email === 'demo@beamlab.edu';
+      }
+      function updateSidebarLocks() {
+        const limited = isLimitedUser();
+        document.querySelectorAll('.sidebar-btn[data-nav]').forEach((btn) => {
+          const nav = btn.getAttribute('data-nav');
+          let badge = btn.querySelector('.pro-lock-badge');
+          if (limited && !FREE_PREVIEW_TOOLS.has(nav)) {
+            if (!badge) {
+              badge = document.createElement('span');
+              badge.className = 'pro-lock-badge ml-auto text-[10px] opacity-80';
+              badge.textContent = '🔒';
+              badge.title = 'Sign up free to unlock';
+              btn.appendChild(badge);
+            }
+          } else if (badge) {
+            badge.remove();
+          }
+        });
+      }
+      const TOOL_FEATURE_PREVIEW = {
+        column: 'Short/Slender Axial Column, Circular (min 6 bars) & Rectangular Ties, SP 16 Check',
+        footing: 'Isolated Square/Rectangular Pad Footing, Bearing & One-Way/Two-Way Shear',
+        staircase: 'Dog-Legged Staircase Waist Slab, Risers/Treads, Shear & IS 456 Deflection',
+        rccadv: 'WSM, T-Beam / L-Beam, Development Length Ld, Continuous Beam (Tables 12/13) & Shear Studio',
+        steel: 'IS 800:2007 Bolted/Welded Connections, Tension, Compression & Rolled Beam Design',
+        seismic: 'IS 1893:2016 Base Shear (Qi Distribution) & IS 875 Part 3 Wind Pressure/Force',
+        advanced: 'Retaining Wall Stability, Load Combinations & Biaxial Column SP 16 Check',
+        concretelab: 'Sieve Analysis, Workability, NDT, Cube QC (IS 456 Cl. 16), Bulking, Split/Flexural, 7→28d Predictor, Agg SG & Full Cement Lab (IS 4031)',
+        brickwork: 'Modular Brick Count, Mortar Ratios & IS 1200 Part 3 / Part 12 Opening Deductions',
+        finishing: 'Paint, Primer, Putty & Floor/Wall Tiles Quantity Estimator',
+        excavation: 'Foundation Trench, Pit Earthwork, Bulkage & Backfill Volume',
+        estimation: 'Detailed Building BOQ, Road Earthwork, RCC Reservoir, Drain & Septic Tank (IS 2470)',
+        rates: 'Standard Rate Analysis, Material/Labour Breakdown & Spec Reference',
+        converter: 'Instant Civil Engineering Unit Converter (Length, Area, Stress, Moment, Force)',
+        geotech: 'Terzaghi Bearing, Phase Diagram, Permeability, Atterberg IS 1498, Proctor MDD/OMC Chart, Consolidation, Rankine, Pile IS 2911, UCC, Field Density, Pycnometer & Direct Shear c–φ Regression',
+        surveying: 'Rise & Fall / HI Levelling Book, Arithmetic Checks & Circular Curve Elements',
+        hydraulics: 'Manning Open Channel Flow, Venturimeter / Orificemeter Cd & V-Notch / Rect Weir Cd',
+        highway: 'IRC:73 SSD, Superelevation, CBR Test (IS 2720 P16), AIV + FI/EI & Bitumen VG Grade Check',
+        environmental: 'Population Forecast, BOD₅/COD Ratio, Titration (Hardness/Alkalinity), TS/TSS/TDS & Jar Test Alum Plotter',
+        history: 'Cross-Device Cloud Saved Designs, Search & One-Click Reload',
+        team: 'Shared Team Designs & Admin Role Management',
+        profile: 'Account Stats, Pass Rate KPIs, Recent Saved Designs & JSON Backup'
+      };
+      function showToolLockOverlay(panel, panelId) {
+        let ov = document.getElementById('pro-lock-overlay');
+        if (!ov) {
+          ov = document.createElement('div');
+          ov.id = 'pro-lock-overlay';
+          ov.className = 'my-6 mx-auto max-w-lg rounded-2xl border border-sky-200 dark:border-sky-800 bg-white dark:bg-slate-900 shadow-xl p-6 sm:p-8 text-center space-y-4';
+          ov.innerHTML = `
+            <div class="mx-auto w-12 h-12 rounded-2xl bg-[#0b4f9c]/10 text-[#0b4f9c] dark:text-sky-400 flex items-center justify-center text-2xl">🔒</div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Unlock All 27 Civil Engineering Tools — Free!</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Demo &amp; Guest preview includes <strong>Beam Analyzer, One-Way Slab, Concrete Mix, BBS &amp; 2 free Photo to Solution solves</strong>.
+              Create a free account in 10 seconds to unlock <strong>Column, Footing, Staircase, Steel (IS 800), Seismic, Geotech, Highway, BOQ, Photo to Solution, Viva/MCQ &amp; Cloud Save</strong>.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              <button id="lock-signup-btn" type="button" class="px-5 py-2.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-xs sm:text-sm font-bold shadow-sm transition">Sign Up Free →</button>
+              <button id="lock-login-btn" type="button" class="px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold transition">Login</button>
+            </div>
+            <div id="lock-feature-list" class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-[11px] sm:text-xs text-slate-700 dark:text-slate-200 text-left"></div>
+            <p class="text-[11px] text-slate-400">Free forever for students &amp; engineers • Sign in with Email or Google</p>
+          `;
+          ov.querySelector('#lock-signup-btn').addEventListener('click', () => openAuth('register'));
+          ov.querySelector('#lock-login-btn').addEventListener('click', () => openAuth('login'));
+        }
+        const featBox = ov.querySelector('#lock-feature-list');
+        const featText = TOOL_FEATURE_PREVIEW[panelId] || 'Full step-by-step IS-code formulas, live charts, assumptions & printable PDF solution sheets.';
+        if (featBox) featBox.innerHTML = '<strong>Included inside this module:</strong> ' + featText;
+        const parent = panel.parentNode;
+        if (parent) {
+          parent.querySelectorAll('.dash-panel').forEach((p) => p.classList.add('hidden'));
+          panel.classList.add('hidden');
+          parent.appendChild(ov);
+          ov.classList.remove('hidden');
+        }
+      }
+      function hideToolLockOverlay() {
+        const ov = document.getElementById('pro-lock-overlay');
+        if (ov) ov.classList.add('hidden');
+      }
+
+function switchPanel(name) {
+        updateSidebarLocks();
+        const _targetPanel = document.getElementById('panel-' + name);
+        if (_targetPanel && isLimitedUser() && !FREE_PREVIEW_TOOLS.has(name)) {
+          document.querySelectorAll('.sidebar-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-nav') === name));
+          showToolLockOverlay(_targetPanel, name);
+          if (window.innerWidth < 1024 && typeof closeMobileSidebar === 'function') closeMobileSidebar();
+          return;
+        }
+        hideToolLockOverlay();
+
         if (name === 'twowayslab') { name = 'slab'; setSlabSubtab('two'); }
         else if (name === 'slab') { setSlabSubtab('one'); }
         document.querySelectorAll('.dash-panel').forEach((p) => p.classList.add('hidden'));
@@ -406,9 +506,17 @@
         const spacingMm = Math.max(75, Math.floor(sv / 25) * 25);
 
         const limitMm = (span * 1000) / 250;
-        const status = Math.abs(maxDef) <= limitMm ? 'PASS' : 'FAIL';
+        // IS 456:2000 Cl. 23.2.1 Span/Depth (l/d) Deflection Check (alongside elastic L/250)
+        const astProvMm2 = barCount * (Math.PI * barDia * barDia / 4);
+        const fsBeam = 0.58 * fy * (astMm2 / Math.max(1, astProvMm2));
+        const basicLD = beamType === 'cant' ? 7 : 20;
+        const mfBeam = Math.max(0.8, Math.min(2.0, 1 / Math.max(0.25, 0.225 + 0.00322 * fsBeam + 0.625 * Math.log10(Math.max(0.1, pt)))));
+        const actualLD = (span * 1000) / dEff;
+        const allowLD = basicLD * mfBeam;
+        const ldPass = actualLD <= allowLD;
+        const status = (Math.abs(maxDef) <= limitMm && ldPass) ? 'PASS' : 'FAIL';
 
-        return { title, beamType, span, widthMm, depthMm, fck, fy, barDia, swKnM, pointLoads: validPL, udls: validUDL, uvl, ra, rb, ma, maxSf, maxBm, maxDef, muKnM, astMm2, barCount, tauV, tauC, spacingMm, limitMm, status, xArr, sfArr, bmArr, defArr };
+        return { title, beamType, span, widthMm, depthMm, fck, fy, barDia, swKnM, pointLoads: validPL, udls: validUDL, uvl, ra, rb, ma, maxSf, maxBm, maxDef, muKnM, astMm2, barCount, tauV, tauC, spacingMm, limitMm, actualLD, allowLD, ldPass, status, xArr, sfArr, bmArr, defArr };
       }
 
       function drawLoadingSvg(r) {
@@ -466,6 +574,7 @@
         document.getElementById('kpi-stirrups').textContent = `8mm 2-leg stirrups @ ${r.spacingMm} mm c/c`;
         document.getElementById('kpi-def').textContent = `${r.maxDef.toFixed(2)} mm`;
         document.getElementById('kpi-limit').textContent = `Allowable: ${r.limitMm.toFixed(2)} mm`;
+        const kpiLdEl = document.getElementById('kpi-def-ld'); if (kpiLdEl && typeof r.actualLD === 'number') { kpiLdEl.textContent = `IS 456 l/d: ${r.actualLD.toFixed(1)} ≤ ${r.allowLD.toFixed(1)} (${r.ldPass ? 'OK' : 'HIGH'})`; }
         const st = document.getElementById('kpi-status');
         st.textContent = r.status === 'PASS' ? 'PASS (Safe)' : 'FAIL (Increase Depth)';
         st.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold mt-1 ' + (r.status === 'PASS' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800');
@@ -560,7 +669,7 @@
 
         // Deflection Check (IS 456 Cl. 23.2.1 modification factor Mf)
         const fs = 0.58 * fy * (astReq / astProv);
-        const denom = 0.225 + 0.00322 * fs - 0.625 * Math.log10(Math.max(0.1, pt));
+        const denom = 0.225 + 0.00322 * fs + 0.625 * Math.log10(Math.max(0.1, pt));
         const mf = Math.max(0.8, Math.min(2.0, 1 / Math.max(0.25, denom)));
         const actualLD = (Lx * 1000) / dEff;
         const allowLD = basicLD * mf;
@@ -878,9 +987,10 @@
         // Pu = 0.4*fck*(Ag - Asc) + 0.67*fy*Asc
         const reqAsc = Math.max(minAsc, (Pu - 0.4 * fck * Ag) / (0.67 * fy - 0.4 * fck));
         const pct = (reqAsc / Ag) * 100;
-        const bars = Math.max(4, Math.ceil(reqAsc / (Math.PI * dia * dia / 4)));
+        const minBars = shape === 'circ' ? 6 : 4;
+        const bars = Math.max(minBars, Math.ceil(reqAsc / (Math.PI * dia * dia / 4)));
         const tieDia = Math.max(6, Math.ceil(dia / 4));
-        const tieSp = Math.min(b, D, 16 * dia, 300);
+        const tieSp = shape === 'circ' ? Math.min(b, 16 * dia, 300) : Math.min(b, D, 16 * dia, 300);
         document.getElementById('col-asc').textContent = `${Math.round(reqAsc)} mm²`;
         document.getElementById('col-pct').textContent = `${pct.toFixed(2)}% of Ag (${(Ag/1e3).toFixed(0)}k mm²)`;
         document.getElementById('col-bars').textContent = `${bars} – ${dia}mm Ø`;
@@ -3313,7 +3423,18 @@
             aiStatus.textContent = data.error || 'Could not solve right now.';
             aiStatus.className = 'text-[11px] rounded-lg px-3 py-2 bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300';
             aiOut.textContent = data.error || 'Error generating solution.';
+            if (data.requiresLogin || res.status === 401) {
+              aiStatus.classList.remove('hidden');
+              setTimeout(() => { if (confirm('You have used your 2 free Photo to Solution demo solves. Sign up free with Email or Google to continue?')) openAuth('register'); }, 150);
+            }
             return;
+          }
+          if (typeof data.demoRemaining === 'number') {
+            aiStatus.textContent = data.demoRemaining > 0
+              ? `Demo preview: ${data.demoRemaining} free Photo to Solution solve${data.demoRemaining === 1 ? '' : 's'} remaining. Sign up free for full access.`
+              : 'That was your 2nd free Photo to Solution solve. Sign up free with Email or Google to solve more!';
+            aiStatus.className = 'text-[11px] rounded-lg px-3 py-2 bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300';
+            aiStatus.classList.remove('hidden');
           }
           const cleanSol = (s) => {
             let t = String(s || '').replace(/\$\$/g, '').replace(/\$/g, '');
@@ -3796,24 +3917,453 @@ Reply to: ${email}` : ''));
       initSieveTable(); calcAggTests(); calcWorkability(); calcNDT();
       calcEstimation(); calcRateAnalysis(); renderSpecs();
 
-            (async () => {
-        if (window.INITIAL_TOOL && document.getElementById('panel-' + window.INITIAL_TOOL)) { /* will open in enterDashboard */ }
+      // ─── v33 Extra Concrete Lab (5) & Geotech (5) Live Calculators ───
+      function calcCubeQC() {
+        const fck = +document.getElementById('qc-fck')?.value || 25;
+        const vals = ['qc-c1','qc-c2','qc-c3','qc-c4']
+          .map((id) => parseFloat(document.getElementById(id)?.value))
+          .filter((v) => !isNaN(v) && v > 0);
+        const out = document.getElementById('qc-out');
+        if (!out || vals.length < 3) { if (out) out.textContent = 'Enter at least 3 cube strengths.'; return; }
+        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const lo = avg * 0.85, hi = avg * 1.15;
+        const varOk = vals.every((v) => v >= lo && v <= hi);
+        const reqAvg = Math.max(fck + 3, fck + 0.825 * 4);
+        const strOk = avg >= reqAvg;
+        const minOk = vals.every((v) => v >= fck - 3);
+        const pass = varOk && strOk && minOk;
+        out.innerHTML = `Avg = <b>${avg.toFixed(2)} MPa</b> (req ≥ ${reqAvg.toFixed(1)} MPa) | ±15% range: ${lo.toFixed(1)}–${hi.toFixed(1)} MPa (${varOk ? 'OK' : 'Out'}) | <span class="${pass ? 'text-emerald-600 font-extrabold' : 'text-rose-600 font-extrabold'}">${pass ? 'PASS (IS 456)' : 'FAIL / RETEST'}</span>`;
+      }
+      function calcBulking() {
+        const hb = +document.getElementById('bk-hb')?.value || 24;
+        const hd = Math.max(0.1, +document.getElementById('bk-hd')?.value || 20);
+        const w = Math.max(0, +document.getElementById('bk-w')?.value || 4);
+        const sand = Math.max(0, +document.getElementById('bk-sand')?.value || 650);
+        const bulkPct = Math.max(0, ((hb - hd) / hd) * 100);
+        const adjSand = sand * (1 + w / 100);
+        const waterDed = sand * (w / 100);
+        const out = document.getElementById('bk-out');
+        if (out) out.innerHTML = `Bulking = <b>${bulkPct.toFixed(1)}%</b> | Field wet sand = <b>${adjSand.toFixed(1)} kg</b> | Deduct free water = <b>${waterDed.toFixed(1)} L</b>`;
+      }
+      function calcSplitFlex() {
+        const sp = (+document.getElementById('st-p')?.value || 0) * 1000;
+        const sd = Math.max(1, +document.getElementById('st-d')?.value || 150);
+        const sl = Math.max(1, +document.getElementById('st-l')?.value || 300);
+        const fct = (2 * sp) / (Math.PI * sd * sl);
+        const fp = (+document.getElementById('fl-p')?.value || 0) * 1000;
+        const fb = Math.max(1, +document.getElementById('fl-b')?.value || 100);
+        const fl = Math.max(1, +document.getElementById('fl-l')?.value || 400);
+        const fcr = (fp * fl) / (fb * fb * fb);
+        const out = document.getElementById('st-fl-out');
+        if (out) out.innerHTML = `Split Tensile f<sub>ct</sub> = <b>${fct.toFixed(2)} MPa</b> | Flexural f<sub>cr</sub> = <b>${fcr.toFixed(2)} MPa</b>`;
+      }
+      function calc7to28() {
+        const s7 = Math.max(0, +document.getElementById('pr-7d')?.value || 19.5);
+        const ratio = Math.max(0.4, +document.getElementById('pr-cem')?.value || 0.65);
+        const s28 = s7 / ratio;
+        const out = document.getElementById('pr-out');
+        if (out) out.innerHTML = `Est. 28-day Strength ≈ <b>${s28.toFixed(1)} MPa</b> (at ${(ratio * 100).toFixed(0)}% 7-day gain) → Safe stripping grade: ~<b>M${Math.floor(s28 / 5) * 5}</b>`;
+      }
+      function calcAggSG() {
+        const A = +document.getElementById('ag-sg-a')?.value || 1250;
+        const B = +document.getElementById('ag-sg-b')?.value || 2015;
+        const C = +document.getElementById('ag-sg-c')?.value || 2000;
+        const out = document.getElementById('ag-sg-out');
+        if (!out || B <= A || C <= A) { if (out) out.textContent = 'Check B > A and C > A'; return; }
+        const gBulk = C / (B - A);
+        const gSSD = B / (B - A);
+        const gApp = C / (C - A);
+        const absPct = ((B - C) / C) * 100;
+        out.innerHTML = `G<sub>bulk</sub>=<b>${gBulk.toFixed(2)}</b> | G<sub>SSD</sub>=<b>${gSSD.toFixed(2)}</b> | G<sub>app</sub>=<b>${gApp.toFixed(2)}</b> | Abs=<b>${absPct.toFixed(2)}%</b>`;
+      }
+      function calcAtterberg() {
+        const LL = Math.max(0, +document.getElementById('at-ll')?.value || 0);
+        const PL = Math.max(0, +document.getElementById('at-pl')?.value || 0);
+        const fines = Math.max(0, Math.min(100, +document.getElementById('at-fines')?.value || 0));
+        const PI = Math.max(0, LL - PL);
+        const aLine = Math.max(0, 0.73 * (LL - 20));
+        let cls = 'Coarse-Grained (use sieve/Cu/Cc)';
+        if (fines >= 50) {
+          if (PI < 4) cls = LL < 35 ? 'ML' : (LL <= 50 ? 'MI' : 'MH');
+          else if (PI >= 4 && PI <= 7 && LL < 35) cls = 'CL-ML';
+          else if (PI >= aLine) cls = LL < 35 ? 'CL (Low Plastic Clay)' : (LL <= 50 ? 'CI (Intermediate Clay)' : 'CH (High Plastic Clay)');
+          else cls = LL < 35 ? 'ML (Low Plastic Silt)' : (LL <= 50 ? 'MI (Intermediate Silt)' : 'MH (High Plastic Silt)');
+        }
+        const out = document.getElementById('at-out');
+        if (out) out.innerHTML = `PI = LL − PL = <b>${PI.toFixed(1)}%</b> | A-Line PI = ${aLine.toFixed(1)}% | IS 1498 Group: <b class="text-sky-600">${cls}</b>`;
+      }
+      function calcConsolidation() {
+        const Cc = Math.max(0.01, +document.getElementById('cs-cc')?.value || 0.28);
+        const e0 = Math.max(0.05, +document.getElementById('cs-e0')?.value || 0.85);
+        const H = Math.max(0.2, +document.getElementById('cs-h')?.value || 4.0);
+        const s0 = Math.max(1, +document.getElementById('cs-s0')?.value || 60);
+        const ds = Math.max(0, +document.getElementById('cs-ds')?.value || 40);
+        const cv = Math.max(1e-5, +document.getElementById('cs-cv')?.value || 0.08);
+        const dbl = !!document.getElementById('cs-drain')?.checked;
+        const Sc = (Cc * H * 1000 / (1 + e0)) * Math.log10((s0 + ds) / s0);
+        const dMm = (dbl ? H / 2 : H) * 1000;
+        const t50 = (0.197 * dMm * dMm) / cv / 86400;
+        const t90 = (0.848 * dMm * dMm) / cv / 86400;
+        const out = document.getElementById('cs-out');
+        if (out) out.innerHTML = `Primary Settlement S<sub>c</sub> = <b>${Sc.toFixed(1)} mm</b> | t<sub>50</sub> = <b>${t50.toFixed(1)} days</b> | t<sub>90</sub> = <b>${t90.toFixed(1)} days</b>`;
+      }
+      function calcRankine() {
+        const H = Math.max(0.5, +document.getElementById('rk-h')?.value || 5);
+        const phi = Math.max(0, Math.min(45, +document.getElementById('rk-phi')?.value || 30));
+        const c = Math.max(0, +document.getElementById('rk-c')?.value || 0);
+        const gam = Math.max(1, +document.getElementById('rk-gam')?.value || 18);
+        const q = Math.max(0, +document.getElementById('rk-q')?.value || 0);
+        const rad = phi * Math.PI / 180;
+        const Ka = (1 - Math.sin(rad)) / (1 + Math.sin(rad));
+        const Kp = 1 / Ka;
+        const zc = c > 0 ? Math.max(0, (2 * c) / (gam * Math.sqrt(Ka))) : 0;
+        const Pa = Math.max(0, 0.5 * gam * H * H * Ka + q * H * Ka - 2 * c * H * Math.sqrt(Ka));
+        const out = document.getElementById('rk-out');
+        if (out) out.innerHTML = `K<sub>a</sub>=<b>${Ka.toFixed(3)}</b> | K<sub>p</sub>=<b>${Kp.toFixed(3)}</b> | Thrust P<sub>a</sub>=<b>${Pa.toFixed(1)} kN/m</b>${c > 0 ? ` | Tension crack z<sub>c</sub>=${zc.toFixed(2)} m` : ''}`;
+      }
+      function calcPile() {
+        const D = Math.max(0.15, +document.getElementById('pl-d')?.value || 0.5);
+        const L = Math.max(1, +document.getElementById('pl-l')?.value || 12);
+        const Cu = Math.max(1, +document.getElementById('pl-cu')?.value || 55);
+        const alpha = Math.max(0.2, Math.min(1, +document.getElementById('pl-a')?.value || 0.6));
+        const fos = Math.max(1.5, +document.getElementById('pl-fos')?.value || 2.5);
+        const Ap = (Math.PI * D * D) / 4;
+        const As = Math.PI * D * L;
+        const Qp = 9 * Cu * Ap;
+        const Qs = alpha * Cu * As;
+        const Qu = Qp + Qs;
+        const Qsafe = Qu / fos;
+        const out = document.getElementById('pl-out');
+        if (out) out.innerHTML = `Q<sub>p</sub>=<b>${Qp.toFixed(1)} kN</b> | Q<sub>s</sub>=<b>${Qs.toFixed(1)} kN</b> | Q<sub>u</sub>=<b>${Qu.toFixed(1)} kN</b> | Safe=<b>${Qsafe.toFixed(1)} kN</b>`;
+      }
+      let _pcChart = null;
+      function calcProctor() {
+        const Gs = Math.max(1.5, +document.getElementById('pc-gs')?.value || 2.68);
+        const pts = [];
+        for (let i = 1; i <= 5; i++) {
+          const w = parseFloat(document.getElementById('pc-w' + i)?.value);
+          const gb = parseFloat(document.getElementById('pc-g' + i)?.value);
+          if (!isNaN(w) && !isNaN(gb) && w >= 0 && gb > 0) {
+            const gd = gb / (1 + w / 100);
+            const zav = (Gs * 9.81) / (1 + (w / 100) * Gs);
+            pts.push({ w, gd, zav });
+          }
+        }
+        pts.sort((a, b) => a.w - b.w);
+        const out = document.getElementById('pc-out');
+        if (!pts.length) { if (out) out.textContent = 'Enter compaction trials.'; return; }
+        let peak = pts[0];
+        pts.forEach((p) => { if (p.gd > peak.gd) peak = p; });
+        if (out) out.innerHTML = `Peak MDD ≈ <b class="text-emerald-600">${peak.gd.toFixed(2)} kN/m³</b> at OMC ≈ <b class="text-sky-600">${peak.w.toFixed(1)}%</b>`;
+        const cvs = document.getElementById('pc-chart');
+        if (cvs && window.Chart) {
+          if (_pcChart) _pcChart.destroy();
+          _pcChart = new Chart(cvs.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels: pts.map((p) => p.w.toFixed(1) + '%'),
+              datasets: [
+                { label: 'Dry Density γd (kN/m³)', data: pts.map((p) => +p.gd.toFixed(2)), borderColor: '#0b4f9c', backgroundColor: 'rgba(11,79,156,0.12)', tension: 0.35, fill: true, pointRadius: 4 },
+                { label: 'Zero Air Voids (ZAV)', data: pts.map((p) => +p.zav.toFixed(2)), borderColor: '#dc2626', borderDash: [5, 4], tension: 0.3, fill: false, pointRadius: 2 }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { font: { size: 10 } } } }, scales: { x: { title: { display: true, text: 'Water Content w (%)' } }, y: { title: { display: true, text: 'γd (kN/m³)' } } } }
+          });
+        }
+      }
+      ['qc-fck','qc-c1','qc-c2','qc-c3','qc-c4'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcCubeQC));
+      ['bk-hb','bk-hd','bk-w','bk-sand'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcBulking));
+      ['st-p','st-d','st-l','fl-p','fl-b','fl-l'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcSplitFlex));
+      ['pr-7d','pr-cem'].forEach((id) => document.getElementById(id)?.addEventListener('input', calc7to28));
+      ['ag-sg-a','ag-sg-b','ag-sg-c'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcAggSG));
+      ['at-ll','at-pl','at-fines'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcAtterberg));
+      ['cs-cc','cs-e0','cs-h','cs-s0','cs-ds','cs-cv','cs-drain'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcConsolidation));
+      ['rk-h','rk-phi','rk-c','rk-gam','rk-q'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcRankine));
+      ['pl-d','pl-l','pl-cu','pl-a','pl-fos'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcPile));
+      ['pc-gs','pc-w1','pc-g1','pc-w2','pc-g2','pc-w3','pc-g3','pc-w4','pc-g4','pc-w5','pc-g5'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcProctor));
+      calcCubeQC(); calcBulking(); calcSplitFlex(); calc7to28(); calcAggSG();
+      calcAtterberg(); calcConsolidation(); calcRankine(); calcPile(); calcProctor();
+
+      // ─── v34 Full Lab Suites (17 Exact IS-Code Calculators) ───
+      function calcCementFineness() {
+        const w1 = Math.max(0.1, +document.getElementById('cm-f-w1')?.value || 100);
+        const w2 = Math.max(0, +document.getElementById('cm-f-w2')?.value || 0);
+        const pct = (w2 / w1) * 100;
+        const ok = pct <= 10;
+        const out = document.getElementById('cm-f-out');
+        if (out) out.innerHTML = `Residue = <b>${pct.toFixed(2)}%</b> (max 10% OPC) | <span class="${ok ? 'text-emerald-600 font-extrabold' : 'text-rose-600 font-extrabold'}">${ok ? 'PASS' : 'EXCEEDS LIMIT'}</span>`;
+      }
+      function calcVicat() {
+        const P = Math.max(15, +document.getElementById('cm-v-p')?.value || 31);
+        const ist = +document.getElementById('cm-v-ist')?.value || 0;
+        const fst = +document.getElementById('cm-v-fst')?.value || 0;
+        const wSetting = 0.85 * P * 3; // mL for 300 g cement
+        const wSound = 0.78 * P * 1;   // mL for 100 g cement
+        const istOk = ist >= 30, fstOk = fst <= 600;
+        const out = document.getElementById('cm-v-out');
+        if (out) out.innerHTML = `0.85P (300g): <b>${wSetting.toFixed(1)} mL</b> | 0.78P (100g): <b>${wSound.toFixed(1)} mL</b> | IST ${istOk ? 'OK (≥30m)' : 'LOW'} | FST ${fstOk ? 'OK (≤600m)' : 'HIGH'}`;
+      }
+      function calcSoundness() {
+        const l1 = +document.getElementById('cm-s-l1')?.value || 0;
+        const l2 = +document.getElementById('cm-s-l2')?.value || 0;
+        const exp = Math.max(0, l2 - l1);
+        const ok = exp <= 10;
+        const out = document.getElementById('cm-s-out');
+        if (out) out.innerHTML = `Expansion = <b>${exp.toFixed(2)} mm</b> (max 10 mm OPC) | <span class="${ok ? 'text-emerald-600 font-extrabold' : 'text-rose-600 font-extrabold'}">${ok ? 'SOUND (PASS)' : 'UNSOUND (FAIL)'}</span>`;
+      }
+      function calcMortarCube() {
+        const P = (+document.getElementById('cm-m-p')?.value || 0) * 1000;
+        const grade = +document.getElementById('cm-m-g')?.value || 43;
+        const str = P / 5000; // 50 cm² = 5000 mm²
+        const ok = str >= grade;
+        const out = document.getElementById('cm-m-out');
+        if (out) out.innerHTML = `Strength = <b>${str.toFixed(2)} MPa</b> vs OPC ${grade} | <span class="${ok ? 'text-emerald-600 font-extrabold' : 'text-rose-600 font-extrabold'}">${ok ? 'PASS' : 'BELOW GRADE'}</span>`;
+      }
+      function calcUCC() {
+        const P = +document.getElementById('uc-p')?.value || 0;
+        const A = Math.max(1, +document.getElementById('uc-a')?.value || 1250);
+        const qu = (P / A) * 1000; // N/mm² = MPa -> *1000 = kPa
+        const cu = qu / 2;
+        const cons = qu < 25 ? 'Very Soft' : qu < 50 ? 'Soft' : qu < 100 ? 'Medium' : qu < 200 ? 'Stiff' : qu < 400 ? 'Very Stiff' : 'Hard';
+        const out = document.getElementById('uc-out');
+        if (out) out.innerHTML = `q<sub>u</sub> = <b>${qu.toFixed(1)} kPa</b> | c<sub>u</sub> = <b>${cu.toFixed(1)} kPa</b> | Consistency: <b class="text-sky-600">${cons}</b>`;
+      }
+      function calcFieldDensity() {
+        const m = +document.getElementById('fd-m')?.value || 0;
+        const v = Math.max(1, +document.getElementById('fd-v')?.value || 1021);
+        const w = Math.max(0, +document.getElementById('fd-w')?.value || 0);
+        const mdd = Math.max(0.1, +document.getElementById('fd-mdd')?.value || 1.78);
+        const gBulk = m / v;
+        const gDry = gBulk / (1 + w / 100);
+        const comp = (gDry / mdd) * 100;
+        const out = document.getElementById('fd-out');
+        if (out) out.innerHTML = `γ<sub>b</sub>=<b>${gBulk.toFixed(2)}</b> | γ<sub>d</sub>=<b>${gDry.toFixed(2)} g/cc</b> | Compaction = <b class="${comp >= 95 ? 'text-emerald-600' : 'text-amber-600'}">${comp.toFixed(1)}%</b>`;
+      }
+      function calcPycnometer() {
+        const m1 = +document.getElementById('py-m1')?.value || 0;
+        const m2 = +document.getElementById('py-m2')?.value || 0;
+        const m3 = +document.getElementById('py-m3')?.value || 0;
+        const m4 = +document.getElementById('py-m4')?.value || 0;
+        const den = (m2 - m1) - (m3 - m4);
+        const out = document.getElementById('py-out');
+        if (!out || den <= 0 || m2 <= m1) { if (out) out.textContent = 'Check M2 > M1 and denominator > 0'; return; }
+        const gs = (m2 - m1) / den;
+        out.innerHTML = `Specific Gravity G<sub>s</sub> = <b>${gs.toFixed(3)}</b> (typical inorganic soil: 2.60–2.75)`;
+      }
+      let _dsChart = null;
+      function calcDirectShear() {
+        const pts = [];
+        for (let i = 1; i <= 4; i++) {
+          const s = parseFloat(document.getElementById('ds-s' + i)?.value);
+          const t = parseFloat(document.getElementById('ds-t' + i)?.value);
+          if (!isNaN(s) && !isNaN(t)) pts.push({ x: s, y: t });
+        }
+        const out = document.getElementById('ds-out');
+        if (pts.length < 2) { if (out) out.textContent = 'Enter at least 2 points.'; return; }
+        const n = pts.length;
+        const sx = pts.reduce((a, p) => a + p.x, 0), sy = pts.reduce((a, p) => a + p.y, 0);
+        const sxy = pts.reduce((a, p) => a + p.x * p.y, 0), sx2 = pts.reduce((a, p) => a + p.x * p.x, 0);
+        const slope = (n * sxy - sx * sy) / Math.max(1e-9, n * sx2 - sx * sx);
+        const c = (sy - slope * sx) / n;
+        const phi = Math.atan(Math.max(0, slope)) * 180 / Math.PI;
+        const yMean = sy / n;
+        const ssTot = pts.reduce((a, p) => a + (p.y - yMean) ** 2, 0);
+        const ssRes = pts.reduce((a, p) => a + (p.y - (c + slope * p.x)) ** 2, 0);
+        const r2 = ssTot > 0 ? Math.max(0, 1 - ssRes / ssTot) : 1;
+        if (out) out.innerHTML = `Cohesion c = <b class="text-emerald-600">${c.toFixed(2)} kPa</b> | φ = <b class="text-sky-600">${phi.toFixed(2)}°</b> | R² = ${r2.toFixed(4)}`;
+        const cvs = document.getElementById('ds-chart');
+        if (cvs && window.Chart) {
+          if (_dsChart) _dsChart.destroy();
+          const maxX = Math.max(...pts.map((p) => p.x)) * 1.1;
+          _dsChart = new Chart(cvs.getContext('2d'), {
+            type: 'scatter',
+            data: {
+              datasets: [
+                { label: 'Test Points', data: pts, backgroundColor: '#0b4f9c', pointRadius: 5 },
+                { label: 'Mohr-Coulomb Fit', type: 'line', data: [{ x: 0, y: Math.max(0, c) }, { x: maxX, y: c + slope * maxX }], borderColor: '#dc2626', fill: false, pointRadius: 0 }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { x: { title: { display: true, text: 'Normal Stress σ (kPa)' }, min: 0 }, y: { title: { display: true, text: 'Shear Stress τ (kPa)' }, min: 0 } } }
+          });
+        }
+      }
+      function calcVenturi() {
+        const d1 = (+document.getElementById('vm-d1')?.value || 50) / 1000;
+        const d2 = (+document.getElementById('vm-d2')?.value || 25) / 1000;
+        const hm = (+document.getElementById('vm-h')?.value || 18) / 100;
+        const sg = +document.getElementById('vm-sg')?.value || 13.6;
+        const qAct = (+document.getElementById('vm-q')?.value || 0) / 1000;
+        const out = document.getElementById('vm-out');
+        if (!out || d1 <= d2) { if (out) out.textContent = 'Need d1 > d2'; return; }
+        const hWater = hm * Math.max(0, sg - 1);
+        const a1 = Math.PI * d1 * d1 / 4, a2 = Math.PI * d2 * d2 / 4;
+        const qTh = (a1 * a2 * Math.sqrt(2 * 9.81 * hWater)) / Math.sqrt(a1 * a1 - a2 * a2);
+        const cd = qTh > 0 ? qAct / qTh : 0;
+        out.innerHTML = `h = <b>${hWater.toFixed(3)} m water</b> | Q<sub>th</sub> = <b>${(qTh * 1000).toFixed(2)} L/s</b> | C<sub>d</sub> = <b class="text-sky-600">${cd.toFixed(3)}</b>`;
+      }
+      function calcNotch() {
+        const typ = document.getElementById('nt-type')?.value || 'v';
+        const H = (+document.getElementById('nt-h')?.value || 10) / 100;
+        const p = +document.getElementById('nt-p')?.value || 90;
+        const qAct = (+document.getElementById('nt-q')?.value || 0) / 1000;
+        let qTh = 0;
+        if (typ === 'v') {
+          const halfRad = (p / 2) * Math.PI / 180;
+          qTh = (8 / 15) * Math.sqrt(2 * 9.81) * Math.tan(halfRad) * Math.pow(H, 2.5);
+        } else {
+          const B = p / 100;
+          qTh = (2 / 3) * B * Math.sqrt(2 * 9.81) * Math.pow(H, 1.5);
+        }
+        const cd = qTh > 0 ? qAct / qTh : 0;
+        const out = document.getElementById('nt-out');
+        if (out) out.innerHTML = `Q<sub>th</sub> = <b>${(qTh * 1000).toFixed(2)} L/s</b> | C<sub>d</sub> = <b class="text-emerald-600">${cd.toFixed(3)}</b>`;
+      }
+      function calcCBR() {
+        const l25 = Math.max(0, +document.getElementById('cb-l25')?.value || 0);
+        const l50 = Math.max(0, +document.getElementById('cb-l50')?.value || 0);
+        const c25 = (l25 / 1370) * 100;
+        const c50 = (l50 / 2055) * 100;
+        const cbr = Math.max(c25, c50);
+        const rating = cbr < 3 ? 'Poor Subgrade' : cbr < 7 ? 'Fair Subgrade' : cbr < 20 ? 'Good Subgrade/Subbase' : 'Excellent Base';
+        const out = document.getElementById('cb-out');
+        if (out) out.innerHTML = `2.5mm: <b>${c25.toFixed(2)}%</b> | 5.0mm: <b>${c50.toFixed(2)}%</b> → CBR = <b class="text-sky-600">${cbr.toFixed(2)}%</b> (${rating})`;
+      }
+      function calcAggAIV() {
+        const w1 = Math.max(1, +document.getElementById('hw-aiv-w1')?.value || 350);
+        const w2 = Math.max(0, +document.getElementById('hw-aiv-w2')?.value || 0);
+        const fi = Math.max(0, +document.getElementById('hw-fi')?.value || 0);
+        const ei = Math.max(0, +document.getElementById('hw-ei')?.value || 0);
+        const aiv = (w2 / w1) * 100;
+        const comb = fi + ei;
+        const out = document.getElementById('hw-aiv-out');
+        if (out) out.innerHTML = `AIV = <b>${aiv.toFixed(1)}%</b> (${aiv <= 30 ? 'Wearing OK' : 'Base/Subbase'}) | FI+EI = <b class="${comb <= 35 ? 'text-emerald-600' : 'text-rose-600'}">${comb.toFixed(1)}%</b> (max 35%)`;
+      }
+      function calcBitumen() {
+        const pen = +document.getElementById('bt-pen')?.value || 0;
+        const sp = +document.getElementById('bt-sp')?.value || 0;
+        let grd = 'Check IS 73 specs';
+        if (pen >= 80 && sp >= 40) grd = 'VG-10 (80/100)';
+        else if (pen >= 50 && pen < 80 && sp >= 47) grd = 'VG-30 (60/70)';
+        else if (pen >= 35 && pen < 50 && sp >= 50) grd = 'VG-40 (Heavy Traffic)';
+        const out = document.getElementById('bt-out');
+        if (out) out.innerHTML = `Grade Match: <b class="text-rose-600">${grd}</b>`;
+      }
+      function calcTitration() {
+        const vt = Math.max(0, +document.getElementById('ev-t-vt')?.value || 0);
+        const n = Math.max(0, +document.getElementById('ev-t-n')?.value || 0.02);
+        const vs = Math.max(1, +document.getElementById('ev-t-vs')?.value || 50);
+        const val = (vt * n * 50000) / vs;
+        const cls = val <= 200 ? 'Acceptable (≤200)' : val <= 600 ? 'Permissible (≤600)' : 'Exceeds IS 10500';
+        const out = document.getElementById('ev-t-out');
+        if (out) out.innerHTML = `Result = <b>${val.toFixed(1)} mg/L as CaCO₃</b> | <span class="${val <= 600 ? 'text-emerald-600' : 'text-rose-600'} font-bold">${cls}</span>`;
+      }
+      function calcEnvBOD() {
+        const di = +document.getElementById('ev-b-di')?.value || 0;
+        const df = +document.getElementById('ev-b-df')?.value || 0;
+        const vs = Math.max(0.1, +document.getElementById('ev-b-vs')?.value || 10);
+        const cod = Math.max(1, +document.getElementById('ev-b-cod')?.value || 250);
+        const p = vs / 300;
+        const bod = Math.max(0, (di - df) / p);
+        const ratio = bod / cod;
+        const note = ratio >= 0.5 ? 'Easily Biodegradable' : ratio >= 0.3 ? 'Moderately Biodegradable' : 'Poorly Biodegradable';
+        const out = document.getElementById('ev-b-out');
+        if (out) out.innerHTML = `BOD₅ = <b>${bod.toFixed(1)} mg/L</b> | BOD/COD = <b>${ratio.toFixed(2)}</b> (${note})`;
+      }
+      function calcSolids() {
+        const vL = Math.max(0.001, (+document.getElementById('ev-s-v')?.value || 100) / 1000);
+        const w1 = +document.getElementById('ev-s-w1')?.value || 0;
+        const w2 = +document.getElementById('ev-s-w2')?.value || 0;
+        const w3 = +document.getElementById('ev-s-w3')?.value || 0;
+        const ts = Math.max(0, (w2 - w1) / vL);
+        const tds = Math.max(0, (w3 - w1) / vL);
+        const tss = Math.max(0, ts - tds);
+        const out = document.getElementById('ev-s-out');
+        if (out) out.innerHTML = `TS = <b>${ts.toFixed(0)} mg/L</b> | TDS = <b>${tds.toFixed(0)} mg/L</b> (${tds <= 500 ? 'Acceptable' : tds <= 2000 ? 'Permissible' : 'High'}) | TSS = <b>${tss.toFixed(0)} mg/L</b>`;
+      }
+      let _jrChart = null;
+      function calcJarTest() {
+        const pts = [];
+        for (let i = 1; i <= 5; i++) {
+          const d = parseFloat(document.getElementById('jr-d' + i)?.value);
+          const t = parseFloat(document.getElementById('jr-t' + i)?.value);
+          if (!isNaN(d) && !isNaN(t)) pts.push({ d, t });
+        }
+        pts.sort((a, b) => a.d - b.d);
+        const out = document.getElementById('jr-out');
+        if (!pts.length) return;
+        let best = pts[0];
+        pts.forEach((p) => { if (p.t < best.t) best = p; });
+        if (out) out.innerHTML = `Optimum Alum Dose = <b class="text-teal-600">${best.d} mg/L</b> (Min Turbidity = ${best.t.toFixed(1)} NTU)`;
+        const cvs = document.getElementById('jr-chart');
+        if (cvs && window.Chart) {
+          if (_jrChart) _jrChart.destroy();
+          _jrChart = new Chart(cvs.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels: pts.map((p) => p.d + ' mg/L'),
+              datasets: [{ label: 'Residual Turbidity (NTU)', data: pts.map((p) => p.t), borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.14)', tension: 0.35, fill: true, pointRadius: 4 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { x: { title: { display: true, text: 'Alum Dose (mg/L)' } }, y: { title: { display: true, text: 'Turbidity (NTU)' }, min: 0 } } }
+          });
+        }
+      }
+
+      ['cm-f-w1','cm-f-w2'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcCementFineness));
+      ['cm-v-p','cm-v-ist','cm-v-fst'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcVicat));
+      ['cm-s-l1','cm-s-l2'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcSoundness));
+      ['cm-m-p','cm-m-g'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcMortarCube));
+      ['uc-p','uc-a'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcUCC));
+      ['fd-m','fd-v','fd-w','fd-mdd'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcFieldDensity));
+      ['py-m1','py-m2','py-m3','py-m4'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcPycnometer));
+      ['ds-s1','ds-t1','ds-s2','ds-t2','ds-s3','ds-t3','ds-s4','ds-t4'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcDirectShear));
+      ['vm-d1','vm-d2','vm-h','vm-sg','vm-q'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcVenturi));
+      ['nt-type','nt-h','nt-p','nt-q'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcNotch));
+      ['cb-l25','cb-l50'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcCBR));
+      ['hw-aiv-w1','hw-aiv-w2','hw-fi','hw-ei'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcAggAIV));
+      ['bt-pen','bt-sp'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcBitumen));
+      ['ev-t-vt','ev-t-n','ev-t-vs'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcTitration));
+      ['ev-b-di','ev-b-df','ev-b-vs','ev-b-cod'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcEnvBOD));
+      ['ev-s-v','ev-s-w1','ev-s-w2','ev-s-w3'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcSolids));
+      ['jr-d1','jr-t1','jr-d2','jr-t2','jr-d3','jr-t3','jr-d4','jr-t4','jr-d5','jr-t5'].forEach((id) => document.getElementById(id)?.addEventListener('input', calcJarTest));
+      calcCementFineness(); calcVicat(); calcSoundness(); calcMortarCube();
+      calcUCC(); calcFieldDensity(); calcPycnometer(); calcDirectShear();
+      calcVenturi(); calcNotch(); calcCBR(); calcAggAIV(); calcBitumen();
+      calcTitration(); calcEnvBOD(); calcSolids(); calcJarTest();
+
+
+
+      (async () => {
+        const hasInitialTool = !!(window.INITIAL_TOOL && document.getElementById('panel-' + window.INITIAL_TOOL));
         if (await detectBackend()) {
           try {
             const mr = await fetch('/api/me');
             if (mr.ok) {
               const md = await mr.json();
-              if (md.user) { enterDashboard(md.user); return; }
+              if (md.user) {
+                if (md.user.email === 'demo@beamlab.edu') {
+                  // Clear stale Demo cookie so homepage never auto-jumps into Demo Mode
+                  try { await fetch('/api/logout', { method: 'POST' }); } catch {}
+                  try { localStorage.removeItem(SESSION_KEY); } catch {}
+                  if (hasInitialTool) enterDashboard({ name: 'Guest', email: '', role: 'guest', isGuest: true });
+                  return;
+                }
+                enterDashboard(md.user);
+                return;
+              }
             }
           } catch {}
-          if (window.INITIAL_TOOL && document.getElementById('panel-' + window.INITIAL_TOOL)) {
+          if (hasInitialTool) {
             enterDashboard({ name: 'Guest', email: '', role: 'guest', isGuest: true });
           }
           return;
         }
         const saved = safeGet(SESSION_KEY, null);
-        if (saved && getUsers()[saved]) enterDashboard(getUsers()[saved]);
-        else if (window.INITIAL_TOOL && document.getElementById('panel-' + window.INITIAL_TOOL)) {
+        if (saved === 'demo@beamlab.edu') {
+          try { localStorage.removeItem(SESSION_KEY); } catch {}
+          if (hasInitialTool) enterDashboard({ name: 'Guest', email: '', role: 'guest', isGuest: true });
+        } else if (saved && getUsers()[saved]) {
+          enterDashboard(getUsers()[saved]);
+        } else if (hasInitialTool) {
           enterDashboard({ name: 'Guest', email: '', role: 'guest', isGuest: true });
         }
       })();
