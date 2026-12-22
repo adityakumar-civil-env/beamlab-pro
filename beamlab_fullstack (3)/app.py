@@ -29,7 +29,7 @@ import time
 import urllib.parse
 import urllib.request
 from collections import defaultdict, deque
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from functools import wraps
 
@@ -1214,13 +1214,19 @@ def tool_page(slug):
     return render_template("404.html"), 404
 
 
+@app.context_processor
+def inject_seo_globals():
+    return {"google_site_verification": os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()}
+
+
 @app.route("/sitemap.xml")
 def sitemap_xml():
-    urls = [f"  <url><loc>{BASE_URL}/</loc><priority>1.0</priority></url>"]
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    urls = [f"  <url><loc>{BASE_URL}/</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>"]
     for slug in SEO_TOOLS:
-        urls.append(f"  <url><loc>{BASE_URL}/{slug}</loc><priority>0.9</priority></url>")
-    urls.append(f"  <url><loc>{BASE_URL}/privacy</loc><priority>0.3</priority></url>")
-    urls.append(f"  <url><loc>{BASE_URL}/terms</loc><priority>0.3</priority></url>")
+        urls.append(f"  <url><loc>{BASE_URL}/{slug}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>")
+    urls.append(f"  <url><loc>{BASE_URL}/privacy</loc><lastmod>{today}</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>")
+    urls.append(f"  <url><loc>{BASE_URL}/terms</loc><lastmod>{today}</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>")
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>"
     return Response(xml, mimetype="application/xml")
 
