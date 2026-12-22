@@ -99,8 +99,12 @@ def rate_limit(max_calls=15, window_sec=60):
         @wraps(fn)
         def wrapper(*args, **kwargs):
             global _LAST_PRUNE
-            ip = request.remote_addr or "local"
-            key = f"{request.endpoint}:{ip}"
+            uid = session.get("user_id")
+            if uid:
+                key = f"{request.endpoint}:user:{uid}"
+            else:
+                ip = request.remote_addr or "local"
+                key = f"{request.endpoint}:ip:{ip}"
             now = time.time()
             # Periodic cleanup to prevent unbounded memory growth
             if now - _LAST_PRUNE > 300:
@@ -1949,9 +1953,23 @@ def _clean_ai_math(text):
     return "\n".join(lines).strip()
 
 
+_DEMO_AI_COUNTS = defaultdict(int)
+
+
 @app.route("/api/ai/solve-photo", methods=["POST"])
 @rate_limit(max_calls=8, window_sec=300)
 def ai_solve_photo():
+    _u = current_user()
+    _is_demo_or_guest = (not _u) or ((_u.get("email") or "").strip().lower() == "demo@beamlab.edu")
+    _client_ip = request.remote_addr or "local"
+    if _is_demo_or_guest:
+        _used = max(_DEMO_AI_COUNTS[_client_ip], int(session.get("demo_ai_used", 0) or 0))
+        if _used >= 2:
+            return jsonify({
+                "error": "Free preview limit (2 problems) reached. Please sign up or log in with your email or Google to continue using Photo to Solution.",
+                "requiresLogin": True,
+                "demoRemaining": 0,
+            }), 401
     import base64
     import urllib.request
     import urllib.error
@@ -2028,6 +2046,11 @@ def ai_solve_photo():
                 text += p.get("text", "")
         if not text.strip():
             return jsonify({"error": "Could not extract a solution. Try a clearer, well-lit photo."}), 502
+        if _is_demo_or_guest:
+            _new_used = max(_DEMO_AI_COUNTS[_client_ip], int(session.get("demo_ai_used", 0) or 0)) + 1
+            _DEMO_AI_COUNTS[_client_ip] = _new_used
+            session["demo_ai_used"] = _new_used
+            return jsonify({"solution": _clean_ai_math(text), "model": model, "demoRemaining": max(0, 2 - _new_used)})
         return jsonify({"solution": _clean_ai_math(text), "model": model})
     except urllib.error.HTTPError as e:
         return jsonify({"error": f"AI service returned HTTP {e.code}. Check GEMINI_API_KEY / quota in Render."}), 502
@@ -2038,6 +2061,7 @@ def ai_solve_photo():
 
 
 @app.route("/api/ai/viva", methods=["POST"])
+@login_required
 @rate_limit(max_calls=8, window_sec=300)
 def ai_viva_quiz():
     import urllib.request
