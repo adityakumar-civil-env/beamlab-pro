@@ -40,16 +40,9 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
 html { scroll-behavior: smooth; }
 .hero-blueprint {
   background-color: #ffffff;
-  background-image:
-    linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
-  background-size: 28px 28px;
 }
 .hero-blueprint-grid {
-  background-image:
-    linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
-  background-size: 28px 28px;
+  display: none;
 }
 .tile-card {
   transition: transform 0.22s ease, box-shadow 0.22s ease;
