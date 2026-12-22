@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth overflow-x-hidden">
 <head>
-  <meta name="google-site-verification" content="uZLlURPoljUSW6_FdwBZeylAMAO1OSn8hIU9D2HnQxw" />
+  <!-- Keep your Google Search Console <meta name="google-site-verification" ... /> tag here when updating index.html -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b4f9c" />
@@ -44,24 +44,6 @@
   <!-- Toast -->
   <div id="toast" class="toast fixed bottom-5 right-5 z-50 hidden opacity-0 translate-y-2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-xl"></div>
 
-  <!-- Hosting Guide Modal -->
-  <div id="deploy-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="card rounded-2xl max-w-lg w-full p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Deploy BeamLab Pro Free Online</h3>
-        <button id="close-deploy-modal" type="button" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold px-2">×</button>
-      </div>
-      <ol class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300 list-decimal list-inside">
-        <li>Push the <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">beamlab_fullstack</code> folder to a GitHub repository.</li>
-        <li>Open <strong>Render.com</strong> → <strong>New Web Service</strong> → connect your repo.</li>
-        <li>Build command: <code class="text-sky-600 dark:text-sky-400 text-xs">pip install -r requirements.txt</code> | Start: <code class="text-emerald-600 dark:text-emerald-400 text-xs">gunicorn app:app</code>.</li>
-        <li>Click <strong>Deploy</strong> — you get a live <code class="text-xs">https://...onrender.com</code> URL!</li>
-      </ol>
-      <div class="flex justify-end"><button id="ok-deploy-modal" type="button" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold">Got It</button></div>
-    </div>
-  </div>
-
-  
   <!-- Forgot Password Modal (Real Email OTP + Local Fallback) -->
   <div id="forgot-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="card rounded-2xl max-w-md w-full p-6 space-y-4">
@@ -115,7 +97,6 @@
           <a href="#standards" class="hover:text-[#0b4f9c] dark:hover:text-sky-400 transition">IS Codes</a>
           <a href="#faq" class="hover:text-[#0b4f9c] dark:hover:text-sky-400 transition">FAQ</a>
           <a href="#contact" class="hover:text-[#0b4f9c] dark:hover:text-sky-400 transition">Contact</a>
-          <button id="landing-deploy-btn" type="button" class="hover:text-[#0b4f9c] dark:hover:text-sky-400 uppercase transition">Hosting</button>
         </nav>
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button id="landing-mobile-menu-btn" type="button" class="lg:hidden p-1.5 sm:p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800" aria-label="Open menu">☰</button>
@@ -185,6 +166,7 @@
                   <line x1="310" y1="24" x2="310" y2="50"/><polygon points="306,46 314,46 310,53"/>
                   <line x1="360" y1="24" x2="360" y2="50"/><polygon points="356,46 364,46 360,53"/>
                 </g>
+                <text x="58" y="18" fill="#7dd3fc" font-size="9" font-family="monospace" font-weight="bold">w = 20 kN/m • L = 6.0 m</text>
                 <!-- Point Load -->
                 <line x1="210" y1="6" x2="210" y2="50" stroke="#f59e0b" stroke-width="2.5"/>
                 <polygon points="204,44 216,44 210,53" fill="#f59e0b"/>
@@ -211,11 +193,11 @@
                 </div>
                 <div class="rounded-lg bg-white/5 border border-white/10 py-2">
                   <div class="text-[10px] text-slate-400">Ast Required</div>
-                  <div class="text-sm font-bold font-mono text-emerald-300">1,045 mm²</div>
+                  <div class="text-sm font-bold font-mono text-emerald-300">1,315 mm²</div>
                 </div>
                 <div class="rounded-lg bg-white/5 border border-white/10 py-2">
                   <div class="text-[10px] text-slate-400">Stirrups</div>
-                  <div class="text-sm font-bold font-mono text-amber-300">8φ @ 150</div>
+                  <div class="text-sm font-bold font-mono text-amber-300">8φ @ 300</div>
                 </div>
               </div>
             </div>
@@ -267,6 +249,22 @@
     </section>
 
     <!-- Intro Statement + Bold 2x3 Category Grid (Civilab-inspired split tiles) -->
+    <!-- Complete Civil Engineering Lab Suite Strip (v35) -->
+    <section class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-5 px-4 sm:px-6">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 text-[11px] font-bold">
+          <span class="uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">Included Lab Suites:</span>
+          <span class="px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950/50 text-[#0b4f9c] dark:text-sky-300 border border-sky-200 dark:border-sky-800">Cement Lab (IS 4031)</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Cube QC &amp; Bulking</span>
+          <span class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">Direct Shear c–φ &amp; UCC</span>
+          <span class="px-2.5 py-1 rounded-full bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800">Proctor MDD / OMC Chart</span>
+          <span class="px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-950/50 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800">CBR, AIV &amp; Bitumen VG</span>
+          <span class="px-2.5 py-1 rounded-full bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">Venturi / V-Notch C<sub>d</sub></span>
+          <span class="px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">BOD<sub>5</sub>, Titration &amp; Jar Test</span>
+        </div>
+      </div>
+    </section>
+
     <section id="modules" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-20 w-full">
       <div class="max-w-3xl mx-auto text-center mb-12">
         <p class="text-xs font-mono font-bold uppercase tracking-widest text-[#0b4f9c] dark:text-sky-400">One Suite • Full Civil Curriculum &amp; Site Use</p>
@@ -641,7 +639,7 @@
             <span class="faq-chevron text-slate-400 text-xs">▼</span>
           </summary>
           <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            Yes. You can create a free account with email OTP or Google Sign-In, or click <strong>Instant Demo Login</strong> to explore the workbench immediately without registering.
+            Yes. You can create a free account with your name, email &amp; password (or Google Sign-In), or click <strong>Instant Demo Login</strong> to explore immediately without registering. Email OTP is used for secure password resets.
           </p>
         </details>
         <details class="faq-item card rounded-xl px-5 py-4 group">
@@ -679,7 +677,7 @@
       <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
         <div>
           <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Ready to run your next calculation?</h2>
-          <p class="mt-2 text-sm text-slate-300">Open all 27 Civil Engineering tools across 25 direct routes free in seconds — no installation needed.</p>
+          <p class="mt-2 text-sm text-slate-300">Open all 27 Civil Engineering tools &amp; 27 live IS-code lab calculators across 25 direct routes — free forever for students &amp; engineers.</p>
         </div>
         <div class="flex flex-wrap gap-3 justify-center shrink-0">
           <button type="button" data-landing-launch="register" class="px-6 py-3 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-sm transition">
@@ -1173,14 +1171,17 @@
             </div>
 
             <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-1.5">
-              <div class="text-xs font-bold uppercase text-violet-600">Deflection Check (L/250)</div>
+              <div class="text-xs font-bold uppercase text-violet-600">Deflection (L/250 &amp; l/d)</div>
               <div id="kpi-def" class="text-xl font-extrabold">—</div>
               <div id="kpi-limit" class="text-xs text-slate-500">—</div>
+              <div id="kpi-def-ld" class="text-[11px] font-mono text-slate-600 dark:text-slate-300">—</div>
               <div id="kpi-status" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold mt-1">—</div>
             </div>
           </aside>
-          <div data-assump="analyzer" class="mt-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-3.5 text-[11px] text-amber-900 dark:text-amber-200"><div class="font-bold uppercase tracking-wider text-[10px] mb-1">Key Assumptions &amp; Basis — Beam Analysis (SFD/BMD) — IS 456:2000</div><ul class="list-disc pl-4 space-y-0.5"><li>Linear elastic, homogeneous, prismatic section (constant EI along the span); shear deformations neglected.</li><li>Default concrete density = 25 kN/m³ when Self-Weight toggle is enabled; modulus Ec = 5000√fck.</li><li>IS 456 flexure & shear checks use partial safety factors γc = 1.5 and γs = 1.15.</li></ul></div>
-          <div class="no-print mt-3 flex flex-wrap items-center justify-end gap-2"><button type="button" data-gen-sheet="analyzer" class="gen-sheet-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white text-xs font-bold shadow-sm transition">📋 Generate Full Step-by-Step Calculation Sheet</button></div>
+          <div class="xl:col-span-12 px-4 sm:px-5 pb-5 space-y-3 border-t border-slate-200 dark:border-slate-800 pt-4">
+            <div data-assump="analyzer" class="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-3.5 text-[11px] text-amber-900 dark:text-amber-200"><div class="font-bold uppercase tracking-wider text-[10px] mb-1">Key Assumptions &amp; Basis — Beam Analysis (SFD/BMD) — IS 456:2000</div><ul class="list-disc pl-4 space-y-0.5"><li>Linear elastic, homogeneous, prismatic section (constant EI along the span); shear deformations neglected.</li><li>Default concrete density = 25 kN/m³ when Self-Weight toggle is enabled; modulus Ec = 5000√fck.</li><li>IS 456 flexure & shear checks use partial safety factors γc = 1.5 and γs = 1.15.</li></ul></div>
+            <div class="no-print flex flex-wrap items-center justify-end gap-2"><button type="button" data-gen-sheet="analyzer" class="gen-sheet-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white text-xs font-bold shadow-sm transition">📋 Generate Full Step-by-Step Calculation Sheet</button></div>
+          </div>
         
         
         </main>
@@ -1463,7 +1464,7 @@
               <div class="rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 p-4"><div class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Total Cement</div><div id="bw-tot-cem" class="text-2xl font-extrabold mt-1">—</div><div class="text-xs text-slate-500">Brickwork + Plaster</div></div>
             </div>
           </div>
-          <div data-assump="brickwork" class="mt-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-3.5 text-[11px] text-amber-900 dark:text-amber-200"><div class="font-bold uppercase tracking-wider text-[10px] mb-1">Key Assumptions &amp; Basis — Brickwork & Plaster Estimator — IS 1200</div><ul class="list-disc pl-4 space-y-0.5"><li>Standard modular brick size: 190×90×90 mm (200×100×100 mm with 10 mm mortar joint → 500 bricks/m³).</li><li>IS 1200 opening deductions: <0.1 m² no deduction; 0.1–3 m² deduct 1 face (plaster); >3 m² deduct both faces.</li></ul></div>
+          <div data-assump="brickwork" class="mt-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-3.5 text-[11px] text-amber-900 dark:text-amber-200"><div class="font-bold uppercase tracking-wider text-[10px] mb-1">Key Assumptions &amp; Basis — Brickwork & Plaster Estimator — IS 1200</div><ul class="list-disc pl-4 space-y-0.5"><li>Standard modular brick size: 190×90×90 mm (200×100×100 mm with 10 mm mortar joint → 500 bricks/m³).</li><li>IS 1200 deductions — Brickwork (Part 3): ≤0.1 m² no deduction. Plastering (Part 12): ≤0.5 m² no deduction; 0.5–3 m² deduct 1 face; >3 m² deduct both faces.</li></ul></div>
           <div class="no-print mt-3 flex flex-wrap items-center justify-end gap-2"><button type="button" data-gen-sheet="brickwork" class="gen-sheet-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white text-xs font-bold shadow-sm transition">📋 Generate Full Step-by-Step Calculation Sheet</button></div>
         
         
@@ -1793,14 +1794,14 @@
 
           <div class="card rounded-2xl p-6 space-y-3">
             <h3 class="text-base font-bold">Shared Team Designs</h3>
-            <p class="text-xs text-slate-500">Collaborate on beam designs shared by engineers in your workspace (auto-syncs via Flask REST API).</p>
-            <div id="shared-team-list" class="space-y-2 text-xs text-slate-500">Run with Flask backend to load live shared designs.</div>
+            <p class="text-xs text-slate-500">Collaborate on beam designs shared by engineers in your workspace (auto-syncs across your team workspace).</p>
+            <div id="shared-team-list" class="space-y-2 text-xs text-slate-500">Sign in to load live shared team designs.</div>
           </div>
 
           <div class="card rounded-2xl p-6 space-y-3">
             <h3 class="text-base font-bold">Team Members &amp; Roles (Admin Only)</h3>
             <p class="text-xs text-slate-500">First registered account is automatically <strong>admin</strong>. Change teammates between <code>admin</code>, <code>engineer</code>, and <code>viewer</code> (read-only).</p>
-            <div id="team-users-list" class="space-y-2 text-xs text-slate-500">Admin access required on Flask backend.</div>
+            <div id="team-users-list" class="space-y-2 text-xs text-slate-500">Admin sign-in required to manage team roles.</div>
           </div>
         </main>
 
@@ -2059,6 +2060,123 @@
                 <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3"><div class="text-[11px] text-slate-500">UPV Quality</div><div id="nd-upv-q" class="text-sm font-extrabold">—</div><div class="text-[11px] text-slate-500">IS 13311 Part 1</div></div>
               </div>
               <p class="text-[11px] text-slate-500">Notes: Powers' model S = 240·x³ MPa; Shrinkage strain ≈ 0.0003 (IS 456 Cl. 6.2.4); Creep coeff θ = 2.2 (7d), 1.6 (28d), 1.1 (1yr); Cylinder ≈ 0.8 × Cube strength.</p>
+            </div>
+          </div>
+          <!-- EXTRA CONCRETE LAB CALCULATORS (v33) -->
+          <div class="card rounded-2xl p-4 sm:p-5 space-y-5 mt-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Additional Concrete Lab &amp; Site QC Tests</h3>
+                <p class="text-xs text-slate-500">IS 456 Cl. 16 cube compliance, sand bulking, split tensile/flexural, 7→28 day predictor &amp; IS 2386 specific gravity.</p>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">5 Live Tools</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- 1. IS 456 Cl. 16 Cube Compliance -->
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-sky-600">1. Cube Test Compliance (IS 456 Cl. 16)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">f<sub>ck</sub> (MPa)</label><input id="qc-fck" type="number" inputmode="decimal" step="any" value="25" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Cube 1</label><input id="qc-c1" type="number" inputmode="decimal" step="any" value="28.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Cube 2</label><input id="qc-c2" type="number" inputmode="decimal" step="any" value="30.2" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Cube 3</label><input id="qc-c3" type="number" inputmode="decimal" step="any" value="29.1" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Cube 4 (opt)</label><input id="qc-c4" type="number" inputmode="decimal" step="any" value="" placeholder="—" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="qc-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+
+              <!-- 2. Bulking of Sand & Moisture Correction -->
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-amber-600">2. Bulking of Sand &amp; Batch Correction</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">H<sub>bulked</sub> (cm)</label><input id="bk-hb" type="number" inputmode="decimal" step="any" value="24" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">H<sub>dry</sub> (cm)</label><input id="bk-hd" type="number" inputmode="decimal" step="any" value="20" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Moist. (%)</label><input id="bk-w" type="number" inputmode="decimal" step="any" value="4.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">SSD Sand (kg)</label><input id="bk-sand" type="number" inputmode="decimal" step="any" value="650" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="bk-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+
+              <!-- 3. Split Tensile & Flexural Strength -->
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-violet-600">3. Split Tensile &amp; Flexural (IS 5816 / 516)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Cyl. P (kN)</label><input id="st-p" type="number" inputmode="decimal" step="any" value="210" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Dia D (mm)</label><input id="st-d" type="number" inputmode="decimal" step="any" value="150" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Len L (mm)</label><input id="st-l" type="number" inputmode="decimal" step="any" value="300" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Beam P (kN)</label><input id="fl-p" type="number" inputmode="decimal" step="any" value="12" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Beam b=d (mm)</label><input id="fl-b" type="number" inputmode="decimal" step="any" value="100" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Span L (mm)</label><input id="fl-l" type="number" inputmode="decimal" step="any" value="400" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="st-fl-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+
+              <!-- 4. 7-Day to 28-Day Strength Predictor -->
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">4. 7-Day → 28-Day Strength Predictor</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">7-Day Cube Avg (MPa)</label><input id="pr-7d" type="number" inputmode="decimal" step="any" value="19.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Cement Type</label><select id="pr-cem" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs"><option value="0.65">OPC 43 (≈65%)</option><option value="0.70">OPC 53 (≈70%)</option><option value="0.60">PPC / Fly Ash (≈60%)</option><option value="0.58">PSC / Slag (≈58%)</option></select></div>
+                </div>
+                <div id="pr-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+
+              <!-- 5. Aggregate Sp. Gravity & Water Absorption (IS 2386 Part 3) -->
+              <div class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-rose-600">5. Aggregate Specific Gravity &amp; Water Absorption (IS 2386 Part 3)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Wt. in Water A (g)</label><input id="ag-sg-a" type="number" inputmode="decimal" step="any" value="1250" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">SSD Wt. B (g)</label><input id="ag-sg-b" type="number" inputmode="decimal" step="any" value="2015" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Oven-Dry Wt. C (g)</label><input id="ag-sg-c" type="number" inputmode="decimal" step="any" value="2000" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div class="flex items-end"><div id="ag-sg-out" class="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-mono text-slate-700 dark:text-slate-200">—</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- CEMENT LAB SUITE (v34) -->
+          <div class="card rounded-2xl p-4 sm:p-5 space-y-4 mt-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Cement Testing Lab (IS 4031)</h3>
+                <p class="text-xs text-slate-500">90μm sieve fineness, Vicat normal consistency &amp; setting time, Le-Chatelier soundness &amp; 50 cm² mortar cube.</p>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">4 Lab Tests</span>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-sky-600">1. Fineness (90μm Sieve — IS 4031 Part 1)</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Sample Wt W<sub>1</sub> (g)</label><input id="cm-f-w1" type="number" inputmode="decimal" step="any" value="100" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Residue Wt W<sub>2</sub> (g)</label><input id="cm-f-w2" type="number" inputmode="decimal" step="any" value="6.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="cm-f-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-emerald-600">2. Vicat Consistency &amp; Setting (IS 4031 P4/5)</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">P (%)</label><input id="cm-v-p" type="number" inputmode="decimal" step="any" value="31" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">IST (min)</label><input id="cm-v-ist" type="number" inputmode="decimal" step="any" value="75" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">FST (min)</label><input id="cm-v-fst" type="number" inputmode="decimal" step="any" value="280" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="cm-v-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-amber-600">3. Le-Chatelier Soundness (IS 4031 Part 3)</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Initial L<sub>1</sub> (mm)</label><input id="cm-s-l1" type="number" inputmode="decimal" step="any" value="12.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">After Boil L<sub>2</sub> (mm)</label><input id="cm-s-l2" type="number" inputmode="decimal" step="any" value="15.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="cm-s-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-violet-600">4. Mortar Cube 50 cm² (IS 4031 Part 6)</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Failure Load P (kN)</label><input id="cm-m-p" type="number" inputmode="decimal" step="any" value="230" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Target Grade</label><select id="cm-m-g" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs"><option value="33">OPC 33</option><option value="43" selected>OPC 43</option><option value="53">OPC 53</option></select></div>
+                </div>
+                <div id="cm-m-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
             </div>
           </div>
           <div data-assump="concretelab" class="mt-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-3.5 text-[11px] text-amber-900 dark:text-amber-200"><div class="font-bold uppercase tracking-wider text-[10px] mb-1">Key Assumptions &amp; Basis — Concrete Technology Lab — IS 383:2016 & NDT</div><ul class="list-disc pl-4 space-y-0.5"><li>Fine aggregate grading checks all 6 IS 383 Table 9 sieves (10 mm to 150 μm) for Zones I–IV.</li><li>Fineness Modulus FM = (Σ cumulative % retained) / 100 across standard sieves.</li><li>Rebound Hammer & UPV give indicative concrete quality only; confirm with core tests if suspect.</li></ul></div>
@@ -2450,6 +2568,159 @@
               <div id="gt-perm-out" class="space-y-3 text-xs"></div>
             </div>
           </div>
+          <!-- EXTRA GEOTECH CALCULATORS (v33) -->
+          <div class="card rounded-2xl p-4 sm:p-5 space-y-5 mt-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Additional Geotechnical Lab &amp; Foundation Calculators</h3>
+                <p class="text-xs text-slate-500">IS 1498 classification, Proctor MDD/OMC curve, consolidation settlement, Rankine earth pressure &amp; IS 2911 pile capacity.</p>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">5 Live Tools</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- 1. Atterberg Limits & IS 1498 Soil Classification -->
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-sky-600">1. Atterberg Limits &amp; IS 1498 Classification</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Liquid Limit LL (%)</label><input id="at-ll" type="number" inputmode="decimal" step="any" value="42" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Plastic Limit PL (%)</label><input id="at-pl" type="number" inputmode="decimal" step="any" value="20" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">% Passing 75μm</label><input id="at-fines" type="number" inputmode="decimal" step="any" value="65" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="at-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+
+              <!-- 2. Consolidation Settlement (Sc & t90) -->
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">2. Consolidation Settlement (S<sub>c</sub> &amp; t<sub>90</sub>)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">C<sub>c</sub></label><input id="cs-cc" type="number" inputmode="decimal" step="any" value="0.28" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">e<sub>0</sub></label><input id="cs-e0" type="number" inputmode="decimal" step="any" value="0.85" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Clay Thick H (m)</label><input id="cs-h" type="number" inputmode="decimal" step="any" value="4.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">σ<sub>0</sub>' (kPa)</label><input id="cs-s0" type="number" inputmode="decimal" step="any" value="60" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Δσ' (kPa)</label><input id="cs-ds" type="number" inputmode="decimal" step="any" value="40" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">C<sub>v</sub> (mm²/s)</label><input id="cs-cv" type="number" inputmode="decimal" step="any" value="0.08" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-[11px]">
+                  <label class="inline-flex items-center gap-1.5"><input id="cs-drain" type="checkbox" checked class="accent-emerald-600" /> Double Drainage (d = H/2)</label>
+                </div>
+                <div id="cs-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+
+              <!-- 3. Rankine Active / Passive Earth Pressure -->
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-amber-600">3. Rankine Earth Pressure (K<sub>a</sub>, K<sub>p</sub> &amp; P<sub>a</sub>)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">H (m)</label><input id="rk-h" type="number" inputmode="decimal" step="any" value="5.0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">φ (°)</label><input id="rk-phi" type="number" inputmode="decimal" step="any" value="30" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">c (kPa)</label><input id="rk-c" type="number" inputmode="decimal" step="any" value="0" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">γ (kN/m³)</label><input id="rk-gam" type="number" inputmode="decimal" step="any" value="18" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Surcharge q</label><input id="rk-q" type="number" inputmode="decimal" step="any" value="10" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="rk-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+
+              <!-- 4. Pile Load Capacity (IS 2911 Static Formula) -->
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-violet-600">4. Pile Load Capacity — Clay (IS 2911 Static)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Dia D (m)</label><input id="pl-d" type="number" inputmode="decimal" step="any" value="0.50" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Len L (m)</label><input id="pl-l" type="number" inputmode="decimal" step="any" value="12" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">C<sub>u</sub> (kPa)</label><input id="pl-cu" type="number" inputmode="decimal" step="any" value="55" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">α factor</label><input id="pl-a" type="number" inputmode="decimal" step="any" value="0.60" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">FOS</label><input id="pl-fos" type="number" inputmode="decimal" step="any" value="2.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="pl-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+
+              <!-- 5. Proctor Compaction Curve (MDD & OMC Plotter) -->
+              <div class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-rose-600">5. Proctor Compaction Curve (MDD, OMC &amp; ZAV Line)</div>
+                  <div class="flex items-center gap-2 text-[11px]"><span class="text-slate-500 font-semibold">G<sub>s</sub>:</span><input id="pc-gs" type="number" inputmode="decimal" step="any" value="2.68" class="w-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                  <div class="md:col-span-5 overflow-x-auto">
+                    <table class="w-full text-xs border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
+                      <thead class="bg-slate-100 dark:bg-slate-800"><tr><th class="p-1.5 text-left">Trial</th><th class="p-1.5">Water w (%)</th><th class="p-1.5">Bulk γ (kN/m³)</th></tr></thead>
+                      <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                        <tr><td class="p-1.5 font-semibold">#1</td><td class="p-1"><input id="pc-w1" type="number" inputmode="decimal" step="any" value="8" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td><td class="p-1"><input id="pc-g1" type="number" inputmode="decimal" step="any" value="18.2" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td></tr>
+                        <tr><td class="p-1.5 font-semibold">#2</td><td class="p-1"><input id="pc-w2" type="number" inputmode="decimal" step="any" value="11" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td><td class="p-1"><input id="pc-g2" type="number" inputmode="decimal" step="any" value="19.6" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td></tr>
+                        <tr><td class="p-1.5 font-semibold">#3</td><td class="p-1"><input id="pc-w3" type="number" inputmode="decimal" step="any" value="14" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td><td class="p-1"><input id="pc-g3" type="number" inputmode="decimal" step="any" value="20.6" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td></tr>
+                        <tr><td class="p-1.5 font-semibold">#4</td><td class="p-1"><input id="pc-w4" type="number" inputmode="decimal" step="any" value="17" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td><td class="p-1"><input id="pc-g4" type="number" inputmode="decimal" step="any" value="20.1" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td></tr>
+                        <tr><td class="p-1.5 font-semibold">#5</td><td class="p-1"><input id="pc-w5" type="number" inputmode="decimal" step="any" value="20" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td><td class="p-1"><input id="pc-g5" type="number" inputmode="decimal" step="any" value="19.4" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td></tr>
+                      </tbody>
+                    </table>
+                    <div id="pc-out" class="mt-2 text-xs font-mono font-bold text-slate-800 dark:text-slate-100">—</div>
+                  </div>
+                  <div class="md:col-span-7 h-52 sm:h-60 relative">
+                    <canvas id="pc-chart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- GEOTECH EXTRA LAB SUITE (v34) -->
+          <div class="card rounded-2xl p-4 sm:p-5 space-y-4 mt-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Soil Lab Tests (Direct Shear, UCC, Field Density &amp; Pycnometer)</h3>
+                <p class="text-xs text-slate-500">IS 2720 compliant lab calculators with live Mohr-Coulomb regression chart.</p>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">4 Lab Tests</span>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-sky-600">1. Unconfined Compression Test — UCC (IS 2720 P10)</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Peak Load P (N)</label><input id="uc-p" type="number" inputmode="decimal" step="any" value="135" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Corr. Area A (mm²)</label><input id="uc-a" type="number" inputmode="decimal" step="any" value="1250" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="uc-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-emerald-600">2. Field Density — Core Cutter (IS 2720 P29)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Wet Soil (g)</label><input id="fd-m" type="number" inputmode="decimal" step="any" value="1980" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Vol V (cm³)</label><input id="fd-v" type="number" inputmode="decimal" step="any" value="1021" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">w (%)</label><input id="fd-w" type="number" inputmode="decimal" step="any" value="13.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">MDD (g/cc)</label><input id="fd-mdd" type="number" inputmode="decimal" step="any" value="1.78" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="fd-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+              <div class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-amber-600">3. Pycnometer Specific Gravity G<sub>s</sub> (IS 2720 Part 3)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Empty M<sub>1</sub> (g)</label><input id="py-m1" type="number" inputmode="decimal" step="any" value="620" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Pyc+Soil M<sub>2</sub> (g)</label><input id="py-m2" type="number" inputmode="decimal" step="any" value="820" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Pyc+Soil+Water M<sub>3</sub></label><input id="py-m3" type="number" inputmode="decimal" step="any" value="1625" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Pyc+Water M<sub>4</sub> (g)</label><input id="py-m4" type="number" inputmode="decimal" step="any" value="1500" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="py-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+              <div class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-rose-600">4. Direct Shear Test — Mohr-Coulomb c–φ Regression (IS 2720 P13)</div>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                  <div class="md:col-span-5 overflow-x-auto">
+                    <table class="w-full text-xs border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
+                      <thead class="bg-slate-100 dark:bg-slate-800"><tr><th class="p-1.5 text-left">#</th><th class="p-1.5">Normal σ (kPa)</th><th class="p-1.5">Shear τ (kPa)</th></tr></thead>
+                      <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                        <tr><td class="p-1.5 font-semibold">1</td><td class="p-1"><input id="ds-s1" type="number" inputmode="decimal" step="any" value="50" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td><td class="p-1"><input id="ds-t1" type="number" inputmode="decimal" step="any" value="44" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td></tr>
+                        <tr><td class="p-1.5 font-semibold">2</td><td class="p-1"><input id="ds-s2" type="number" inputmode="decimal" step="any" value="100" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td><td class="p-1"><input id="ds-t2" type="number" inputmode="decimal" step="any" value="72" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td></tr>
+                        <tr><td class="p-1.5 font-semibold">3</td><td class="p-1"><input id="ds-s3" type="number" inputmode="decimal" step="any" value="150" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td><td class="p-1"><input id="ds-t3" type="number" inputmode="decimal" step="any" value="101" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td></tr>
+                        <tr><td class="p-1.5 font-semibold">4</td><td class="p-1"><input id="ds-s4" type="number" inputmode="decimal" step="any" value="200" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td><td class="p-1"><input id="ds-t4" type="number" inputmode="decimal" step="any" value="130" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td></tr>
+                      </tbody>
+                    </table>
+                    <div id="ds-out" class="mt-2 text-xs font-mono font-bold text-slate-800 dark:text-slate-100">—</div>
+                  </div>
+                  <div class="md:col-span-7 h-48 sm:h-56 relative">
+                    <canvas id="ds-chart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div data-assump="geotech" class="mt-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-3.5 text-[11px] text-amber-900 dark:text-amber-200"><div class="font-bold uppercase tracking-wider text-[10px] mb-1">Key Assumptions &amp; Basis — Soil Mechanics &amp; Geotech Lab — IS 6403 / IS 2720 / IS 1498 / IS 2911</div><ul class="list-disc pl-4 space-y-0.5"><li>Terzaghi bearing capacity assumes rigid rough footing on homogeneous soil; local shear reduces c and tan φ by 2/3.</li><li>Direct shear regression computes least-squares Mohr-Coulomb best fit (τ = c + σ·tan φ); UCC assumes undrained φ = 0 (cu = qu/2).</li><li>Consolidation uses primary compression Cc·H/(1+e0)·log10((σ0′+Δσ′)/σ0′); pile static formula uses α-method in clay.</li></ul></div>
           <div class="no-print mt-3 flex flex-wrap items-center justify-end gap-2"><button type="button" data-gen-sheet="geotech" class="gen-sheet-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white text-xs font-bold shadow-sm transition">📋 Generate Full Step-by-Step Calculation Sheet</button></div>
         
         </main>
@@ -2517,6 +2788,7 @@
               <div id="sv-curve-svg" class="flex justify-center"></div>
             </div>
           </div>
+          <div data-assump="surveying" class="mt-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-3.5 text-[11px] text-amber-900 dark:text-amber-200"><div class="font-bold uppercase tracking-wider text-[10px] mb-1">Key Assumptions &amp; Basis — Surveying &amp; Levelling Studio</div><ul class="list-disc pl-4 space-y-0.5"><li>Rise &amp; Fall and Height of Instrument (HI) arithmetic checks verify ΣBS − ΣFS = Last RL − First RL.</li><li>Simple circular curve elements use R, Δ (deflection angle) with T = R·tan(Δ/2) and L = R·Δ(rad).</li></ul></div>
           <div class="no-print mt-3 flex flex-wrap items-center justify-end gap-2"><button type="button" data-gen-sheet="surveying" class="gen-sheet-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white text-xs font-bold shadow-sm transition">📋 Generate Full Step-by-Step Calculation Sheet</button></div>
         
         </main>
@@ -2563,6 +2835,40 @@
               <div id="hy-svg" class="flex justify-center pt-2"></div>
             </div>
           </div>
+          <!-- HYDRAULICS LAB SUITE (v34) -->
+          <div class="card rounded-2xl p-4 sm:p-5 space-y-4 mt-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Hydraulics Lab (Venturimeter / Orificemeter &amp; Notch Weirs)</h3>
+                <p class="text-xs text-slate-500">Exact theoretical discharge Q<sub>th</sub> and coefficient of discharge C<sub>d</sub>.</p>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-300">2 Lab Tests</span>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-sky-600">1. Venturimeter / Orificemeter C<sub>d</sub></div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">d<sub>1</sub> (mm)</label><input id="vm-d1" type="number" inputmode="decimal" step="any" value="50" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">d<sub>2</sub> (mm)</label><input id="vm-d2" type="number" inputmode="decimal" step="any" value="25" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">h<sub>m</sub> (cm)</label><input id="vm-h" type="number" inputmode="decimal" step="any" value="18" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">SG<sub>man</sub></label><input id="vm-sg" type="number" inputmode="decimal" step="any" value="13.6" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Q<sub>act</sub> (L/s)</label><input id="vm-q" type="number" inputmode="decimal" step="any" value="3.1" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="vm-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-emerald-600">2. V-Notch &amp; Rectangular Weir C<sub>d</sub></div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Type</label><select id="nt-type" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs"><option value="v" selected>V-Notch</option><option value="rect">Rectangular</option></select></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Head H (cm)</label><input id="nt-h" type="number" inputmode="decimal" step="any" value="10" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">θ (°) / B (cm)</label><input id="nt-p" type="number" inputmode="decimal" step="any" value="90" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Q<sub>act</sub> (L/s)</label><input id="nt-q" type="number" inputmode="decimal" step="any" value="4.6" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="nt-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+            </div>
+          </div>
+          <div data-assump="hydraulics" class="mt-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-3.5 text-[11px] text-amber-900 dark:text-amber-200"><div class="font-bold uppercase tracking-wider text-[10px] mb-1">Key Assumptions &amp; Basis — Hydraulics &amp; Open Channel Lab</div><ul class="list-disc pl-4 space-y-0.5"><li>Manning’s equation assumes steady, uniform flow in rigid prismatic channels (Q = (1/n)·A·R^(2/3)·S^(1/2)).</li><li>Venturimeter / Orificemeter and V-Notch / Rectangular Weir compute theoretical discharge Qth using g = 9.81 m/s² and Cd = Qact / Qth.</li></ul></div>
           <div class="no-print mt-3 flex flex-wrap items-center justify-end gap-2"><button type="button" data-gen-sheet="hydraulics" class="gen-sheet-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white text-xs font-bold shadow-sm transition">📋 Generate Full Step-by-Step Calculation Sheet</button></div>
         
         </main>
@@ -2640,6 +2946,45 @@
               <div id="hw-super-steps" class="text-xs space-y-1.5 text-slate-600 dark:text-slate-300 border-t border-slate-200 dark:border-slate-700 pt-3"></div>
             </div>
           </div>
+          <!-- HIGHWAY & BITUMEN LAB SUITE (v34) -->
+          <div class="card rounded-2xl p-4 sm:p-5 space-y-4 mt-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Highway &amp; Bitumen Testing Lab (IS 2720 / IS 2386 / MoRTH)</h3>
+                <p class="text-xs text-slate-500">CBR subgrade %, aggregate impact/flakiness/elongation &amp; bitumen VG grade check.</p>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-300">3 Lab Tests</span>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-sky-600">1. CBR Test (IS 2720 Part 16)</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Load @2.5mm (kg)</label><input id="cb-l25" type="number" inputmode="decimal" step="any" value="110" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Load @5.0mm (kg)</label><input id="cb-l50" type="number" inputmode="decimal" step="any" value="155" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="cb-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-amber-600">2. AIV &amp; Combined FI + EI (IS 2386)</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Sample W<sub>1</sub> (g)</label><input id="hw-aiv-w1" type="number" inputmode="decimal" step="any" value="350" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Pass 2.36mm W<sub>2</sub></label><input id="hw-aiv-w2" type="number" inputmode="decimal" step="any" value="65" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Flakiness FI (%)</label><input id="hw-fi" type="number" inputmode="decimal" step="any" value="14" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Elongation EI (%)</label><input id="hw-ei" type="number" inputmode="decimal" step="any" value="16" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="hw-aiv-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-rose-600">3. Bitumen Grade Check (IS 73)</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Penetration (0.1mm)</label><input id="bt-pen" type="number" inputmode="decimal" step="any" value="55" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Softening Pt (°C)</label><input id="bt-sp" type="number" inputmode="decimal" step="any" value="49" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="bt-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+            </div>
+          </div>
+          <div data-assump="highway" class="mt-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-3.5 text-[11px] text-amber-900 dark:text-amber-200"><div class="font-bold uppercase tracking-wider text-[10px] mb-1">Key Assumptions &amp; Basis — Highway &amp; Bitumen Lab — IRC:73 / IS 2720 / IS 2386 / IS 73</div><ul class="list-disc pl-4 space-y-0.5"><li>SSD uses reaction time t = 2.5 s (IRC:73); superelevation balances centrifugal force with max e = 0.07 (plain) / 0.10 (hilly) and f = 0.15.</li><li>CBR adopts the higher of 2.5 mm (1370 kg std) and 5.0 mm (2055 kg std) loads; MoRTH combined FI + EI limit checked at 35%.</li></ul></div>
           <div class="no-print mt-3 flex flex-wrap items-center justify-end gap-2"><button type="button" data-gen-sheet="highway" class="gen-sheet-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white text-xs font-bold shadow-sm transition">📋 Generate Full Step-by-Step Calculation Sheet</button></div>
         
         </main>
@@ -2702,6 +3047,69 @@
               <div id="ev-bod-steps" class="text-xs text-slate-600 dark:text-slate-300 border-t border-slate-200 dark:border-slate-700 pt-3 space-y-1"></div>
             </div>
           </div>
+          <!-- ENVIRONMENTAL ENGINEERING LAB SUITE (v34) -->
+          <div class="card rounded-2xl p-4 sm:p-5 space-y-4 mt-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Environmental Water Quality Lab (IS 10500)</h3>
+                <p class="text-xs text-slate-500">EDTA hardness/alkalinity titration, BOD₅/COD ratio, TS/TSS/TDS solids &amp; Jar Test alum dose plotter.</p>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">4 Lab Tests</span>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-sky-600">1. Hardness / Alkalinity Titration (as CaCO<sub>3</sub>)</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Burette V<sub>t</sub> (mL)</label><input id="ev-t-vt" type="number" inputmode="decimal" step="any" value="16.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Normality N</label><input id="ev-t-n" type="number" inputmode="decimal" step="any" value="0.02" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Sample V<sub>s</sub> (mL)</label><input id="ev-t-vs" type="number" inputmode="decimal" step="any" value="50" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="ev-t-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-emerald-600">2. BOD<sub>5</sub> &amp; COD Ratio</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">DO<sub>i</sub> (mg/L)</label><input id="ev-b-di" type="number" inputmode="decimal" step="any" value="8.2" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">DO<sub>f</sub> (mg/L)</label><input id="ev-b-df" type="number" inputmode="decimal" step="any" value="3.4" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Sample (mL/300)</label><input id="ev-b-vs" type="number" inputmode="decimal" step="any" value="10" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">COD (mg/L)</label><input id="ev-b-cod" type="number" inputmode="decimal" step="any" value="250" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="ev-b-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+              <div class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-amber-600">3. Solids Analysis — TS, TSS &amp; TDS (mg/L)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div><label class="text-[10px] font-semibold text-slate-500">Sample V (mL)</label><input id="ev-s-v" type="number" inputmode="decimal" step="any" value="100" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Empty Dish (mg)</label><input id="ev-s-w1" type="number" inputmode="decimal" step="any" value="48200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Unfiltered Dry (mg)</label><input id="ev-s-w2" type="number" inputmode="decimal" step="any" value="48262" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                  <div><label class="text-[10px] font-semibold text-slate-500">Filtered Dry (mg)</label><input id="ev-s-w3" type="number" inputmode="decimal" step="any" value="48241" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" /></div>
+                </div>
+                <div id="ev-s-out" class="text-xs font-mono text-slate-700 dark:text-slate-200">—</div>
+              </div>
+              <div class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="text-xs font-extrabold uppercase text-teal-600">4. Jar Test — Optimum Alum Dose Plotter</div>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                  <div class="md:col-span-5 overflow-x-auto">
+                    <table class="w-full text-xs border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
+                      <thead class="bg-slate-100 dark:bg-slate-800"><tr><th class="p-1.5 text-left">Jar</th><th class="p-1.5">Alum (mg/L)</th><th class="p-1.5">Turbidity (NTU)</th></tr></thead>
+                      <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                        <tr><td class="p-1.5 font-semibold">1</td><td class="p-1"><input id="jr-d1" type="number" inputmode="decimal" step="any" value="10" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td><td class="p-1"><input id="jr-t1" type="number" inputmode="decimal" step="any" value="18.0" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td></tr>
+                        <tr><td class="p-1.5 font-semibold">2</td><td class="p-1"><input id="jr-d2" type="number" inputmode="decimal" step="any" value="20" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td><td class="p-1"><input id="jr-t2" type="number" inputmode="decimal" step="any" value="9.5" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td></tr>
+                        <tr><td class="p-1.5 font-semibold">3</td><td class="p-1"><input id="jr-d3" type="number" inputmode="decimal" step="any" value="30" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td><td class="p-1"><input id="jr-t3" type="number" inputmode="decimal" step="any" value="4.2" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td></tr>
+                        <tr><td class="p-1.5 font-semibold">4</td><td class="p-1"><input id="jr-d4" type="number" inputmode="decimal" step="any" value="40" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td><td class="p-1"><input id="jr-t4" type="number" inputmode="decimal" step="any" value="5.6" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td></tr>
+                        <tr><td class="p-1.5 font-semibold">5</td><td class="p-1"><input id="jr-d5" type="number" inputmode="decimal" step="any" value="50" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td><td class="p-1"><input id="jr-t5" type="number" inputmode="decimal" step="any" value="8.8" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" /></td></tr>
+                      </tbody>
+                    </table>
+                    <div id="jr-out" class="mt-2 text-xs font-mono font-bold text-slate-800 dark:text-slate-100">—</div>
+                  </div>
+                  <div class="md:col-span-7 h-48 sm:h-56 relative">
+                    <canvas id="jr-chart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div data-assump="environmental" class="mt-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-3.5 text-[11px] text-amber-900 dark:text-amber-200"><div class="font-bold uppercase tracking-wider text-[10px] mb-1">Key Assumptions &amp; Basis — Environmental &amp; Water Quality Lab — IS 10500 / CPHEEO</div><ul class="list-disc pl-4 space-y-0.5"><li>Hardness / alkalinity titrations report mg/L as CaCO₃ using (Vt × N × 50000) / Vs; IS 10500 limits checked at 200 (acceptable) / 600 (permissible).</li><li>BOD₅ assumes 5-day incubation at 20°C: (DOi − DOf) / p; Jar Test selects minimum residual turbidity dose.</li></ul></div>
           <div class="no-print mt-3 flex flex-wrap items-center justify-end gap-2"><button type="button" data-gen-sheet="environmental" class="gen-sheet-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0b4f9c] hover:bg-[#093e7a] text-white text-xs font-bold shadow-sm transition">📋 Generate Full Step-by-Step Calculation Sheet</button></div>
         
         </main>
@@ -2779,7 +3187,7 @@ Output includes:
             <div class="font-bold uppercase tracking-wider text-[10px] mb-1">Key Assumptions &amp; Privacy Note</div>
             <ul class="list-disc pl-4 space-y-0.5">
               <li>Requires <code>GEMINI_API_KEY</code> set on the Render backend (never exposed to browser JavaScript).</li>
-              <li>Rate-limited to 8 photo solves per 5 minutes to protect API quota; images are processed in memory and not saved on disk.</li>
+              <li>Sign-in required (rate-limited to 8 solves per 5 minutes per account to protect quota; max 5 MB JPG/PNG/WEBP, processed in memory and not saved on disk).</li>
               <li>Always double-check critical numerical steps against the dedicated BeamLab Pro calculators on the left sidebar.</li>
             </ul>
           </div>
