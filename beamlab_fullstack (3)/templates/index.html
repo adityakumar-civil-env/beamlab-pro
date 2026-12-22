@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth overflow-x-hidden">
 <head>
-  <meta name="google-site-verification" content="uZLlURPoljUSW6_FdwBZeylAMAO1OSn8hIU9D2HnQxw" />
+  <!-- Keep your Google Search Console <meta name="google-site-verification" ... /> tag here when updating index.html -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b4f9c" />
@@ -9,7 +9,10 @@
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/static/offline.css" />
   <title>{{ seo_title | default('BeamLab Pro — Structural Analysis Workbench (IS 456:2000)') }}</title>
-  <meta name="description" content="{{ seo_description | default('27 free IS 456:2000, IS 800:2007, IS 1893, IS 875, IS 10262 & IRC:73 Civil Engineering calculators plus Gemini AI Photo-to-Exam-Solution solver.') }}" />
+  {% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification }}" />{% endif %}
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="author" content="Aditya Kumar" />
+  <meta name="description" content="{{ seo_description | default('27 free IS 456:2000, IS 800:2007, IS 1893, IS 875, IS 10262 & IRC:73 Civil Engineering calculators — Beam SFD/BMD, RCC, Steel, Geotech, BOQ & Photo to Solution.') }}" />
   <link rel="canonical" href="{{ seo_canonical | default('https://beamlab-pro.onrender.com/') }}" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="{{ seo_title | default('BeamLab Pro — Civil Engineering Calculators') }}" />
@@ -97,11 +100,11 @@
   <div id="landing-view" class="min-h-screen flex flex-col bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
     <!-- Sticky Top Navbar -->
     <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <a href="#top" class="flex items-center gap-2.5 shrink-0">
-          <div class="w-9 h-9 rounded-lg bg-[#0b4f9c] text-white flex items-center justify-center font-extrabold text-sm shadow-sm">BL</div>
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+        <a href="#top" class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#0b4f9c] text-white flex items-center justify-center font-extrabold text-xs sm:text-sm shadow-sm">BL</div>
           <div class="leading-tight">
-            <span class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">BeamLab <span class="text-sky-600">Pro</span></span>
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white whitespace-nowrap">BeamLab <span class="text-sky-600">Pro</span></span>
             <div class="hidden sm:block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Civil &amp; Structural Suite</div>
           </div>
         </a>
@@ -114,11 +117,11 @@
           <a href="#contact" class="hover:text-[#0b4f9c] dark:hover:text-sky-400 transition">Contact</a>
           <button id="landing-deploy-btn" type="button" class="hover:text-[#0b4f9c] dark:hover:text-sky-400 uppercase transition">Hosting</button>
         </nav>
-        <div class="flex items-center gap-2">
-          <button id="landing-mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800" aria-label="Open menu">☰</button>
-          <button id="landing-theme-btn" type="button" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs hover:bg-slate-50 dark:hover:bg-slate-800" title="Toggle theme" aria-label="Toggle theme">🌓</button>
-          <button id="landing-login-btn" type="button" class="px-3.5 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-sky-600 transition">Login</button>
-          <button id="landing-signup-btn" type="button" class="px-4 py-2 text-sm font-semibold rounded-lg bg-[#0b4f9c] text-white hover:bg-[#093e7a] transition shadow-sm">Sign Up</button>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="landing-mobile-menu-btn" type="button" class="lg:hidden p-1.5 sm:p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800" aria-label="Open menu">☰</button>
+          <button id="landing-theme-btn" type="button" class="p-1.5 sm:p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs hover:bg-slate-50 dark:hover:bg-slate-800" title="Toggle theme" aria-label="Toggle theme">🌓</button>
+          <button id="landing-login-btn" type="button" class="px-2 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-sky-600 transition whitespace-nowrap">Login</button>
+          <button id="landing-signup-btn" type="button" class="px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#0b4f9c] text-white hover:bg-[#093e7a] transition shadow-sm whitespace-nowrap">Sign Up</button>
         </div>
       </div>
       <nav id="landing-mobile-menu" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-3 space-y-2 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
@@ -257,7 +260,7 @@
           </div>
         </div>
         <div class="flex flex-wrap gap-3 shrink-0">
-          <a href="/ai-photo-solver" class="px-5 py-2.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-xs shadow-lg transition">Open AI Photo Solver →</a>
+          <a href="/ai-photo-solver" class="px-5 py-2.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-xs shadow-lg transition">Open Photo to Solution →</a>
           <button type="button" data-landing-launch="demo" class="px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-xs transition">Try Demo First</button>
         </div>
       </div>
@@ -588,7 +591,7 @@
         <div class="card rounded-2xl p-6 relative">
           <div class="text-3xl font-black font-mono text-sky-600/25 dark:text-sky-400/25">01</div>
           <h3 class="mt-2 font-bold text-lg text-slate-900 dark:text-white">Pick a Tool &amp; Enter Data</h3>
-          <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Select from 27 grouped tools including AI Photo Solver across RCC, Steel, Geotech, Surveying, Hydraulics, Highway, Environmental, and BOQ. Validation highlights any invalid value instantly.</p>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Select from 27 grouped tools including Photo to Solution across RCC, Steel, Geotech, Surveying, Hydraulics, Highway, Environmental, and BOQ. Validation highlights any invalid value instantly.</p>
         </div>
         <div class="card rounded-2xl p-6 relative">
           <div class="text-3xl font-black font-mono text-emerald-600/25 dark:text-emerald-400/25">02</div>
@@ -676,7 +679,7 @@
       <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
         <div>
           <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Ready to run your next calculation?</h2>
-          <p class="mt-2 text-sm text-slate-300">Open all 27 Civil Engineering &amp; AI tools across 25 direct routes free in seconds — no installation needed.</p>
+          <p class="mt-2 text-sm text-slate-300">Open all 27 Civil Engineering tools across 25 direct routes free in seconds — no installation needed.</p>
         </div>
         <div class="flex flex-wrap gap-3 justify-center shrink-0">
           <button type="button" data-landing-launch="register" class="px-6 py-3 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-sm transition">
@@ -929,27 +932,33 @@
   </div>
 
   <!-- ================= 3. WORKBENCH DASHBOARD (BeamLab 3-Column Layout) ================= -->
-  <div id="dashboard-view" class="hidden min-h-screen flex flex-col">
-    <!-- Compact Top Bar -->
-    <header class="no-print h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 flex items-center justify-between gap-3 sticky top-0 z-30">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <button id="mobile-menu-btn" type="button" class="lg:hidden px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" aria-label="Open Tools Menu">☰ Tools</button>
-        <div class="w-7 h-7 rounded-md bg-[#0b4f9c] text-white flex items-center justify-center font-extrabold text-xs shrink-0">BL</div>
-        <span class="font-extrabold text-sm sm:text-base truncate">BeamLab <span class="text-sky-600">Pro</span></span>
-        <span class="hidden sm:inline-block text-[11px] font-medium text-slate-400 border-l border-slate-200 dark:border-slate-700 pl-2.5">IS 456:2000 Workbench</span>
+  <div id="dashboard-view" class="hidden min-h-screen flex flex-col max-w-full overflow-x-hidden">
+    <!-- Responsive Top Bar (clean 2-row on mobile, 1-row on desktop) -->
+    <header class="no-print bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-4 py-2 lg:py-0 lg:h-14 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 sticky top-0 z-30 w-full max-w-full">
+      <div class="flex items-center justify-between gap-2 w-full lg:w-auto min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="mobile-menu-btn" type="button" class="lg:hidden shrink-0 px-2.5 py-1.5 rounded-lg bg-[#0b4f9c] text-white text-xs font-bold shadow-sm" aria-label="Open Tools Menu">☰ Tools</button>
+          <div class="w-7 h-7 rounded-md bg-[#0b4f9c] text-white flex items-center justify-center font-extrabold text-xs shrink-0">BL</div>
+          <span class="font-extrabold text-sm sm:text-base truncate">BeamLab <span class="text-sky-600">Pro</span></span>
+          <span class="hidden xl:inline-block text-[11px] font-medium text-slate-400 border-l border-slate-200 dark:border-slate-700 pl-2.5">IS 456:2000 Workbench</span>
+        </div>
+        <div class="flex lg:hidden items-center gap-1.5 shrink-0">
+          <button id="dash-theme-btn-mob" type="button" onclick="document.getElementById('dash-theme-btn')?.click()" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs" aria-label="Toggle Dark Mode">🌓</button>
+          <button id="logout-btn-mob" type="button" onclick="document.getElementById('logout-btn')?.click()" class="px-2 py-1.5 rounded-lg text-[11px] font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/40">Logout</button>
+        </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="global-save-btn" type="button" class="inline-flex px-2 sm:px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold" title="Save current tool inputs">Save</button>
-        <button id="global-csv-btn" type="button" class="inline-flex px-2 sm:px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold" title="Export visible table as CSV">CSV</button>
-        <a id="dash-admin-link" href="/admin" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-600 dark:text-amber-300 text-xs font-bold hover:bg-amber-500/25 transition">Admin Panel →</a>
-          <button id="dash-deploy-btn" type="button" class="hidden md:inline-flex px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold">Host Online</button>
-        <button id="dash-theme-btn" type="button" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌓</button>
-        <span id="user-badge" class="w-7 h-7 rounded-full bg-[#0b4f9c] text-white text-xs font-bold flex items-center justify-center">U</span>
-        <button id="iscode-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 text-xs font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100 transition" title="IS / IRC Code Quick Tables">IS Codes</button>
-        <button id="share-calc-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition" title="Copy shareable link with current inputs">Share Link</button>
-        <button id="feedback-open-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Report wrong answer or request a tool">Report / Request</button>
-        <button id="logout-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">Logout</button>
+      <div class="flex items-center gap-1.5 overflow-x-auto lg:overflow-visible pb-0.5 lg:pb-0 w-full lg:w-auto shrink-0">
+        <button id="global-save-btn" type="button" class="shrink-0 inline-flex px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-semibold" title="Save current tool inputs">Save</button>
+        <button id="global-csv-btn" type="button" class="shrink-0 inline-flex px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] sm:text-xs font-semibold" title="Export visible table as CSV">CSV</button>
+        <button id="iscode-btn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 text-[11px] sm:text-xs font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100 transition whitespace-nowrap" title="IS / IRC Code Quick Tables">IS Codes</button>
+        <button id="share-calc-btn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-[11px] sm:text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition whitespace-nowrap" title="Copy shareable link with current inputs">Share Link</button>
+        <button id="feedback-open-btn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition whitespace-nowrap" title="Report wrong answer or request a tool">Report / Request</button>
+        <a id="dash-admin-link" href="/admin" class="hidden shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-600 dark:text-amber-300 text-[11px] sm:text-xs font-bold hover:bg-amber-500/25 transition whitespace-nowrap">Admin →</a>
+        <button id="dash-deploy-btn" type="button" class="hidden xl:inline-flex shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold">Host Online</button>
+        <button id="dash-theme-btn" type="button" class="hidden lg:inline-flex shrink-0 p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌓</button>
+        <span id="user-badge" class="hidden lg:flex shrink-0 w-7 h-7 rounded-full bg-[#0b4f9c] text-white text-xs font-bold items-center justify-center">U</span>
+        <button id="logout-btn" type="button" class="hidden lg:inline-flex shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">Logout</button>
       </div>
     </header>
 
@@ -971,7 +980,7 @@
         </div>
         <div class="flex flex-col gap-1 w-full">
           <div class="text-[10px] font-bold uppercase tracking-widest text-sky-400 px-1 mb-0.5">1. RCC Design (IS 456)</div>
-          <button type="button" data-nav="aisolver" class="sidebar-btn bg-gradient-to-r from-indigo-600/30 to-sky-600/30 border-sky-400/50 text-sky-100 font-bold mb-1">📷 Photo to Solution (AI)</button>
+          <button type="button" data-nav="aisolver" class="sidebar-btn bg-gradient-to-r from-indigo-600/30 to-sky-600/30 border-sky-400/50 text-sky-100 font-bold mb-1">📷 Photo to Solution</button>
           <button type="button" data-nav="analyzer" class="sidebar-btn active">Beam Analysis (SFD/BMD)</button>
           <button type="button" data-nav="rccadv" class="sidebar-btn">Beam Design (LSM / WSM)</button>
           <button type="button" data-nav="slab" class="sidebar-btn">Slab Design (1 &amp; 2 Way)</button>
@@ -1076,7 +1085,7 @@
                   <input id="beam-width" type="number" inputmode="decimal" min="100" step="any" value="300" title="Width b (mm)" placeholder="b (mm)" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" />
                   <input id="beam-depth" type="number" inputmode="decimal" min="150" step="any" value="500" title="Depth D (mm)" placeholder="D (mm)" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs" />
                 </div>
-                <div class="grid grid-cols-3 gap-1.5">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                   <select id="beam-fck" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1.5 text-xs">
                     <option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option><option value="35">M35</option><option value="40">M40</option>
                   </select>
@@ -1107,7 +1116,7 @@
                   <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer">
                     <input id="uvl-enable" type="checkbox" class="accent-teal-600" /> Triangular UVL Load
                   </label>
-                  <div id="uvl-inputs" class="hidden grid grid-cols-3 gap-1.5 mt-1.5">
+                  <div id="uvl-inputs" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-1.5 mt-1.5">
                     <input id="uvl-w" type="number" inputmode="decimal" step="any" min="0" value="10" placeholder="w" class="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" />
                     <input id="uvl-start" type="number" inputmode="decimal" step="any" min="0" value="0" placeholder="from" class="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" />
                     <input id="uvl-end" type="number" inputmode="decimal" step="any" min="0" value="6" placeholder="to" class="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-1 text-xs" />
@@ -1177,7 +1186,7 @@
         </main>
 
         <!-- PANEL: ONE-WAY SLAB DESIGN -->
-                <main id="panel-slab" class="hidden dash-panel p-5 max-w-5xl mx-auto space-y-5">
+                <main id="panel-slab" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-5xl mx-auto space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 card rounded-xl px-4 py-2.5">
             <div class="text-xs font-bold text-slate-600 dark:text-slate-300">Slab Design (IS 456:2000)</div>
             <div class="flex gap-1.5" id="slab-mode-toggle">
@@ -1276,7 +1285,7 @@
         </main>
 
         <!-- PANEL: FOOTING SIZER -->
-        <main id="panel-footing" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+        <main id="panel-footing" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-5xl mx-auto">
           <div class="card rounded-2xl p-6 space-y-5">
             <div>
               <h2 class="text-xl font-extrabold">Isolated Square Footing Design (IS 456:2000)</h2>
@@ -1311,7 +1320,7 @@
         </main>
 
         <!-- PANEL: CONCRETE MIX -->
-        <main id="panel-concrete" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+        <main id="panel-concrete" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-5xl mx-auto">
           <div class="card rounded-2xl p-6">
             <h2 class="text-xl font-extrabold">Concrete Mix &amp; Material Estimator</h2>
             <p class="text-xs text-slate-500 mb-5">Nominal mix per IS 456:2000 (M15/M20). M25+ requires Design Mix per IS 10262:2019 (1:1:2 shown as approx. reference only). Dry factor = 1.54, 1 bag = 50 kg.</p>
@@ -1353,7 +1362,7 @@
 
         
         <!-- PANEL: RCC COLUMN DESIGN (IS 456:2000) -->
-        <main id="panel-column" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+        <main id="panel-column" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-5xl mx-auto">
           <div class="card rounded-2xl p-6 space-y-5">
             <div>
               <h2 class="text-xl font-extrabold">RCC Column Design — Rect. / Circular (IS 456:2000 Cl. 25.1, 25.4 &amp; 39.3)</h2>
@@ -1386,7 +1395,7 @@
         </main>
 
         <!-- PANEL: BBS / STEEL WEIGHT CALCULATOR -->
-        <main id="panel-bbs" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+        <main id="panel-bbs" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-5xl mx-auto">
           <div class="card rounded-2xl p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1433,7 +1442,7 @@
         </main>
 
         <!-- PANEL: BRICKWORK & PLASTER ESTIMATOR -->
-        <main id="panel-brickwork" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+        <main id="panel-brickwork" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-5xl mx-auto">
           <div class="card rounded-2xl p-6 space-y-5">
             <div>
               <h2 class="text-xl font-extrabold">Brickwork &amp; Plaster Material Estimator</h2>
@@ -1463,7 +1472,7 @@
         
         <!-- PANEL: TWO-WAY SLAB DESIGN (IS 456 Table 26) -->
         <!-- PANEL: STAIRCASE (DOG-LEGGED) DESIGN -->
-        <main id="panel-staircase" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+        <main id="panel-staircase" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-5xl mx-auto">
           <div class="card rounded-2xl p-6 space-y-5">
             <div>
               <h2 class="text-xl font-extrabold">Dog-Legged Staircase Design (IS 456:2000)</h2>
@@ -1502,7 +1511,7 @@
         </main>
 
         <!-- PANEL: PAINT, TILES & FLOORING CALCULATOR -->
-        <main id="panel-finishing" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+        <main id="panel-finishing" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-5xl mx-auto">
           <div class="card rounded-2xl p-6 space-y-5">
             <div>
               <h2 class="text-xl font-extrabold">Paint, Tiles &amp; Flooring Cost Estimator</h2>
@@ -1530,7 +1539,7 @@
         </main>
 
         <!-- PANEL: EXCAVATION & EARTHWORK VOLUME -->
-        <main id="panel-excavation" class="hidden dash-panel p-5 max-w-5xl mx-auto">
+        <main id="panel-excavation" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-5xl mx-auto">
           <div class="card rounded-2xl p-6 space-y-5">
             <div>
               <h2 class="text-xl font-extrabold">Excavation &amp; Earthwork Volume Calculator</h2>
@@ -1559,7 +1568,7 @@
 
         
         <!-- PANEL: SEISMIC (IS 1893) & WIND (IS 875) CALCULATOR -->
-        <main id="panel-seismic" class="hidden dash-panel p-5 max-w-5xl mx-auto space-y-5">
+        <main id="panel-seismic" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-5xl mx-auto space-y-5">
           <div class="card rounded-2xl p-6 space-y-5">
             <div>
               <h2 class="text-xl font-extrabold">Seismic Base Shear (IS 1893:2016) &amp; Wind Force (IS 875 Part 3)</h2>
@@ -1622,7 +1631,7 @@
         </main>
 
         <!-- PANEL: UNIT CONVERTER -->
-        <main id="panel-converter" class="hidden dash-panel p-5 max-w-4xl mx-auto">
+        <main id="panel-converter" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-4xl mx-auto">
           <div class="card rounded-2xl p-6 space-y-5">
             <h2 class="text-xl font-extrabold">Civil Unit Converter</h2>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -1639,7 +1648,7 @@
         </main>
 
         <!-- PANEL: HISTORY -->
-        <main id="panel-history" class="hidden dash-panel p-5 max-w-6xl mx-auto">
+        <main id="panel-history" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-6xl mx-auto">
           <div class="card rounded-2xl p-6">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <h2 class="text-lg font-extrabold">Saved Analyses</h2>
@@ -1669,7 +1678,7 @@
         </main>
 
                         <!-- PANEL: ADVANCED STRUCTURAL (LOAD COMBOS, RETAINING WALL, TORSION, BIAXIAL COLUMN) -->
-        <main id="panel-advanced" class="hidden dash-panel p-5 max-w-5xl mx-auto space-y-5">
+        <main id="panel-advanced" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-5xl mx-auto space-y-5">
           <!-- Auto Load Combinations -->
           <div class="card rounded-2xl p-6 space-y-4">
             <div>
@@ -1741,7 +1750,7 @@
                 <h3 class="text-base font-extrabold">Biaxial Column Check (IS 456 Cl. 39.6)</h3>
                 <p class="text-xs text-slate-500">SP 16 interaction ratio: (Mux/Mux1)<sup>&alpha;n</sup> + (Muy/Muy1)<sup>&alpha;n</sup> &le; 1.0.</p>
               </div>
-              <div class="grid grid-cols-3 gap-2.5">
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 <div><label class="text-[11px] font-semibold text-slate-500">Pu (kN)</label><input id="bx-pu" type="number" inputmode="decimal" step="any" value="1200" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Puz (kN)</label><input id="bx-puz" type="number" inputmode="decimal" step="any" value="2800" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
                 <div><label class="text-[11px] font-semibold text-slate-500">Mux (kNm)</label><input id="bx-mux" type="number" inputmode="decimal" step="any" value="80" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-sm" /></div>
@@ -1762,7 +1771,7 @@
         </main>
 
         <!-- PANEL: TEAM, ROLES, CLOUD & SECURITY -->
-        <main id="panel-team" class="hidden dash-panel p-5 max-w-5xl mx-auto space-y-5">
+        <main id="panel-team" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-5xl mx-auto space-y-5">
           <div class="card rounded-2xl p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1796,7 +1805,7 @@
         </main>
 
         <!-- PANEL: RCC DESIGN STUDIO (WSM, T/L-BEAM, BOND/Ld, RECT FOOTING, CONTINUOUS COEFFS) -->
-        <main id="panel-rccadv" class="hidden dash-panel p-5 max-w-6xl mx-auto space-y-5">
+        <main id="panel-rccadv" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-6xl mx-auto space-y-5">
           <div class="card rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1937,14 +1946,18 @@
                 <div><label class="text-[11px] font-semibold text-slate-500">Factored LL w<sub>l</sub> (kN/m)</label><input id="cb-wl" type="number" inputmode="decimal" step="any" value="12" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" /></div>
               </div>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <table class="w-full text-xs border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
-                  <thead class="bg-slate-100 dark:bg-slate-800"><tr><th class="p-2 text-left">BM Location (Table 12)</th><th class="p-2 text-right">DL Coeff</th><th class="p-2 text-right">LL Coeff</th><th class="p-2 text-right">M<sub>u</sub> (kNm)</th></tr></thead>
-                  <tbody id="cb-bm-tbl" class="divide-y divide-slate-200 dark:divide-slate-700 font-mono"></tbody>
-                </table>
-                <table class="w-full text-xs border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
-                  <thead class="bg-slate-100 dark:bg-slate-800"><tr><th class="p-2 text-left">SF Location (Table 13)</th><th class="p-2 text-right">DL Coeff</th><th class="p-2 text-right">LL Coeff</th><th class="p-2 text-right">V<sub>u</sub> (kN)</th></tr></thead>
-                  <tbody id="cb-sf-tbl" class="divide-y divide-slate-200 dark:divide-slate-700 font-mono"></tbody>
-                </table>
+                <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">
+                  <table class="w-full min-w-[300px] text-xs">
+                    <thead class="bg-slate-100 dark:bg-slate-800"><tr><th class="p-2 text-left">BM Location (Table 12)</th><th class="p-2 text-right">DL Coeff</th><th class="p-2 text-right">LL Coeff</th><th class="p-2 text-right">M<sub>u</sub> (kNm)</th></tr></thead>
+                    <tbody id="cb-bm-tbl" class="divide-y divide-slate-200 dark:divide-slate-700 font-mono"></tbody>
+                  </table>
+                </div>
+                <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">
+                  <table class="w-full min-w-[300px] text-xs">
+                    <thead class="bg-slate-100 dark:bg-slate-800"><tr><th class="p-2 text-left">SF Location (Table 13)</th><th class="p-2 text-right">DL Coeff</th><th class="p-2 text-right">LL Coeff</th><th class="p-2 text-right">V<sub>u</sub> (kN)</th></tr></thead>
+                    <tbody id="cb-sf-tbl" class="divide-y divide-slate-200 dark:divide-slate-700 font-mono"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
@@ -1955,7 +1968,7 @@
         </main>
 
         <!-- PANEL: CONCRETE TECH LAB -->
-        <main id="panel-concretelab" class="hidden dash-panel p-5 max-w-6xl mx-auto space-y-5">
+        <main id="panel-concretelab" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-6xl mx-auto space-y-5">
           <div class="card rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -2055,7 +2068,7 @@
         </main>
 
         <!-- PANEL: ESTIMATION & BOQ -->
-        <main id="panel-estimation" class="hidden dash-panel p-5 max-w-6xl mx-auto space-y-5">
+        <main id="panel-estimation" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-6xl mx-auto space-y-5">
           <div class="card rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -2090,7 +2103,7 @@
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="card rounded-xl p-4 space-y-3">
                   <h3 class="text-sm font-extrabold text-sky-600">Road Earthwork &amp; Pavement</h3>
-                  <div class="grid grid-cols-3 gap-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div><label class="text-[10px] font-semibold text-slate-500">Length (m)</label><input id="sp-rd-l" type="number" inputmode="decimal" step="any" value="100" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
                     <div><label class="text-[10px] font-semibold text-slate-500">Width (m)</label><input id="sp-rd-w" type="number" inputmode="decimal" step="any" value="7.0" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
                     <div><label class="text-[10px] font-semibold text-slate-500">Thick (m)</label><input id="sp-rd-d" type="number" inputmode="decimal" step="any" value="0.30" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
@@ -2099,7 +2112,7 @@
                 </div>
                 <div class="card rounded-xl p-4 space-y-3">
                   <h3 class="text-sm font-extrabold text-emerald-600">Underground RCC Reservoir</h3>
-                  <div class="grid grid-cols-3 gap-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div><label class="text-[10px] font-semibold text-slate-500">L (m)</label><input id="sp-tk-l" type="number" inputmode="decimal" step="any" value="5.0" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
                     <div><label class="text-[10px] font-semibold text-slate-500">W (m)</label><input id="sp-tk-w" type="number" inputmode="decimal" step="any" value="3.5" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
                     <div><label class="text-[10px] font-semibold text-slate-500">Depth (m)</label><input id="sp-tk-d" type="number" inputmode="decimal" step="any" value="2.5" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
@@ -2108,7 +2121,7 @@
                 </div>
                 <div class="card rounded-xl p-4 space-y-3">
                   <h3 class="text-sm font-extrabold text-amber-600">Surface Drain (U-Shaped)</h3>
-                  <div class="grid grid-cols-3 gap-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div><label class="text-[10px] font-semibold text-slate-500">Length (m)</label><input id="sp-dr-l" type="number" inputmode="decimal" step="any" value="50" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
                     <div><label class="text-[10px] font-semibold text-slate-500">Inner W (m)</label><input id="sp-dr-w" type="number" inputmode="decimal" step="any" value="0.45" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
                     <div><label class="text-[10px] font-semibold text-slate-500">Depth (m)</label><input id="sp-dr-d" type="number" inputmode="decimal" step="any" value="0.60" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
@@ -2117,7 +2130,7 @@
                 </div>
                 <div class="card rounded-xl p-4 space-y-3">
                   <h3 class="text-sm font-extrabold text-violet-600">Septic Tank (IS 2470)</h3>
-                  <div class="grid grid-cols-3 gap-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div><label class="text-[10px] font-semibold text-slate-500">Users</label><input id="sp-st-u" type="number" inputmode="decimal" step="any" value="20" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
                     <div><label class="text-[10px] font-semibold text-slate-500">Depth (m)</label><input id="sp-st-d" type="number" inputmode="decimal" step="any" value="1.6" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
                     <div><label class="text-[10px] font-semibold text-slate-500">L/B Ratio</label><input id="sp-st-r" type="number" inputmode="decimal" step="any" value="2.5" class="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></div>
@@ -2134,7 +2147,7 @@
         </main>
 
         <!-- PANEL: RATE ANALYSIS & SPECIFICATIONS -->
-        <main id="panel-rates" class="hidden dash-panel p-5 max-w-6xl mx-auto space-y-5">
+        <main id="panel-rates" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-6xl mx-auto space-y-5">
           <div class="card rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -2182,7 +2195,7 @@
         </main>
 
                 <!-- PANEL: STEEL DESIGN STUDIO (IS 800:2007) -->
-        <main id="panel-steel" class="hidden dash-panel p-5 max-w-6xl mx-auto space-y-5">
+        <main id="panel-steel" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-6xl mx-auto space-y-5">
           <div class="card rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -2308,7 +2321,7 @@
                 <!-- PANEL: PROFILE -->
 
         <!-- ─── PANEL: SOIL MECHANICS & GEOTECH LAB ─── -->
-        <main id="panel-geotech" class="hidden dash-panel p-5 max-w-6xl mx-auto space-y-5">
+        <main id="panel-geotech" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-6xl mx-auto space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-xl font-extrabold">Soil Mechanics &amp; Geotech Studio</h2>
@@ -2442,7 +2455,7 @@
         </main>
 
         <!-- ─── PANEL: SURVEYING & LEVELLING BOOK ─── -->
-        <main id="panel-surveying" class="hidden dash-panel p-5 max-w-6xl mx-auto space-y-5">
+        <main id="panel-surveying" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-6xl mx-auto space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-xl font-extrabold">Surveying &amp; Levelling Studio</h2>
@@ -2509,7 +2522,7 @@
         </main>
 
         <!-- ─── PANEL: HYDRAULICS (MANNING'S OPEN CHANNEL FLOW) ─── -->
-        <main id="panel-hydraulics" class="hidden dash-panel p-5 max-w-6xl mx-auto space-y-5">
+        <main id="panel-hydraulics" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-6xl mx-auto space-y-5">
           <div>
             <h2 class="text-xl font-extrabold">Hydraulics &amp; Open Channel Flow (Manning’s)</h2>
             <p class="text-xs text-slate-500">Rectangular, Trapezoidal &amp; Circular channels with Velocity, Discharge Q, Froude No. &amp; flow regime</p>
@@ -2555,7 +2568,7 @@
         </main>
 
         <!-- ─── PANEL: HIGHWAY & TRANSPORTATION (IRC:73) ─── -->
-        <main id="panel-highway" class="hidden dash-panel p-5 max-w-6xl mx-auto space-y-5">
+        <main id="panel-highway" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-6xl mx-auto space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-xl font-extrabold">Highway &amp; Transportation (IRC:73)</h2>
@@ -2632,7 +2645,7 @@
         </main>
 
         <!-- ─── PANEL: ENVIRONMENTAL ENGINEERING LAB ─── -->
-        <main id="panel-environmental" class="hidden dash-panel p-5 max-w-6xl mx-auto space-y-5">
+        <main id="panel-environmental" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-6xl mx-auto space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-xl font-extrabold">Environmental Engineering Lab</h2>
@@ -2695,10 +2708,10 @@
 
 
         <!-- ─── PANEL: AI PHOTO TO EXAM SOLUTION SOLVER ─── -->
-        <main id="panel-aisolver" class="hidden dash-panel p-5 max-w-6xl mx-auto space-y-5">
+        <main id="panel-aisolver" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-6xl mx-auto space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-xl font-extrabold">📷 Photo to Exam Solution (AI Solver)</h2>
+              <h2 class="text-xl font-extrabold">📷 Photo to Solution</h2>
               <p class="text-xs text-slate-500">Upload or capture a clear photo of any Civil Engineering numerical problem to get a full step-by-step exam answer sheet.</p>
             </div>
             <span class="px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">Powered by Gemini Vision</span>
@@ -2774,7 +2787,7 @@ Output includes:
           <div class="card rounded-2xl p-5 mt-5 border border-indigo-200/70 dark:border-indigo-900/50 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-base font-extrabold text-slate-900 dark:text-white">AI Viva &amp; MCQ Practice Mode</h3>
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Viva &amp; MCQ Practice Mode</h3>
                 <p class="text-xs text-slate-500">Generate 5 university oral viva Q&amp;As or 10 GATE/semester MCQs powered by Gemini.</p>
               </div>
               <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">Exam Prep</span>
@@ -2807,7 +2820,7 @@ Output includes:
           </div>
 </main>
 
-        <main id="panel-profile" class="hidden dash-panel p-5 max-w-5xl mx-auto space-y-5">
+        <main id="panel-profile" class="hidden dash-panel p-3 sm:p-5 w-full max-w-full overflow-x-hidden max-w-5xl mx-auto space-y-5">
           <!-- Profile Header Banner -->
           <div class="rounded-2xl overflow-hidden shadow-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
             <div class="bg-gradient-to-r from-[#0b3d6e] via-[#0e5a9c] to-[#0284c7] px-6 py-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -2899,7 +2912,7 @@ Output includes:
                 <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Quick Workspace Shortcuts</h3>
                 <div class="grid grid-cols-2 gap-2">
                   <button type="button" onclick="switchPanel('analyzer')" class="px-3 py-2 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800/60 text-xs font-semibold hover:bg-sky-100 transition text-left">Beam SFD/BMD</button>
-                  <button type="button" onclick="switchPanel('aisolver')" class="px-3 py-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 text-xs font-semibold hover:bg-indigo-100 transition text-left">AI Photo Solver</button>
+                  <button type="button" onclick="switchPanel('aisolver')" class="px-3 py-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 text-xs font-semibold hover:bg-indigo-100 transition text-left">Photo to Solution</button>
                   <button type="button" onclick="switchPanel('concrete')" class="px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 text-xs font-semibold hover:bg-emerald-100 transition text-left">Concrete Mix</button>
                   <button type="button" onclick="document.getElementById('feedback-open-btn')?.click()" class="px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60 text-xs font-semibold hover:bg-amber-100 transition text-left">Report / Request</button>
                 </div>
@@ -2921,22 +2934,22 @@ Output includes:
   <script src="/static/app.js?v=15" defer></script>
 
   <!-- ================= UNIVERSAL STEP-BY-STEP CALCULATION SHEET MODAL ================= -->
-  <div id="calc-sheet-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="no-print flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
-        <div>
+  <div id="calc-sheet-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 w-full max-w-3xl max-h-[92vh] sm:max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+        <div class="min-w-0">
           <div class="text-[10px] font-mono uppercase tracking-wider text-sky-600 dark:text-sky-400 font-bold">Submission-Ready Report</div>
-          <h3 id="calc-sheet-title" class="font-extrabold text-sm text-slate-900 dark:text-white">Step-by-Step Calculation Sheet</h3>
+          <h3 id="calc-sheet-title" class="font-extrabold text-sm text-slate-900 dark:text-white truncate">Step-by-Step Calculation Sheet</h3>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="calc-sheet-hinglish" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 hover:bg-amber-200 text-xs font-bold" title="Explain headings & concepts in simple Hinglish">Simple Hinglish</button>
-          <button id="calc-sheet-xls" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 hover:bg-emerald-200 text-xs font-bold" title="Download formatted Excel file">Excel</button>
-          <button id="calc-sheet-copy" type="button" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold">Copy Text</button>
-          <button id="calc-sheet-print" type="button" class="px-3 py-1.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold">Print / PDF</button>
-          <button id="calc-sheet-close" type="button" onclick="var m=document.getElementById('calc-sheet-modal');if(m)m.classList.add('hidden');" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer" aria-label="Close">✕</button>
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button id="calc-sheet-hinglish" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 hover:bg-amber-200 text-xs font-bold whitespace-nowrap" title="Explain headings & concepts in simple Hinglish">Simple Hinglish</button>
+          <button id="calc-sheet-xls" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 hover:bg-emerald-200 text-xs font-bold whitespace-nowrap" title="Download formatted Excel file">Excel</button>
+          <button id="calc-sheet-copy" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold whitespace-nowrap">Copy Text</button>
+          <button id="calc-sheet-print" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold whitespace-nowrap">Print / PDF</button>
+          <button id="calc-sheet-close" type="button" onclick="var m=document.getElementById('calc-sheet-modal');if(m)m.classList.add('hidden');" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer ml-auto sm:ml-0" aria-label="Close">✕</button>
         </div>
       </div>
-      <div id="calc-sheet-body" class="p-6 overflow-y-auto space-y-5 text-xs text-slate-800 dark:text-slate-100 leading-relaxed"></div>
+      <div id="calc-sheet-body" class="p-4 sm:p-6 overflow-y-auto space-y-5 text-xs text-slate-800 dark:text-slate-100 leading-relaxed"></div>
     </div>
   </div>
 
