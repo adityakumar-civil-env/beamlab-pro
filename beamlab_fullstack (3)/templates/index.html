@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth overflow-x-hidden">
 <head>
-  <meta name="google-site-verification" content="uZLlURPoljUSW6_FdwBZeylAMAO1OSn8hIU9D2HnQxw" />
+  <!-- Keep your Google Search Console <meta name="google-site-verification" ... /> tag here when updating index.html -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#111827" />
@@ -34,7 +34,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>tailwind.config = { darkMode: 'class' };</script>
-  <link rel="stylesheet" href="/static/style.css?v=36" />
+  <link rel="stylesheet" href="/static/style.css?v=37" />
   {% if seo_jsonld %}
   <script type="application/ld+json">{{ seo_jsonld | safe }}</script>
   {% endif %}
@@ -86,7 +86,7 @@
         <a href="#top" class="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center font-extrabold text-xs sm:text-sm shadow-sm">BL</div>
           <div class="leading-tight">
-            <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white whitespace-nowrap">BeamLab <span class="text-sky-600">Pro</span></span>
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white whitespace-nowrap">BeamLab <span class="text-slate-500 font-semibold">Pro</span></span>
             <div class="hidden sm:block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Civil &amp; Structural Suite</div>
           </div>
         </a>
@@ -117,7 +117,7 @@
 
     <!-- Hero Banner (Full-Width Blueprint Style) -->
     <section id="top" class="hero-blueprint relative overflow-hidden text-slate-900 border-b border-slate-200">
-      <div class="hero-blueprint-grid absolute inset-0 pointer-events-none"></div>
+      
       <div class="relative max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-14 lg:pt-20 lg:pb-16">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div class="lg:col-span-7">
@@ -128,7 +128,7 @@
             <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-slate-900">
               Structural Beam, RCC &amp; Civil Engineering Workbench
             </h1>
-            <p class="mt-5 text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
+            <p class="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed">
               Analyze beams with live <strong class="text-slate-900">SFD, BMD &amp; deflection</strong> curves, design slabs, columns, footings &amp; steel connections per Indian Standards, solve Geotech, Surveying, Hydraulics, Highway (IRC:73) &amp; Environmental problems with step-by-step checks and clear assumptions — all in one fast workspace.
             </p>
             <div class="mt-8 flex flex-wrap gap-3">
@@ -138,15 +138,15 @@
               <button id="hero-demo-btn" type="button" class="px-6 py-3.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 font-semibold text-sm transition">
                 Instant Demo Login
               </button>
-              <a href="#modules" class="px-5 py-3.5 rounded-lg border border-sky-300/30 text-slate-600 hover:bg-slate-100 font-semibold text-sm transition">
-                Explore All 27 Tools ↓
+              <a href="#modules" class="px-5 py-3.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100 font-semibold text-sm transition">
+                Explore All 31 Tools ↓
               </a>
             </div>
           </div>
 
           <!-- Crisp Inline SVG Structural Schematic -->
           <div class="lg:col-span-5">
-            <div class="rounded-2xl bg-slate-50 border border-sky-300/20 p-5 shadow-2xl backdrop-blur">
+            <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
               <div class="flex items-center justify-between text-[11px] font-mono text-slate-600/80 mb-3">
                 <span>LIVE PREVIEW • SS BEAM 6.0m</span>
                 <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-700 border border-emerald-400/30">IS 456 SAFE</span>
@@ -207,11 +207,11 @@
         <!-- Stat Strip -->
         <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 border-t border-slate-200 pt-8">
           <div class="rounded-xl bg-white/5 border border-slate-200 px-4 py-3">
-            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">27</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">31</div>
             <div class="text-xs text-slate-600/85 mt-0.5">Engineering &amp; AI Tools</div>
           </div>
           <div class="rounded-xl bg-white/5 border border-slate-200 px-4 py-3">
-            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">25</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">29</div>
             <div class="text-xs text-slate-600/85 mt-0.5">Dedicated Direct Routes</div>
           </div>
           <div class="rounded-xl bg-white/5 border border-slate-200 px-4 py-3">
@@ -883,7 +883,7 @@
         <button id="back-to-landing-btn" type="button" class="text-xs font-semibold text-sky-600 hover:underline mb-6 inline-block">← Back to home</button>
         <div class="flex items-center gap-2.5 mb-5">
           <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-extrabold text-sm">BL</div>
-          <span class="font-extrabold text-xl tracking-tight">BeamLab <span class="text-sky-600">Pro</span></span>
+          <span class="font-extrabold text-xl tracking-tight">BeamLab <span class="text-slate-500 font-semibold">Pro</span></span>
         </div>
 
         <h2 id="auth-heading" class="text-2xl font-bold">Sign Up</h2>
@@ -969,7 +969,7 @@
         <div class="flex items-center gap-2 min-w-0">
           <button id="mobile-menu-btn" type="button" class="lg:hidden shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold shadow-sm" aria-label="Open Tools Menu">☰ Tools</button>
           <div class="w-7 h-7 rounded-md bg-[#0b4f9c] text-white flex items-center justify-center font-extrabold text-xs shrink-0">BL</div>
-          <span class="font-extrabold text-sm sm:text-base truncate">BeamLab <span class="text-sky-600">Pro</span></span>
+          <span class="font-extrabold text-sm sm:text-base truncate">BeamLab <span class="text-slate-500 font-semibold">Pro</span></span>
           <span class="hidden xl:inline-block text-[11px] font-medium text-slate-400 border-l border-slate-200 dark:border-slate-700 pl-2.5">IS 456:2000 Workbench</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
@@ -3382,7 +3382,7 @@ Output includes:
               <p id="dsm-preset-desc" class="text-xs text-slate-500 mt-0.5">Choose a structural preset or edit the JSON node/member model to solve exact nodal displacements, reactions, and forces.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <select id="dsm-preset" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800">
+              <select id="dsm-preset" class="w-full sm:w-auto max-w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800">
                 <option value="portal_fixed">Fixed Portal Frame (6m × 4m)</option>
                 <option value="portal_pinned">Pinned Portal Frame (6m × 4m)</option>
                 <option value="cont_beam">2-Span Continuous Beam (5m + 4m)</option>
@@ -3397,8 +3397,13 @@ Output includes:
             </div>
           </div>
 
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-200 mb-2.5">Design Inputs (values change karo — result live update hoga)</div>
+            <div id="dsm-user-inputs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+          </div>
+
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-4 overflow-x-auto">
-            <svg id="dsm-svg" viewBox="0 0 720 320" class="w-full h-auto min-w-[520px] rounded-lg border border-slate-200"></svg>
+            <svg id="dsm-svg" viewBox="0 0 720 320" class="w-full h-auto min-w-[300px] rounded-lg border border-slate-200"></svg>
           </div>
 
           <div id="dsm-results" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5"></div>
@@ -3407,6 +3412,7 @@ Output includes:
             <summary class="text-xs font-bold text-slate-800 cursor-pointer">Advanced: Edit Nodes, Members &amp; Loads (JSON Model)</summary>
             <p class="text-[11px] text-slate-500 mt-1 mb-2">Units: Coordinates in <code>m</code>, <code>E</code> in <code>kN/m²</code> (M25 ≈ <code>25e6</code>, Steel ≈ <code>200e6</code>), <code>A</code> in <code>m²</code>, <code>I</code> in <code>m⁴</code>, loads <code>fx, fy</code> in <code>kN</code>, member UDL <code>w</code> in <code>kN/m</code> (downward negative).</p>
             <textarea id="dsm-json-input" rows="12" class="w-full font-mono text-[11px] p-3 rounded-lg border border-slate-300 bg-slate-50 text-slate-900 focus:outline-none focus:border-slate-600"></textarea>
+            <div class="mt-2 flex justify-end"><button id="dsm-solve-json-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Solve Custom JSON</button></div>
           </details>
         </main>
 
@@ -3426,7 +3432,8 @@ Output includes:
           </div>
 
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 overflow-x-auto">
-            <svg id="dxf-preview-svg" viewBox="0 0 680 260" class="w-full h-auto min-w-[480px] border border-slate-200 rounded-lg"></svg>
+            <div id="dxf-user-inputs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-4 pb-4 border-b border-slate-200"></div>
+            <svg id="dxf-preview-svg" viewBox="0 0 680 260" class="w-full h-auto min-w-[300px] border border-slate-200 rounded-lg"></svg>
             <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-200">
               <div class="text-[11px] text-slate-500">Opens directly in AutoCAD, LibreCAD, DraftSight &amp; QCAD with separated layers (<code>CONCRETE</code>, <code>REBAR_MAIN</code>, <code>STIRRUPS</code>, <code>DIMENSIONS</code>, <code>TEXT</code>).</div>
               <div class="flex gap-2">
@@ -3469,7 +3476,9 @@ Output includes:
               </select>
             </div>
 
-            <div id="lr-exp-preview" class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs"></div>
+            <div id="lr-obs-editor" class="mt-4"></div>
+            <div class="mt-3"><label class="block text-xs font-semibold text-slate-700 mb-1">Result / Conclusion (PDF me print hoga)</label><input id="lr-result" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-900" /></div>
+             class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs"></div>
 
             <div class="mt-4 flex justify-end">
               <button id="lr-generate-btn" type="button" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Generate Lab Report PDF →</button>
@@ -3486,7 +3495,7 @@ Output includes:
               <p class="text-xs text-slate-500 mt-0.5">Select a previous-year numerical and click <strong>Load into Tool →</strong> to auto-fill values and view the step-by-step solution.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <select id="pyq-uni-filter" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800">
+              <select id="pyq-uni-filter" class="w-full sm:w-auto max-w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800">
                 <option value="All">All Universities</option>
                 <option value="MAKAUT">MAKAUT</option>
                 <option value="AKTU">AKTU</option>
@@ -3495,7 +3504,7 @@ Output includes:
                 <option value="SPPU">SPPU</option>
                 <option value="Anna University">Anna University</option>
               </select>
-              <select id="pyq-sub-filter" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800">
+              <select id="pyq-sub-filter" class="w-full sm:w-auto max-w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800">
                 <option value="All">All Subjects</option>
                 <option value="RCC Design">RCC Design</option>
                 <option value="Structural Analysis">Structural Analysis</option>
@@ -3519,8 +3528,8 @@ Output includes:
     </div>
   </div>
 
-  <script src="/static/app.js?v=36" defer></script>
-  <script src="/static/v36-features.js?v=36" defer></script>
+  <script src="/static/app.js?v=37" defer></script>
+  <script src="/static/v36-features.js?v=37" defer></script>
 
   <!-- ================= UNIVERSAL STEP-BY-STEP CALCULATION SHEET MODAL ================= -->
   <div id="calc-sheet-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
