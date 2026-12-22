@@ -778,6 +778,10 @@ SEO_TOOLS = {
     "highway-studio": ("highway", "Highway Design Calculator (IRC:73 SSD/OSD/Superelevation) | BeamLab Pro", "Compute Stopping Sight Distance, Overtaking Sight Distance, superelevation e, and extra widening on horizontal curves per IRC:73."),
     "environmental-lab": ("environmental", "Environmental Engineering Lab (Population, BOD & Water Demand) | BeamLab Pro", "Forecast population (Arithmetic, Geometric, Incremental), calculate BOD5/ultimate BOD, and estimate daily water & tank demand."),
     "ai-photo-solver": ("aisolver", "AI Photo to Exam Solution (Civil Engg) | BeamLab Pro", "Upload a photo of any Civil Engineering numerical problem to get a complete step-by-step exam-ready solution referencing IS/IRC codes."),
+    "frame-truss-solver": ("dsm", "2D Portal Frame & Truss Solver (Direct Stiffness Method) | BeamLab Pro", "Solve multi-span continuous beams, 2D portal frames, and Pratt/Warren/King-Post trusses using the real Direct Stiffness Method with deformed shape & equilibrium check."),
+    "autocad-dxf-detailing": ("dxf", "AutoCAD .DXF Reinforcement Detailing Export (Beam, Column, Footing) | BeamLab Pro", "1-click layered AutoCAD R12 .dxf detailing drawings for RCC Beams, Columns, and Footings with main bars, stirrups, cover & dimensions."),
+    "lab-report-pdf-generator": ("labreport", "Civil Engineering Lab Report PDF Generator (IS Codes) | BeamLab Pro", "Generate submission-ready college lab record PDFs with student details, observation table, graph, formulas, result and 3 Viva Q&As."),
+    "is-code-pyq-bank": ("pyq", "University PYQ Bank & IS Code Reference (MAKAUT, AKTU, VTU) | BeamLab Pro", "Practice university-wise Civil Engineering previous-year numericals with 1-click Load into Tool auto-fill and step-by-step solutions."),
 }
 
 
