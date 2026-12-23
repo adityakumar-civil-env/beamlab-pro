@@ -27,16 +27,15 @@ services:
         sync: false
       - key: SENDGRID_API_KEY
         sync: false
-
-databases:
-  - name: beamlab-db
-    databaseName: beamlab
-    user: beamlab_user
-    plan: free
-
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
       - key: PUBLIC_BASE_URL
         value: https://beamlab-pro.onrender.com
+
+databases:
+  - name: beamlab-db
+    databaseName: beamlab
+    user: beamlab_user
+    plan: free

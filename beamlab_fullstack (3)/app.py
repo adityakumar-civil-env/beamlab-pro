@@ -496,7 +496,7 @@ def server_beam_analysis(data):
     for p in data.get("pointLoads", []):
         mag = float(p["magnitude"])
         pos = float(p["position"])
-        if mag < 0 or pos < 0 or pos > span:
+        if not (math.isfinite(mag) and math.isfinite(pos)) or mag < 0 or pos < 0 or pos > span:
             raise ValueError("Point load magnitude must be >= 0 and position within [0, span].")
         point_loads.append({"magnitude": mag, "position": pos})
 
@@ -505,7 +505,7 @@ def server_beam_analysis(data):
         inten = float(u["intensity"])
         s = float(u["start"])
         e = float(u["end"])
-        if inten < 0 or s < 0 or e > span or e < s:
+        if not (math.isfinite(inten) and math.isfinite(s) and math.isfinite(e)) or inten < 0 or s < 0 or e > span or e < s:
             raise ValueError("UDL intensity must be >= 0 and 0 <= start <= end <= span.")
         udls.append({"intensity": inten, "start": s, "end": e})
 
@@ -516,6 +516,8 @@ def server_beam_analysis(data):
         w = float(uvl["w"])
         s = float(uvl.get("start", 0))
         e = float(uvl.get("end", span))
+        if not all(math.isfinite(v) for v in (w, s, e)):
+            raise ValueError("UVL values must be finite numbers.")
         if w < 0 or s < 0 or e > span or e <= s:
             raise ValueError("UVL intensity must be >= 0 and 0 <= start < end <= span.")
         uvl = {"w": w, "start": s, "end": e}
@@ -1285,7 +1287,7 @@ def register():
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
 
-    if not name or "@" not in email or len(password) < 8:
+    if not name or not re.match(r"^[^\s@<>\x27\x22\\]+@[^\s@<>\x27\x22\\]+\.[^\s@<>\x27\x22\\]+$", email) or len(password) < 8:
         return jsonify({"error": "Name, valid email, and password (min 8 chars) are required."}), 400
 
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -1335,7 +1337,6 @@ def login():
     if admin_email and row["email"].lower() == admin_email and row.get("role") != "admin":
         with get_db() as db:
             db.execute("UPDATE users SET role = 'admin' WHERE id = ?", (row["id"],))
-            db.commit()
         row["role"] = "admin"
     session["user_id"] = row["id"]
     session["token_version"] = row.get("token_version", 1)
