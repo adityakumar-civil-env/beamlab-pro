@@ -18,9 +18,12 @@ Run locally in VS Code:
 """
 
 import hashlib
+import hmac
+import html
 import json
 import math
 import os
+import re
 import secrets
 import shutil
 import smtplib
@@ -478,8 +481,12 @@ def server_beam_analysis(data):
         raise ValueError("fy must be between 250 MPa and 600 MPa.")
     if bar_dia < 8 or bar_dia > 40:
         raise ValueError("barDia must be between 8 mm and 40 mm.")
+    if not all(math.isfinite(v) for v in (span, width_mm, depth_mm, fck, fy, bar_dia, cover_mm, stirrup_dia)):
+        raise ValueError("All numeric beam inputs must be finite numbers.")
     if cover_mm < 15 or cover_mm > 75:
         raise ValueError("coverMm must be between 15 mm and 75 mm.")
+    if stirrup_dia < 6 or stirrup_dia > 16:
+        raise ValueError("stirrupDia must be between 6 mm and 16 mm.")
 
     eff_depth = depth_mm - cover_mm - stirrup_dia - (bar_dia / 2.0)
     if eff_depth < 80:
@@ -503,6 +510,8 @@ def server_beam_analysis(data):
         udls.append({"intensity": inten, "start": s, "end": e})
 
     uvl = data.get("uvl")
+    if uvl is not None and not isinstance(uvl, dict):
+        raise ValueError("uvl must be a JSON object.")
     if uvl and float(uvl.get("w", 0)) != 0:
         w = float(uvl["w"])
         s = float(uvl.get("start", 0))
@@ -678,7 +687,7 @@ def server_beam_analysis(data):
     # IS 456:2000 Cl. 23.2.1 Deflection Check (L/d) + elastic L/250
     basic_ld = 7.0 if beam_type == "cantilever" else (26.0 if beam_type == "fixed" else 20.0)
     fs = 0.58 * fy
-    denom = 0.225 + 0.00322 * fs - 0.625 * math.log10(max(0.1, pt))
+    denom = 0.225 + 0.00322 * fs + 0.625 * math.log10(max(0.1, pt))
     mf = max(0.8, min(2.0, 1.0 / max(0.25, denom)))
     actual_ld = (span * 1000.0) / eff_depth
     allow_ld = basic_ld * mf
@@ -1322,6 +1331,12 @@ def login():
         return jsonify({"error": "Invalid email or password."}), 401
 
     session.permanent = True
+    admin_email = (os.environ.get("ADMIN_EMAIL") or "").strip().lower()
+    if admin_email and row["email"].lower() == admin_email and row.get("role") != "admin":
+        with get_db() as db:
+            db.execute("UPDATE users SET role = 'admin' WHERE id = ?", (row["id"],))
+            db.commit()
+        row["role"] = "admin"
     session["user_id"] = row["id"]
     session["token_version"] = row.get("token_version", 1)
     record_login(row["id"], row["email"], "local")
@@ -1413,7 +1428,7 @@ GENERIC_OTP_MSG = "If an account exists with that email, a 6-digit OTP has been 
 def request_otp():
     data = request.get_json(silent=True) or {}
     email = (data.get("email") or "").strip().lower()
-    if "@" not in email:
+    if not re.match(r"^[^\s@<>\x27\x22\\]+@[^\s@<>\x27\x22\\]+\.[^\s@<>\x27\x22\\]+$", email):
         return jsonify({"error": "Valid email is required."}), 400
 
     with get_db() as db:
@@ -1468,7 +1483,7 @@ def verify_otp_reset():
         if row["attempts"] >= 5:
             db.execute("UPDATE password_reset_otps SET used = 1 WHERE id = ?", (row["id"],))
             return jsonify({"error": "Too many wrong attempts. Request a new OTP."}), 429
-        if hash_otp(otp_code) != row["otp_hash"]:
+        if not hmac.compare_digest(hash_otp(otp_code), str(row["otp_hash"])):
             db.execute("UPDATE password_reset_otps SET attempts = attempts + 1 WHERE id = ?", (row["id"],))
             return jsonify({"error": "Incorrect OTP code."}), 400
 
@@ -1841,8 +1856,8 @@ def admin_dashboard_page():
             code{{background:#0f172a;padding:2px 6px;border-radius:6px;color:#38bdf8}}
             a{{display:inline-block;margin-top:16px;padding:10px 20px;border-radius:10px;background:#0284c7;color:#fff;text-decoration:none;font-weight:700;font-size:14px}}</style></head>
             <body><div class="card"><h1 style="margin:0 0 8px;color:#f59e0b;font-size:22px">Admin Access Restricted</h1>
-            <p style="font-size:14px;color:#94a3b8;line-height:1.6">Signed in as <b>{user.get('email','')}</b> (role: <code>{user.get('role','')}</code>).<br><br>
-            Set <code>ADMIN_EMAIL={user.get('email','')}</code> in Render Environment Variables and redeploy—then refresh <b>/admin</b>.</p>
+            <p style="font-size:14px;color:#94a3b8;line-height:1.6">Signed in as <b>{html.escape(str(user.get('email','')))}</b> (role: <code>{html.escape(str(user.get('role','')))}</code>).<br><br>
+            Set <code>ADMIN_EMAIL={html.escape(str(user.get('email','')))}</code> in Render Environment Variables and redeploy—then refresh <b>/admin</b>.</p>
             <a href="/">Back to Workbench</a></div></body></html>""",
             403,
         )
@@ -1965,9 +1980,8 @@ _DEMO_AI_COUNTS = defaultdict(int)
 def ai_solve_photo():
     _u = current_user()
     _is_demo_or_guest = (not _u) or ((_u.get("email") or "").strip().lower() == "demo@beamlab.edu")
-    _client_ip = request.remote_addr or "local"
     if _is_demo_or_guest:
-        _used = max(_DEMO_AI_COUNTS[_client_ip], int(session.get("demo_ai_used", 0) or 0))
+        _used = int(session.get("demo_ai_used", 0) or 0)
         if _used >= 2:
             return jsonify({
                 "error": "Free preview limit (2 problems) reached. Please sign up or log in with your email or Google to continue using Photo to Solution.",
@@ -2024,6 +2038,8 @@ def ai_solve_photo():
         if mime == "image/jpg":
             mime = "image/jpeg"
         raw = file.read()
+        if not raw:
+            return jsonify({"error": "Uploaded image file is empty. Please choose a valid photo."}), 400
         if len(raw) > 5 * 1024 * 1024:
             return jsonify({"error": "Image must be under 5 MB."}), 400
         parts.append({
