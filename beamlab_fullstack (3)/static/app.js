@@ -1,3 +1,5 @@
+function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+window.escHtml = escHtml;
 (function () {
       const USERS_KEY = 'beamlab_users_v3', SESSION_KEY = 'beamlab_session_v3', HIST_PREFIX = 'beamlab_hist_v3_', THEME_KEY = 'beamlab_theme_v3';
       let memUsers = {}, memHist = {}, currentUser = null, lastResults = null, charts = { sfd: null, bmd: null, def: null };
@@ -128,13 +130,13 @@
             });
             const data = await resp.json().catch(() => ({}));
             if (!resp.ok) {
-              toast(data.error || 'Could not subscribe right now.', 'error');
+              showToast(data.error || 'Could not subscribe right now.', 'error');
               return;
             }
-            toast(data.message || 'Thanks! You are subscribed for updates.');
+            showToast(data.message || 'Thanks! You are subscribed for updates.');
             landNewsForm.reset();
           } catch (err) {
-            toast('Saved locally (connect backend to store online).');
+            showToast('Saved locally (connect backend to store online).');
             landNewsForm.reset();
           }
         });
@@ -200,8 +202,8 @@
         if (!isGuest) syncHistoryFromBackend();
         renderLoadInputs(); runAnalysis(); calcSlab(); calcTwoWaySlab(); calcStaircase(); calcFooting(); calcColumn(); renderBBS(); calcBrickwork(); calcFinishing(); calcExcavation(); calcSeismic(); calcAdvanced(); calcConcreteMix(); populateUnits();
         updateSidebarLocks();
-        const _initTarget = (window.INITIAL_TOOL && document.getElementById('panel-' + window.INITIAL_TOOL)) ? window.INITIAL_TOOL : 'analyzer';
-        switchPanel(_initTarget);
+        const _rawInit = window.INITIAL_TOOL === 'twowayslab' ? 'slab' : window.INITIAL_TOOL; const _initTarget = (_rawInit && document.getElementById('panel-' + _rawInit)) ? _rawInit : 'analyzer';
+        switchPanel(_initTarget); if (window.INITIAL_TOOL === 'twowayslab') { setSlabSubtab('two'); }
       }
       document.getElementById('logout-btn').addEventListener('click', async () => {
         if (currentUser && currentUser.isGuest) {
@@ -326,7 +328,7 @@ function switchPanel(name) {
         if (_targetPanel && isLimitedUser() && !FREE_PREVIEW_TOOLS.has(name)) {
           document.querySelectorAll('.sidebar-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-nav') === name));
           showToolLockOverlay(_targetPanel, name);
-          if (window.innerWidth < 1024 && typeof closeMobileSidebar === 'function') closeMobileSidebar();
+          if (window.innerWidth < 1024 && typeof setMobileDrawer === 'function') setMobileDrawer(false);
           return;
         }
         hideToolLockOverlay();
@@ -509,7 +511,7 @@ function switchPanel(name) {
         // IS 456:2000 Cl. 23.2.1 Span/Depth (l/d) Deflection Check (alongside elastic L/250)
         const astProvMm2 = barCount * (Math.PI * barDia * barDia / 4);
         const fsBeam = 0.58 * fy * (astMm2 / Math.max(1, astProvMm2));
-        const basicLD = beamType === 'cant' ? 7 : 20;
+        const basicLD = beamType === 'cantilever' ? 7 : (beamType === 'fixed' ? 26 : 20);
         const mfBeam = Math.max(0.8, Math.min(2.0, 1 / Math.max(0.25, 0.225 + 0.00322 * fsBeam + 0.625 * Math.log10(Math.max(0.1, pt)))));
         const actualLD = (span * 1000) / dEff;
         const allowLD = basicLD * mfBeam;
@@ -555,7 +557,7 @@ function switchPanel(name) {
       }
 
       function runAnalysis() {
-        const r = computeAnalysis(); lastResults = r;
+        const r = computeAnalysis(); lastResults = r; window.lastResults = r;
         document.getElementById('beam-spec-label').textContent = `${({ss:'Simply Supported',cantilever:'Cantilever',fixed:'Fixed-Fixed',propped:'Propped Cantilever'})[r.beamType] || 'Beam'} • ${r.widthMm}×${r.depthMm} mm • M${r.fck}/Fe${r.fy}`;
         document.getElementById('kpi-ra').textContent = `${r.ra.toFixed(2)} kN`;
         document.getElementById('kpi-rb-label').textContent = r.beamType === 'ss' ? 'Reaction Rb' : 'Moment Ma';
@@ -602,7 +604,7 @@ function switchPanel(name) {
               barDia: parseFloat(document.getElementById('beam-bar-dia').value) || 16,
               pointLoads: pointLoads.map((p) => ({ magnitude: p.magnitude, position: p.position })),
               udls: udls.map((u) => ({ intensity: u.intensity, start: u.start, end: u.end })),
-              uvl: (typeof uvl !== 'undefined' && uvl && uvl.w > 0) ? uvl : null
+              uvl: (document.getElementById('uvl-enable')?.checked && parseFloat(document.getElementById('uvl-w')?.value) > 0) ? { enabled: true, w: parseFloat(document.getElementById('uvl-w').value) || 0, start: parseFloat(document.getElementById('uvl-start')?.value) || 0, end: parseFloat(document.getElementById('uvl-end')?.value) || 0 } : null
             };
             const res = await fetch('/api/history', {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -843,7 +845,7 @@ function switchPanel(name) {
           const tr = document.createElement('tr'); tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/50';
           const bLabel = i.beamType === 'ss' ? 'SS' : i.beamType === 'fixed' ? 'Fixed' : i.beamType === 'propped' ? 'Propped' : 'Cantilever';
           const shareBtn = apiMode ? `<button type="button" data-sh="${i.id}" data-shared="${i.isShared ? '1' : '0'}" class="text-xs font-semibold ${i.isShared ? 'text-emerald-600' : 'text-slate-500'} hover:underline">${i.isShared ? 'Shared ✓' : 'Share'}</button>` : '';
-          tr.innerHTML = `<td class="py-2.5 px-2"><div class="font-semibold">${i.title}</div><div class="text-[11px] text-slate-400">${i.savedAt}</div></td><td class="py-2.5 px-2 text-xs text-slate-500">${bLabel} • ${i.span}m • ${i.widthMm}×${i.depthMm}</td><td class="py-2.5 px-2 text-right font-mono text-xs">${Number(i.maxSf).toFixed(1)} kN</td><td class="py-2.5 px-2 text-right font-mono text-xs">${Number(i.maxBm).toFixed(1)} kNm</td><td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${i.status==='PASS'?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-800'}">${i.status}</span></td><td class="py-2.5 px-2 text-right whitespace-nowrap space-x-2">${shareBtn}<button type="button" data-ld="${i.id}" class="text-xs font-semibold text-sky-600 hover:underline">Load</button><button type="button" data-dl="${i.id}" class="text-xs font-semibold text-rose-600 hover:underline">Delete</button></td>`;
+          tr.innerHTML = `<td class="py-2.5 px-2"><div class="font-semibold">${escHtml(i.title)}</div><div class="text-[11px] text-slate-400">${i.savedAt}</div></td><td class="py-2.5 px-2 text-xs text-slate-500">${bLabel} • ${i.span}m • ${i.widthMm}×${i.depthMm}</td><td class="py-2.5 px-2 text-right font-mono text-xs">${Number(i.maxSf).toFixed(1)} kN</td><td class="py-2.5 px-2 text-right font-mono text-xs">${Number(i.maxBm).toFixed(1)} kNm</td><td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${i.status==='PASS'?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-800'}">${i.status}</span></td><td class="py-2.5 px-2 text-right whitespace-nowrap space-x-2">${shareBtn}<button type="button" data-ld="${i.id}" class="text-xs font-semibold text-sky-600 hover:underline">Load</button><button type="button" data-dl="${i.id}" class="text-xs font-semibold text-rose-600 hover:underline">Delete</button></td>`;
           tbody.appendChild(tr);
         });
         tbody.querySelectorAll('[data-ld]').forEach((b) => b.addEventListener('click', () => {
@@ -1004,7 +1006,7 @@ function switchPanel(name) {
           st.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold mt-2 bg-rose-100 text-rose-800';
         }
       }
-      ['col-pu','col-b','col-d','col-fck','col-fy','col-dia'].forEach((id) => document.getElementById(id).addEventListener('input', calcColumn));
+      ['col-shape','col-len','col-pu','col-b','col-d','col-fck','col-fy','col-dia'].forEach((id) => document.getElementById(id).addEventListener('input', calcColumn));
 
       // BBS / Steel Weight Calculator
       let bbsRows = [
@@ -1044,7 +1046,7 @@ function switchPanel(name) {
         bbsRows.forEach((r) => {
           const tr = document.createElement('tr');
           tr.innerHTML = `
-            <td class="py-2 px-2"><input type="text" value="${r.mark}" data-id="${r.id}" data-f="mark" class="bbs-inp w-36 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></td>
+            <td class="py-2 px-2"><input type="text" value="${escHtml(r.mark)}" data-id="${r.id}" data-f="mark" class="bbs-inp w-36 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></td>
             <td class="py-2 px-2"><select data-id="${r.id}" data-f="dia" class="bbs-inp rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs">${[8,10,12,16,20,25,32].map(d => `<option value="${d}" ${r.dia==d?'selected':''}>${d} mm</option>`).join('')}</select></td>
             <td class="py-2 px-2"><input type="number" step="0.1" min="0" value="${r.len}" data-id="${r.id}" data-f="len" class="bbs-inp w-20 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></td>
             <td class="py-2 px-2"><input type="number" step="1" min="1" value="${r.nos}" data-id="${r.id}" data-f="nos" class="bbs-inp w-16 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs" /></td>
@@ -1465,7 +1467,7 @@ function switchPanel(name) {
       // Export Combined BOQ CSV
       document.getElementById('export-boq-btn').addEventListener('click', () => {
         if (!currentUser) return;
-        const hist = getHistory(currentUser.email);
+        const hist = (apiMode && Array.isArray(cachedHistory) && cachedHistory.length) ? cachedHistory : getHistory(currentUser.email);
         const rows = [['Item','Beam_Type','Span_m','Size_mm','Max_SF_kN','Max_BM_kNm','Ast_mm2','Status']];
         hist.forEach((h) => rows.push([h.title, h.beamType, h.span, `${h.widthMm}x${h.depthMm}`, h.maxSf, h.maxBm, Math.round(h.astMm2||0), h.status]));
         const a = document.createElement('a');
@@ -1728,7 +1730,7 @@ function switchPanel(name) {
             const sd = await sr.json();
             const el = document.getElementById('shared-team-list');
             el.innerHTML = sd.items.length
-              ? sd.items.map((it) => `<div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800"><div><strong class="text-slate-900 dark:text-slate-100">${it.title}</strong> · ${it.beamType.toUpperCase()} ${it.span}m · <span class="text-sky-600">${it.ownerName || 'Teammate'}</span></div><span class="font-bold ${it.status === 'PASS' ? 'text-emerald-600' : 'text-rose-600'}">${it.status}</span></div>`).join('')
+              ? sd.items.map((it) => `<div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800"><div><strong class="text-slate-900 dark:text-slate-100">${escHtml(it.title)}</strong> · ${it.beamType.toUpperCase()} ${it.span}m · <span class="text-sky-600">${escHtml(it.ownerName || 'Teammate')}</span></div><span class="font-bold ${it.status === 'PASS' ? 'text-emerald-600' : 'text-rose-600'}">${it.status}</span></div>`).join('')
               : '<div class="text-slate-400">No shared designs yet. Share one from your Flask API.</div>';
           }
         } catch {}
@@ -1739,7 +1741,7 @@ function switchPanel(name) {
             const ud = await ur.json();
             el.innerHTML = ud.users.map((u) => `
               <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800">
-                <div><strong class="text-slate-900 dark:text-slate-100">${u.name}</strong> (${u.email})</div>
+                <div><strong class="text-slate-900 dark:text-slate-100">${escHtml(u.name)}</strong> (${escHtml(u.email)})</div>
                 <select data-role-uid="${u.id}" class="role-sel rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 text-xs">
                   <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option>
                   <option value="engineer" ${u.role === 'engineer' ? 'selected' : ''}>engineer</option>
@@ -2231,16 +2233,16 @@ function switchPanel(name) {
         const d0 = d + 2; // standard hole clearance
         const edgeDist = Math.max(1.5 * d0, parseFloat(document.getElementById('cn-e')?.value) || 1.7 * d0);
         const pitchVal = Math.max(2.5 * d, parseFloat(document.getElementById('cn-pitch')?.value) || 2.5 * d);
-        const kbFub = bg === 'hsfg' ? 800 : (parseFloat(bg) || 800);
-        const kb = Math.min(edgeDist / (3 * d0), pitchVal / (3 * d0) - 0.25, kbFub / 410, 1.0);
         const plateFy = parseFloat(document.getElementById('st-grade')?.value) || 250;
         const plateFu = { 250: 410, 300: 440, 350: 490, 410: 540 }[plateFy] || 410;
+        const kbFub = bg === 'hsfg' ? 800 : (parseFloat(bg) || 800);
+        const kb = Math.min(edgeDist / (3 * d0), pitchVal / (3 * d0) - 0.25, kbFub / plateFu, 1.0);
         const vb = (2.5 * Math.max(0.25, kb) * d * t * plateFu) / (1.25 * 1000);
         const bv = Math.min(vs, vb);
         const nBolt = Math.ceil(P / bv);
-        const plateCap = (150 * t * 250) / (1.1 * 1000);
+        const plateCap = (150 * t * plateFy) / (1.1 * 1000);
         const eff = Math.min(100, (nBolt * bv / plateCap) * 100);
-        const fwd = 410 / (Math.sqrt(3) * 1.25);
+        const fwd = plateFu / (Math.sqrt(3) * 1.25);
         const lw = (P * 1000) / (0.7 * ws * fwd);
         if (document.getElementById('cn-vs')) {
           document.getElementById('cn-vs').textContent = `${vs.toFixed(1)} kN`;
@@ -2584,7 +2586,7 @@ function switchPanel(name) {
         const gsat = Math.max(gam, +document.getElementById('gt-gsat').value || 20);
         const B = Math.max(0.2, +document.getElementById('gt-b').value || 2);
         const Df = Math.max(0, +document.getElementById('gt-df').value || 1.5);
-        const Dw = Math.max(0, +document.getElementById('gt-dw').value || 5);
+        const _dwRaw = parseFloat(document.getElementById('gt-dw').value); const Dw = Math.max(0, Number.isFinite(_dwRaw) ? _dwRaw : 5);
         const FOS = Math.max(1, +document.getElementById('gt-fos').value || 2.5);
         const gsub = Math.max(1, gsat - 9.81);
         if (mode === 'local') { c = (2/3) * c; phi = Math.atan((2/3) * Math.tan(phi * Math.PI / 180)) * 180 / Math.PI; }
@@ -2751,10 +2753,10 @@ function switchPanel(name) {
         });
         tbody.innerHTML = computed.map((r, i) => `
           <tr>
-            <td class="p-1.5 border border-slate-200 dark:border-slate-700"><input data-sv-i="${i}" data-sv-k="stn" value="${r.stn}" class="w-16 bg-transparent font-bold" /></td>
-            <td class="p-1.5 border border-slate-200 dark:border-slate-700"><input data-sv-i="${i}" data-sv-k="bs" value="${r.bs}" placeholder="—" class="w-16 bg-transparent font-mono" /></td>
-            <td class="p-1.5 border border-slate-200 dark:border-slate-700"><input data-sv-i="${i}" data-sv-k="is" value="${r.is}" placeholder="—" class="w-16 bg-transparent font-mono" /></td>
-            <td class="p-1.5 border border-slate-200 dark:border-slate-700"><input data-sv-i="${i}" data-sv-k="fs" value="${r.fs}" placeholder="—" class="w-16 bg-transparent font-mono" /></td>
+            <td class="p-1.5 border border-slate-200 dark:border-slate-700"><input data-sv-i="${i}" data-sv-k="stn" value="${escHtml(r.stn)}" class="w-16 bg-transparent font-bold" /></td>
+            <td class="p-1.5 border border-slate-200 dark:border-slate-700"><input data-sv-i="${i}" data-sv-k="bs" value="${escHtml(r.bs)}" placeholder="—" class="w-16 bg-transparent font-mono" /></td>
+            <td class="p-1.5 border border-slate-200 dark:border-slate-700"><input data-sv-i="${i}" data-sv-k="is" value="${escHtml(r.is)}" placeholder="—" class="w-16 bg-transparent font-mono" /></td>
+            <td class="p-1.5 border border-slate-200 dark:border-slate-700"><input data-sv-i="${i}" data-sv-k="fs" value="${escHtml(r.fs)}" placeholder="—" class="w-16 bg-transparent font-mono" /></td>
             <td class="p-1.5 border border-slate-200 dark:border-slate-700 font-mono text-sky-600 dark:text-sky-400">${r.hi}</td>
             <td class="p-1.5 border border-slate-200 dark:border-slate-700 font-mono text-emerald-600">${r.rise}</td>
             <td class="p-1.5 border border-slate-200 dark:border-slate-700 font-mono text-rose-500">${r.fall}</td>
@@ -3280,8 +3282,8 @@ function switchPanel(name) {
           if (panelId === 'estimation' && typeof calcEstimation === 'function') calcEstimation();
           if (panelId === 'rates' && typeof calcRateAnalysis === 'function') calcRateAnalysis();
           if (panelId === 'rccadv') {
-            if (typeof calcLSM === 'function') calcLSM();
-            if (typeof calcShear === 'function') calcShear();
+            if (typeof calcLSMBeam === 'function') calcLSMBeam();
+            if (typeof calcShearDesign === 'function') calcShearDesign();
             if (typeof calcWSM === 'function') calcWSM();
             if (typeof calcTBeam === 'function') calcTBeam();
             if (typeof calcLd === 'function') calcLd();
@@ -3290,7 +3292,7 @@ function switchPanel(name) {
           }
           if (panelId === 'steel') {
             if (typeof calcSteelConn === 'function') calcSteelConn();
-            if (typeof calcTension === 'function') calcTension();
+            if (typeof calcSteelTens === 'function') calcSteelTens();
           }
         } catch (e) {}
         const h2 = panel.querySelector('h2');
@@ -3347,8 +3349,8 @@ function switchPanel(name) {
       });
       document.getElementById('calc-sheet-copy')?.addEventListener('click', async () => {
         const txt = document.getElementById('calc-sheet-body')?.innerText || '';
-        try { await navigator.clipboard.writeText(txt); toast('Calculation sheet copied!'); }
-        catch { toast('Select text and press Ctrl+C to copy.', 'info'); }
+        try { await navigator.clipboard.writeText(txt); showToast('Calculation sheet copied!'); }
+        catch { showToast('Select text and press Ctrl+C to copy.', 'info'); }
       });
       document.getElementById('calc-sheet-print')?.addEventListener('click', () => {
         const content = document.getElementById('calc-sheet-body')?.innerHTML || '';
@@ -3469,8 +3471,8 @@ function switchPanel(name) {
         }
       });
       document.getElementById('ai-copy-btn')?.addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(aiOut?.textContent || ''); toast('Solution copied!'); }
-        catch { toast('Select text and press Ctrl+C.', 'info'); }
+        try { await navigator.clipboard.writeText(aiOut?.textContent || ''); showToast('Solution copied!'); }
+        catch { showToast('Select text and press Ctrl+C.', 'info'); }
       });
       document.getElementById('ai-print-btn')?.addEventListener('click', () => {
         const txt = (aiOut?.textContent || '').replace(/[&<>]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -3619,7 +3621,7 @@ function switchPanel(name) {
         const modal = document.getElementById('feedback-modal');
         const statusEl = document.getElementById('fb-status');
         const openModal = () => {
-          const activeBtn = document.querySelector('.nav-btn.active');
+          const activeBtn = document.querySelector('.sidebar-btn.active');
           const toolInp = document.getElementById('fb-tool');
           if (toolInp && !toolInp.value && activeBtn) toolInp.value = activeBtn.textContent.trim();
           if (statusEl) statusEl.classList.add('hidden');
@@ -3819,8 +3821,8 @@ Reply to: ${email}` : ''));
             { label: 'Ex 2: 400×400, Pu=2000kN (M25)', vals: { 'col-pu': 2000, 'col-b': 400, 'col-d': 400, 'col-fck': '25', 'col-fy': '415' } },
           ],
           footing: [
-            { label: 'Ex 1: P=1000kN, SBC=150 kPa', vals: { 'ft-load': 1000, 'ft-sbc': 150, 'ft-depth': 1.5 } },
-            { label: 'Ex 2: P=1400kN, SBC=200 kPa', vals: { 'ft-load': 1400, 'ft-sbc': 200, 'ft-depth': 1.8 } },
+            { label: 'Ex 1: P=1000kN, SBC=150 kPa', vals: { 'ft-load': 1000, 'ft-sbc': 150, 'ft-depth': 450 } },
+            { label: 'Ex 2: P=1400kN, SBC=200 kPa', vals: { 'ft-load': 1400, 'ft-sbc': 200, 'ft-depth': 500 } },
           ],
           brickwork: [
             { label: 'Ex 1: 9" Wall, 15m × 3m', vals: { 'bw-len': 15, 'bw-ht': 3, 'bw-ded': 3.5, 'bw-thk': '0.23' } },
@@ -4241,9 +4243,11 @@ Reply to: ${email}` : ''));
       function calcBitumen() {
         const pen = +document.getElementById('bt-pen')?.value || 0;
         const sp = +document.getElementById('bt-sp')?.value || 0;
-        let grd = 'Check IS 73 specs';
+        let grd = 'Outside standard IS 73 range';
         if (pen >= 80 && sp >= 40) grd = 'VG-10 (80/100)';
+        else if (pen >= 60 && pen < 80 && sp >= 45 && sp < 47) grd = 'VG-20 (60/70 — Moderate Climate)';
         else if (pen >= 50 && pen < 80 && sp >= 47) grd = 'VG-30 (60/70)';
+        else if (pen >= 45 && pen < 60 && sp >= 45 && sp < 47) grd = 'VG-20 / VG-30 Borderline';
         else if (pen >= 35 && pen < 50 && sp >= 50) grd = 'VG-40 (Heavy Traffic)';
         const out = document.getElementById('bt-out');
         if (out) out.innerHTML = `Grade Match: <b class="text-rose-600">${grd}</b>`;
@@ -4333,7 +4337,7 @@ Reply to: ${email}` : ''));
 
 
       (async () => {
-        const hasInitialTool = !!(window.INITIAL_TOOL && document.getElementById('panel-' + window.INITIAL_TOOL));
+        const _chkInit = window.INITIAL_TOOL === 'twowayslab' ? 'slab' : window.INITIAL_TOOL; const hasInitialTool = !!(_chkInit && document.getElementById('panel-' + _chkInit));
         if (await detectBackend()) {
           try {
             const mr = await fetch('/api/me');

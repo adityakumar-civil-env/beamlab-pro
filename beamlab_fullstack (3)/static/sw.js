@@ -1,4 +1,4 @@
-const CACHE_NAME = 'beamlab-pro-v37';
+const CACHE_NAME = 'beamlab-pro-v39';
 const STATIC_ASSETS = ['/static/offline.css', '/static/icon.svg', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -28,7 +28,7 @@ self.addEventListener('fetch', (event) => {
   const isNav = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (isNav) {
     event.respondWith(
-      fetch(req, { cache: 'no-store' }).catch(() => caches.match('/static/offline.css').then(() => new Response('Offline — please reconnect to use BeamLab Pro.', { status: 503, headers: { 'Content-Type': 'text/plain' } })))
+      fetch(req, { cache: 'no-store' }).catch(() => new Response('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline — BeamLab Pro</title><style>body{font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#fff;color:#111;text-align:center;padding:24px}</style></head><body><div><h1>You are offline</h1><p>Please reconnect to the internet to load BeamLab Pro.</p></div></body></html>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }))
     );
     return;
   }

@@ -822,9 +822,17 @@
           <text x="340" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">RECT COLUMN (${s.b}×${s.d} mm · ${s.nBars}-${s.dia}#)</text>
           <rect x="260" y="45" width="160" height="165" fill="#fff" stroke="#111827" stroke-width="2.2"/>
           <rect x="276" y="61" width="128" height="133" fill="none" stroke="#15803d" stroke-width="2" rx="4"/>
-          <circle cx="288" cy="73" r="6" fill="#b91c1c"/><circle cx="392" cy="73" r="6" fill="#b91c1c"/>
-          <circle cx="288" cy="182" r="6" fill="#b91c1c"/><circle cx="392" cy="182" r="6" fill="#b91c1c"/>
-          ${s.nBars >= 6 ? '<circle cx="288" cy="127" r="6" fill="#b91c1c"/><circle cx="392" cy="127" r="6" fill="#b91c1c"/>' : ''}
+          ${(() => {
+            const pts = [[288, 73], [392, 73], [392, 182], [288, 182]];
+            let rem = Math.max(0, s.nBars - 4);
+            const perSide = Math.ceil(rem / 2);
+            for (let i = 1; i <= perSide && rem > 0; i++) {
+              const yy = 73 + (109 * i) / (perSide + 1);
+              pts.push([288, yy]); rem--;
+              if (rem > 0) { pts.push([392, yy]); rem--; }
+            }
+            return pts.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="#b91c1c"/>`).join('');
+          })()}
           <text x="340" y="242" text-anchor="middle" font-size="10" fill="#334155">${esc(s.tiesTxt)} · Cover 40 mm</text>`;
       }
     } else {
@@ -868,7 +876,7 @@
     const tb = exp.rows.map((r, ri) =>
       `<tr class="border-t border-slate-200">${r.map((val, ci) => `<td class="p-1"><input data-lr-r="${ri}" data-lr-c="${ci}" value="${esc(val)}" class="w-full px-2 py-1 rounded border border-slate-200 text-xs font-mono bg-white text-slate-900"/></td>`).join('')}</tr>`
     ).join('');
-    obsBox.innerHTML = `<div class="text-[11px] font-bold text-slate-700 mb-1">Editable Observation Table (apna readings yahan type karo):</div><div class="overflow-x-auto border border-slate-200 rounded-lg"><table class="w-full text-xs bg-slate-50"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></div>`;
+    obsBox.innerHTML = `<div class="text-[11px] font-bold text-slate-700 mb-1">Editable Observation Table (enter your readings below):</div><div class="overflow-x-auto border border-slate-200 rounded-lg"><table class="w-full text-xs bg-slate-50"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></div>`;
   }
 
   function generateLabReportPDF() {
@@ -922,9 +930,9 @@
     { uni: 'Anna University', year: '2023', subject: 'Structural Analysis', code: 'DSM', tool: 'dsm', q: '12 m span, 4-bay steel Pratt roof truss carrying 40–60–40 kN nodal loads.', ans: 'Tension (green) & Compression (red).', presetDsm: 'truss_pratt' },
     { uni: 'VTU', year: '2023', subject: 'Structural Analysis', code: 'DSM', tool: 'dsm', q: '2-span continuous beam (5 m + 4 m) with 24 kN/m and 18 kN/m UDLs.', ans: 'Exact support moments & equilibrium check.', presetDsm: 'cont_beam' },
     { uni: 'MAKAUT', year: '2024', subject: 'Concrete Tech', code: 'IS 10262:2019', tool: 'concrete', q: 'Proportion M25 concrete mix (OPC 43, 20 mm aggregate, Zone II sand, 75 mm slump).', ans: 'Target mean strength = 31.6 MPa.', vals: {} },
-    { uni: 'Anna University', year: '2024', subject: 'Geotech', code: 'IS 1498', tool: 'geotech', q: 'Classify fine-grained soil with LL = 46%, PL = 22% using A-line.', ans: 'PI = 24% > A-line → CI.', vals: {} },
+    { uni: 'Anna University', year: '2024', subject: 'Geotech', code: 'IS 1498', tool: 'geotech', q: 'Classify fine-grained soil with LL = 46%, PL = 22% using A-line.', ans: 'PI = 24% > A-line → CI.', vals: { 'at-ll': '46', 'at-pl': '22' } },
     { uni: 'RGPV', year: '2024', subject: 'Hydraulics', code: 'Manning / Venturi', tool: 'hydraulics', q: 'Open-channel Manning discharge & Venturimeter Cd calibration.', ans: 'Typical Venturimeter Cd = 0.95–0.98.', vals: {} },
-    { uni: 'VTU', year: '2024', subject: 'Highway', code: 'IS 2720 P16', tool: 'highway', q: 'Compute CBR from 2.5 mm and 5.0 mm penetration loads.', ans: 'Std loads: 1370 kg & 2055 kg.', vals: {} },
+    { uni: 'VTU', year: '2024', subject: 'Highway', code: 'IS 2720 P16', tool: 'highway', q: 'Compute CBR from 2.5 mm and 5.0 mm penetration loads.', ans: 'Std loads: 1370 kg & 2055 kg.', vals: { 'cb-l25': '118', 'cb-l50': '165' } },
     { uni: 'MAKAUT', year: '2023', subject: 'Environmental', code: 'IS 3025', tool: 'environmental', q: 'Calculate 5-day BOD₅ & BOD/COD biodegradability ratio.', ans: 'Ratio > 0.5 → biodegradable.', vals: {} },
   ];
 
@@ -1000,7 +1008,18 @@
       const cloned = oldBeamDxf.cloneNode(true);
       oldBeamDxf.parentNode.replaceChild(cloned, oldBeamDxf);
       cloned.addEventListener('click', () => {
-        const s = getDXFSpec('beam');
+        const r = window.lastResults;
+        const s = r && r.span ? {
+          title: r.title || 'RCC Beam',
+          L: Math.round(r.span * 1000),
+          b: Math.round(r.widthMm || 300),
+          D: Math.round(r.depthMm || 500),
+          nBot: Math.max(2, Math.round(r.barCount || 4)),
+          diaBot: Math.round(r.barDia || 16),
+          nTop: 2, diaTop: 12, stDia: 8,
+          stSp: Math.round(r.spacingMm || 150),
+          cover: 35,
+        } : getDXFSpec('beam');
         downloadDXF(`${(s.title || 'beam').replace(/[^a-z0-9]/gi, '_').toLowerCase()}_detailing.dxf`, buildBeamDXF(s));
       });
     }
