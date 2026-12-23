@@ -99,6 +99,7 @@
           <button type="button" data-adm-tab="logins" class="adm-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Recent Logins</button>
           <button type="button" data-adm-tab="subs" class="adm-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Subscribers</button>
           <button type="button" data-adm-tab="analyses" class="adm-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Recent Analyses</button>
+          <button type="button" data-adm-tab="feedback" class="adm-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Feedback Inbox</button>
         </div>
         <div class="flex items-center gap-2">
           <input id="adm-search" type="search" placeholder="Search users/emails…" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
@@ -167,6 +168,18 @@
           <tbody id="tbody-analyses" class="divide-y divide-slate-800"></tbody>
         </table>
       </div>
+
+        <div id="tab-feedback" class="adm-pane hidden overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-slate-400 border-b border-slate-800">
+              <tr><th class="py-2 pr-3">Date</th><th class="py-2 pr-3">Type</th><th class="py-2 pr-3">Tool</th><th class="py-2 pr-3">Message</th><th class="py-2">Email</th></tr>
+            </thead>
+            <tbody id="tbl-feedback" class="divide-y divide-slate-800/70 text-slate-200">
+              <tr><td colspan="5" class="py-6 text-center text-slate-500">Click Refresh or switch to this tab to load feedback.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
     </section>
   </main>
 
@@ -295,7 +308,7 @@
           <td class="px-4 py-3 font-mono text-slate-300">${esc(a.owner_email || '—')}</td>
           <td class="px-4 py-3 text-slate-400">${esc(a.beam_type)}</td>
           <td class="px-4 py-3 font-mono text-slate-300">${esc(a.span)}</td>
-          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-900/50 text-emerald-300">${esc(a.status)}</span></td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${String(a.status||'').toUpperCase().includes('FAIL') ? 'bg-rose-900/60 text-rose-300' : 'bg-emerald-900/50 text-emerald-300'}">${esc(a.status)}</span></td>
           <td class="px-4 py-3 font-mono text-slate-400">${esc(a.created_at)}</td>
         </tr>`).join('') : '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No saved analyses yet.</td></tr>';
     }
@@ -336,6 +349,7 @@
     document.querySelectorAll('.adm-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = btn.getAttribute('data-adm-tab');
+        if (target === 'feedback') loadFeedback();
         document.querySelectorAll('.adm-tab').forEach((b) => {
           b.className = b === btn
             ? 'adm-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white'
@@ -358,6 +372,26 @@
     });
 
     loadOverview();
+
+    async function loadFeedback() {
+      const tb = document.getElementById('tbl-feedback');
+      if (!tb) return;
+      try {
+        const res = await fetch('/api/admin/feedback', { credentials: 'include' });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const rows = data.feedback || [];
+        if (!rows.length) {
+          tb.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">No feedback submitted yet.</td></tr>';
+          return;
+        }
+        tb.innerHTML = rows.map((r) => `<tr><td class="py-2 pr-3 text-slate-400 whitespace-nowrap">${esc(r.created_at)}</td><td class="py-2 pr-3 font-semibold text-amber-300 whitespace-nowrap">${esc(r.category)}</td><td class="py-2 pr-3 whitespace-nowrap">${esc(r.tool_name || '-')}</td><td class="py-2 pr-3 max-w-md">${esc(r.message)}</td><td class="py-2 text-sky-300">${esc(r.email || '-')}</td></tr>`).join('');
+      } catch {
+        tb.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-rose-400">Could not load feedback.</td></tr>';
+      }
+    }
+    loadFeedback();
+
   </script>
 </body>
 </html>

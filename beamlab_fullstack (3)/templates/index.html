@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth overflow-x-hidden">
 <head>
-  <meta name="google-site-verification" content="uZLlURPoljUSW6_FdwBZeylAMAO1OSn8hIU9D2HnQxw" />
+  <!-- Keep your Google Search Console <meta name="google-site-verification" ... /> tag here when updating index.html -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#111827" />
@@ -12,7 +12,7 @@
   {% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification }}" />{% endif %}
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <meta name="author" content="Aditya Kumar" />
-  <meta name="description" content="{{ seo_description | default('27 free IS 456:2000, IS 800:2007, IS 1893, IS 875, IS 10262 & IRC:73 Civil Engineering calculators — Beam SFD/BMD, RCC, Steel, Geotech, BOQ & Photo to Solution.') }}" />
+  <meta name="description" content="{{ seo_description | default('31 free IS 456:2000, IS 800:2007, IS 1893, IS 875, IS 10262 & IRC:73 Civil Engineering calculators — Beam SFD/BMD, RCC, Steel, Geotech, BOQ & Photo to Solution.') }}" />
   <link rel="canonical" href="{{ seo_canonical | default('https://beamlab-pro.onrender.com/') }}" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="{{ seo_title | default('BeamLab Pro — Civil Engineering Calculators') }}" />
@@ -34,7 +34,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>tailwind.config = { darkMode: 'class' };</script>
-  <link rel="stylesheet" href="/static/style.css?v=37" />
+  <link rel="stylesheet" href="/static/style.css?v=38" />
   {% if seo_jsonld %}
   <script type="application/ld+json">{{ seo_jsonld | safe }}</script>
   {% endif %}
@@ -3398,7 +3398,7 @@ Output includes:
           </div>
 
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-            <div class="text-xs font-bold text-slate-800 dark:text-slate-200 mb-2.5">Design Inputs (values change karo — result live update hoga)</div>
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-200 mb-2.5">Design Inputs (edit values below — results update live)</div>
             <div id="dsm-user-inputs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
           </div>
 
@@ -3477,7 +3477,7 @@ Output includes:
             </div>
 
             <div id="lr-obs-editor" class="mt-4"></div>
-            <div class="mt-3"><label class="block text-xs font-semibold text-slate-700 mb-1">Result / Conclusion (PDF me print hoga)</label><input id="lr-result" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-900" /></div>
+            <div class="mt-3"><label class="block text-xs font-semibold text-slate-700 mb-1">Result / Conclusion (printed in your PDF report)</label><input id="lr-result" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-900" /></div>
              class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs"></div>
 
             <div class="mt-4 flex justify-end">
@@ -3528,8 +3528,8 @@ Output includes:
     </div>
   </div>
 
-  <script src="/static/app.js?v=37" defer></script>
-  <script src="/static/v36-features.js?v=37" defer></script>
+  <script src="/static/app.js?v=38" defer></script>
+  <script src="/static/v36-features.js?v=38" defer></script>
 
   <!-- ================= UNIVERSAL STEP-BY-STEP CALCULATION SHEET MODAL ================= -->
   <div id="calc-sheet-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
